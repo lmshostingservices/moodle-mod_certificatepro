@@ -109,8 +109,11 @@ class field_helper {
      * @param bool $allowhtml whether formatted text should be preserved
      * @return string
      */
-    public static function user_field_value(string $field, render_context $ctx,
-            bool $allowhtml = false): string {
+    public static function user_field_value(
+        string $field,
+        render_context $ctx,
+        bool $allowhtml = false
+    ): string {
         global $CFG, $DB;
 
         $user = $ctx->get_user();
@@ -128,13 +131,19 @@ class field_helper {
             if (!$definition) {
                 return '';
             }
-            $data = $DB->get_record('user_info_data',
-                ['userid' => $user->id, 'fieldid' => $definition->id]);
+            $data = $DB->get_record(
+                'user_info_data',
+                ['userid' => $user->id, 'fieldid' => $definition->id]
+            );
             if (!$data) {
                 return '';
             }
-            return self::present((string) $data->data, (int) ($data->dataformat ?? FORMAT_MOODLE),
-                $context, $allowhtml);
+            return self::present(
+                (string) $data->data,
+                (int) ($data->dataformat ?? FORMAT_MOODLE),
+                $context,
+                $allowhtml
+            );
         }
 
         if ($field === 'fullname') {
@@ -212,8 +221,11 @@ class field_helper {
      * @param bool $allowhtml whether formatted text should be preserved
      * @return string
      */
-    public static function course_field_value(string $field, render_context $ctx,
-            bool $allowhtml = true): string {
+    public static function course_field_value(
+        string $field,
+        render_context $ctx,
+        bool $allowhtml = true
+    ): string {
         $course = $ctx->get_course();
         if ($course === null || $field === '') {
             return $ctx->is_preview() ? get_string('sample_fieldvalue', 'mod_certificatepro') : '';
@@ -228,8 +240,12 @@ class field_helper {
             foreach ($data as $datum) {
                 if ($datum->get_field()->get('shortname') === $shortname) {
                     $value = $datum->export_value();
-                    return $value === null ? '' : self::present((string) $value, FORMAT_HTML,
-                        $context, $allowhtml);
+                    return $value === null ? '' : self::present(
+                        (string) $value,
+                        FORMAT_HTML,
+                        $context,
+                        $allowhtml
+                    );
                 }
             }
             return '';
@@ -261,8 +277,12 @@ class field_helper {
      * @param bool $allowhtml whether formatted text should be preserved
      * @return string
      */
-    protected static function present(string $value, int $format, \context $context,
-            bool $allowhtml): string {
+    protected static function present(
+        string $value,
+        int $format,
+        \context $context,
+        bool $allowhtml
+    ): string {
         if ($value === '') {
             return '';
         }

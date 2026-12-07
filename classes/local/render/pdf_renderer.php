@@ -102,8 +102,10 @@ class pdf_renderer {
         } catch (\Throwable $e) {
             // A future TCPDF may rename or remove it. An advert is a blemish,
             // not a reason to fail a certificate.
-            debugging('Certificate Pro could not suppress the TCPDF link: ' . $e->getMessage(),
-                DEBUG_DEVELOPER);
+            debugging(
+                'Certificate Pro could not suppress the TCPDF link: ' . $e->getMessage(),
+                DEBUG_DEVELOPER
+            );
         }
     }
 
@@ -129,6 +131,8 @@ class pdf_renderer {
         }
 
         if ($stray !== '' && $stray !== false) {
+            // Not debugging(): anything printed here would end up in front of the PDF.
+            // phpcs:ignore moodle.PHP.ForbiddenFunctions.FoundWithAlternative
             error_log('mod_certificatepro: output during PDF generation was discarded: '
                 . substr(strip_tags($stray), 0, 500));
         }
@@ -149,8 +153,11 @@ class pdf_renderer {
         $issue = $ctx->get_issue();
 
         $pdf->SetCreator('Certificate Pro');
-        $pdf->SetAuthor(format_string($site->fullname, true,
-            ['context' => \context_system::instance()]));
+        $pdf->SetAuthor(format_string(
+            $site->fullname,
+            true,
+            ['context' => \context_system::instance()]
+        ));
         $pdf->SetTitle($options['title'] ?? $this->template->get_name());
         $pdf->SetSubject($options['subject'] ?? get_string('pdfsubject', 'mod_certificatepro'));
 
@@ -216,8 +223,10 @@ class pdf_renderer {
             try {
                 $pdf->ImageSVG($path, 0, 0, $width, $height, '', '', '', 0, false);
             } catch (\Throwable $e) {
-                debugging('Certificate Pro could not draw a page background: ' . $e->getMessage(),
-                    DEBUG_DEVELOPER);
+                debugging(
+                    'Certificate Pro could not draw a page background: ' . $e->getMessage(),
+                    DEBUG_DEVELOPER
+                );
             }
         }
 

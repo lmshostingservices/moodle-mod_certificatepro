@@ -42,16 +42,27 @@ class google_font_search_form extends \moodleform {
 
         // No header element: the page already carries the heading, and a second
         // copy of it as a fieldset legend reads as a stutter.
-        $mform->addElement('text', 'q',
-            get_string('gfontssearchquery', 'mod_certificatepro'), ['size' => 32]);
+        $mform->addElement(
+            'text',
+            'q',
+            get_string('gfontssearchquery', 'mod_certificatepro'),
+            ['size' => 32]
+        );
         $mform->setType('q', PARAM_TEXT);
 
-        $mform->addElement('select', 'category',
-            get_string('gfontscategory', 'mod_certificatepro'), self::categories());
+        $mform->addElement(
+            'select',
+            'category',
+            get_string('gfontscategory', 'mod_certificatepro'),
+            self::categories()
+        );
         $mform->setType('category', PARAM_ALPHAEXT);
 
-        $mform->addElement('submit', 'gfontssearch',
-            get_string('gfontssearchgo', 'mod_certificatepro'));
+        $mform->addElement(
+            'submit',
+            'gfontssearch',
+            get_string('gfontssearchgo', 'mod_certificatepro')
+        );
     }
 
     /**

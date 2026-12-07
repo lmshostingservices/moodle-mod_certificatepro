@@ -91,14 +91,19 @@ class richtext extends text_base {
      * @return void
      */
     public function definition_form(\MoodleQuickForm $mform, \context $context): void {
-        $mform->addElement('editor', 'contenteditor',
-            get_string('elementrichtext', 'mod_certificatepro'), ['rows' => 8], [
+        $mform->addElement(
+            'editor',
+            'contenteditor',
+            get_string('elementrichtext', 'mod_certificatepro'),
+            ['rows' => 8],
+            [
                 'context' => $context,
                 'noclean' => false,
                 'maxfiles' => 0,
                 'trusttext' => false,
-            ]);
-        $mform->setType('contenteditor', PARAM_RAW); // pipeline-ignore: PARAM_RAW - cleaned on save
+            ]
+        );
+        $mform->setType('contenteditor', PARAM_RAW); // Pipeline-ignore: PARAM_RAW - cleaned on save.
         $mform->addHelpButton('contenteditor', 'elementrichtext', 'mod_certificatepro');
     }
 
@@ -146,4 +151,5 @@ class richtext extends text_base {
      */
     protected function text(render_context $ctx): string {
         return (string) $this->config('content', '');
-    }}
+    }
+}

@@ -26,7 +26,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-require(__DIR__ . '/../../config.php');
+require(__DIR__ . '/../../config.php'); // phpcs:ignore moodle.Files.RequireLogin.Missing -- public page, see above.
 
 use mod_certificatepro\local\issue_service;
 
@@ -70,8 +70,10 @@ if ($code !== '') {
 
             $allowed = $instance && !empty($instance->verifyany);
             if (!$allowed && isloggedin() && !isguestuser()) {
-                $allowed = has_capability('mod/certificatepro:verifyallcertificates',
-                    context_system::instance());
+                $allowed = has_capability(
+                    'mod/certificatepro:verifyallcertificates',
+                    context_system::instance()
+                );
             }
 
             if (!$allowed) {

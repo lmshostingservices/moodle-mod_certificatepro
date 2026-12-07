@@ -66,8 +66,10 @@ $issue = issue_service::get_issue((int) $instance->id, (int) $USER->id);
 // Opening the page is not the same as being its recipient. Without this, a
 // trainer who looks at her own certificate activity is handed a certificate
 // saying she completed the course she teaches.
-if ($issue === null && empty($unmet) && !empty($instance->autoissue)
-        && has_capability('mod/certificatepro:receive', $context, null, false)) {
+if (
+    $issue === null && empty($unmet) && !empty($instance->autoissue)
+        && has_capability('mod/certificatepro:receive', $context, null, false)
+) {
     $issue = issue_service::issue($instance, $course, $context, $USER);
 }
 
@@ -78,7 +80,11 @@ if ($badge && $issue !== null && empty($issue->revoked)) {
     require_sesskey();
 
     $svg = \mod_certificatepro\local\credential\badge_service::badge(
-        $issue, $instance, $course, $USER);
+        $issue,
+        $instance,
+        $course,
+        $USER
+    );
 
     \mod_certificatepro\event\certificate_downloaded::create([
         'objectid' => $issue->id,
@@ -87,8 +93,15 @@ if ($badge && $issue !== null && empty($issue->revoked)) {
         'other' => ['format' => 'badge'],
     ])->trigger();
 
-    send_file($svg, \mod_certificatepro\local\credential\badge_service::filename($issue),
-        0, 0, true, true, 'image/svg+xml');
+    send_file(
+        $svg,
+        \mod_certificatepro\local\credential\badge_service::filename($issue),
+        0,
+        0,
+        true,
+        true,
+        'image/svg+xml'
+    );
     exit;
 }
 

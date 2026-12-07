@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.0.9] - 2026-12-07
+
+Code-quality release: passes Moodle's plugin checks (coding style, documentation comments,
+stylesheet, templates, JavaScript and automated tests). No changes to features or settings.
+
+- The guided artwork and seal designers' styles moved from the dialog's markup into the
+  plugin stylesheet. They look the same.
+- The automated tests for "Download all as a zip" now expect what the plugin has done
+  since 1.4.0: a certificate whose stored PDF is missing is never drawn again (issued
+  documents are immutable), and a note takes its place in the zip.
+
+
 ## [2.0.8] - 2026-11-11
 
 Closes a known gap in bulk download. Includes everything in 2.0.5 to 2.0.7.

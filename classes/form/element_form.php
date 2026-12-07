@@ -77,8 +77,11 @@ class element_form extends \moodleform {
 
         // Typography, but only for elements that draw words.
         if ($element instanceof \mod_certificatepro\element\text_base) {
-            $mform->addElement('header', 'typographyheader',
-                get_string('designer_inspector', 'mod_certificatepro'));
+            $mform->addElement(
+                'header',
+                'typographyheader',
+                get_string('designer_inspector', 'mod_certificatepro')
+            );
 
             $fonts = [
                 'heading' => get_string('elementfont_heading', 'mod_certificatepro'),
@@ -86,80 +89,131 @@ class element_form extends \moodleform {
                 'accent' => get_string('elementfont_accent', 'mod_certificatepro'),
             ] + font_manager::catalogue();
 
-            $mform->addElement('select', 'stylefont',
-                get_string('elementfont', 'mod_certificatepro'), $fonts);
+            $mform->addElement(
+                'select',
+                'stylefont',
+                get_string('elementfont', 'mod_certificatepro'),
+                $fonts
+            );
             $mform->addHelpButton('stylefont', 'elementfont', 'mod_certificatepro');
 
-            $mform->addElement('text', 'stylesize',
-                get_string('elementsize', 'mod_certificatepro'), ['size' => 6]);
+            $mform->addElement(
+                'text',
+                'stylesize',
+                get_string('elementsize', 'mod_certificatepro'),
+                ['size' => 6]
+            );
             // Not PARAM_FLOAT: it turns an empty box into 0 before save() can see
             // that the author left it blank, and a zero point size renders the
             // element's text at nothing at all. The value is checked as a number
             // in validation() instead, which also lets a comma decimal through.
             $mform->setType('stylesize', PARAM_TEXT);
 
-            $mform->addElement('text', 'stylecolour',
-                get_string('elementcolour', 'mod_certificatepro'), ['size' => 14]);
+            $mform->addElement(
+                'text',
+                'stylecolour',
+                get_string('elementcolour', 'mod_certificatepro'),
+                ['size' => 14]
+            );
             $mform->setType('stylecolour', PARAM_TEXT);
             $mform->addHelpButton('stylecolour', 'elementcolour', 'mod_certificatepro');
 
             $emphasis = [
                 $mform->createElement('advcheckbox', 'stylebold', '', get_string('bold', 'editor')),
                 $mform->createElement('advcheckbox', 'styleitalic', '', get_string('italic', 'editor')),
-                $mform->createElement('advcheckbox', 'styleunderline', '',
-                    get_string('underline', 'editor')),
+                $mform->createElement(
+                    'advcheckbox',
+                    'styleunderline',
+                    '',
+                    get_string('underline', 'editor')
+                ),
             ];
             // The group appends its own name to each checkbox, so they arrive
             // as emphasisgroup[stylebold] and can be given a default that
             // actually reaches them. Without the appended name a default set
             // on "stylebold" lands nowhere, the form redisplays saved emphasis
             // as unticked, and re-saving that form writes the emphasis away.
-            $mform->addGroup($emphasis, 'emphasisgroup',
-                get_string('elementemphasis', 'mod_certificatepro'), ' ', true);
+            $mform->addGroup(
+                $emphasis,
+                'emphasisgroup',
+                get_string('elementemphasis', 'mod_certificatepro'),
+                ' ',
+                true
+            );
 
-            $mform->addElement('select', 'stylecase',
-                get_string('elementcase', 'mod_certificatepro'), [
+            $mform->addElement(
+                'select',
+                'stylecase',
+                get_string('elementcase', 'mod_certificatepro'),
+                [
                     'none' => get_string('elementcase_none', 'mod_certificatepro'),
                     'upper' => get_string('elementcase_upper', 'mod_certificatepro'),
                     'lower' => get_string('elementcase_lower', 'mod_certificatepro'),
                     'title' => get_string('elementcase_title', 'mod_certificatepro'),
-                ]);
+                ]
+            );
 
-            $mform->addElement('text', 'styletracking',
-                get_string('elementtracking', 'mod_certificatepro'), ['size' => 6]);
+            $mform->addElement(
+                'text',
+                'styletracking',
+                get_string('elementtracking', 'mod_certificatepro'),
+                ['size' => 6]
+            );
             $mform->setType('styletracking', PARAM_FLOAT);
 
-            $mform->addElement('text', 'stylelineheight',
-                get_string('elementlineheight', 'mod_certificatepro'), ['size' => 6]);
+            $mform->addElement(
+                'text',
+                'stylelineheight',
+                get_string('elementlineheight', 'mod_certificatepro'),
+                ['size' => 6]
+            );
             // Same reasoning as the size box above: a cleared line height arriving
             // as 0 would collapse every line of the element on top of the next.
             $mform->setType('stylelineheight', PARAM_TEXT);
 
-            $mform->addElement('select', 'alignment',
-                get_string('elementalignment', 'mod_certificatepro'), [
+            $mform->addElement(
+                'select',
+                'alignment',
+                get_string('elementalignment', 'mod_certificatepro'),
+                [
                     'L' => get_string('elementalignment_left', 'mod_certificatepro'),
                     'C' => get_string('elementalignment_centre', 'mod_certificatepro'),
                     'R' => get_string('elementalignment_right', 'mod_certificatepro'),
                     'J' => get_string('elementalignment_justify', 'mod_certificatepro'),
-                ]);
+                ]
+            );
             $mform->addHelpButton('alignment', 'elementalignment', 'mod_certificatepro');
 
-            $mform->addElement('advcheckbox', 'stylefit',
-                get_string('elementfit', 'mod_certificatepro'));
+            $mform->addElement(
+                'advcheckbox',
+                'stylefit',
+                get_string('elementfit', 'mod_certificatepro')
+            );
             $mform->addHelpButton('stylefit', 'elementfit', 'mod_certificatepro');
 
-            $mform->addElement('text', 'stylemaxlines',
-                get_string('elementmaxlines', 'mod_certificatepro'), ['size' => 6]);
+            $mform->addElement(
+                'text',
+                'stylemaxlines',
+                get_string('elementmaxlines', 'mod_certificatepro'),
+                ['size' => 6]
+            );
             $mform->setType('stylemaxlines', PARAM_INT);
         }
 
         // Position, for anyone who prefers numbers to dragging.
-        $mform->addElement('header', 'positionheader',
-            get_string('elementposition', 'mod_certificatepro'));
+        $mform->addElement(
+            'header',
+            'positionheader',
+            get_string('elementposition', 'mod_certificatepro')
+        );
 
         foreach (['posx', 'posy', 'width', 'height', 'rotation'] as $field) {
-            $mform->addElement('text', $field,
-                get_string('designer_' . $field, 'mod_certificatepro'), ['size' => 8]);
+            $mform->addElement(
+                'text',
+                $field,
+                get_string('designer_' . $field, 'mod_certificatepro'),
+                ['size' => 8]
+            );
             $mform->setType($field, PARAM_FLOAT);
         }
 
@@ -168,16 +222,27 @@ class element_form extends \moodleform {
         // as well - a frozen field is only a courtesy, and the request that
         // arrives is not obliged to have come from this form.
         if (!$element::resizable()) {
-            $mform->addElement('static', 'sizefixed', '',
-                get_string('elementsizefixed', 'mod_certificatepro'));
+            $mform->addElement(
+                'static',
+                'sizefixed',
+                '',
+                get_string('elementsizefixed', 'mod_certificatepro')
+            );
             $mform->hardFreeze(['width', 'height']);
         } else if ($element::keepsquare()) {
-            $mform->addElement('static', 'sizesquare', '',
-                get_string('elementsizesquare', 'mod_certificatepro'));
+            $mform->addElement(
+                'static',
+                'sizesquare',
+                '',
+                get_string('elementsizesquare', 'mod_certificatepro')
+            );
         }
 
-        $mform->addElement('select', 'refpoint',
-            get_string('elementrefpoint', 'mod_certificatepro'), [
+        $mform->addElement(
+            'select',
+            'refpoint',
+            get_string('elementrefpoint', 'mod_certificatepro'),
+            [
                 'tl' => get_string('refpoint_tl', 'mod_certificatepro'),
                 'tc' => get_string('refpoint_tc', 'mod_certificatepro'),
                 'tr' => get_string('refpoint_tr', 'mod_certificatepro'),
@@ -187,15 +252,20 @@ class element_form extends \moodleform {
                 'bl' => get_string('refpoint_bl', 'mod_certificatepro'),
                 'bc' => get_string('refpoint_bc', 'mod_certificatepro'),
                 'br' => get_string('refpoint_br', 'mod_certificatepro'),
-            ]);
+            ]
+        );
         $mform->addHelpButton('refpoint', 'elementrefpoint', 'mod_certificatepro');
 
-        $mform->addElement('select', 'valignment',
-            get_string('elementvalignment', 'mod_certificatepro'), [
+        $mform->addElement(
+            'select',
+            'valignment',
+            get_string('elementvalignment', 'mod_certificatepro'),
+            [
                 'T' => get_string('elementvalignment_top', 'mod_certificatepro'),
                 'M' => get_string('elementvalignment_middle', 'mod_certificatepro'),
                 'B' => get_string('elementvalignment_bottom', 'mod_certificatepro'),
-            ]);
+            ]
+        );
 
         $this->add_action_buttons();
 
@@ -258,8 +328,14 @@ class element_form extends \moodleform {
                 continue;
             }
             $draftitemid = file_get_submitted_draft_itemid('imagefile');
-            file_prepare_draft_area($draftitemid, $context->id, 'mod_certificatepro',
-                $area, $element->get_id(), ['subdirs' => 0, 'maxfiles' => 1]);
+            file_prepare_draft_area(
+                $draftitemid,
+                $context->id,
+                'mod_certificatepro',
+                $area,
+                $element->get_id(),
+                ['subdirs' => 0, 'maxfiles' => 1]
+            );
             $mform->getElement('imagefile')->setValue($draftitemid);
             break;
         }
@@ -385,8 +461,12 @@ class element_form extends \moodleform {
 
         // The same rule the designer's own save applies. Typing an oval into a
         // seal's two boxes has to be as impossible as dragging one.
-        [$width, $height] = $element::constrain_size((float) $record->width,
-            (float) $record->height, $storedwidth, $storedheight);
+        [$width, $height] = $element::constrain_size(
+            (float) $record->width,
+            (float) $record->height,
+            $storedwidth,
+            $storedheight
+        );
         $record->width = round($width, 3);
         $record->height = round($height, 3);
         foreach (['refpoint', 'alignment', 'valignment'] as $field) {

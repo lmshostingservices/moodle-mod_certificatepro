@@ -24,7 +24,6 @@ namespace mod_certificatepro\local\ai;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 interface provider {
-
     /**
      * Whether this route is configured and usable right now.
      *

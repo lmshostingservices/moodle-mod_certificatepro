@@ -154,8 +154,11 @@ class template {
     public function get_pages(): array {
         global $DB;
 
-        return $DB->get_records('certificatepro_pages', ['templateid' => $this->get_id()],
-            'sequence ASC, id ASC');
+        return $DB->get_records(
+            'certificatepro_pages',
+            ['templateid' => $this->get_id()],
+            'sequence ASC, id ASC'
+        );
     }
 
     /**
@@ -167,8 +170,11 @@ class template {
     public function get_elements(int $pageid): array {
         global $DB;
 
-        $records = $DB->get_records('certificatepro_elements', ['pageid' => $pageid],
-            'zindex ASC, sequence ASC, id ASC');
+        $records = $DB->get_records(
+            'certificatepro_elements',
+            ['pageid' => $pageid],
+            'zindex ASC, sequence ASC, id ASC'
+        );
 
         $elements = [];
         foreach ($records as $record) {
@@ -230,8 +236,12 @@ class template {
     public function set_page_geometry(int $pageid, string $orientation, string $pagesize): \stdClass {
         global $DB;
 
-        $page = $DB->get_record('certificatepro_pages',
-            ['id' => $pageid, 'templateid' => $this->get_id()], '*', MUST_EXIST);
+        $page = $DB->get_record(
+            'certificatepro_pages',
+            ['id' => $pageid, 'templateid' => $this->get_id()],
+            '*',
+            MUST_EXIST
+        );
 
         $orientation = $orientation === zone_library::PORTRAIT
             ? zone_library::PORTRAIT
@@ -330,8 +340,13 @@ class template {
      * @param float $height the new page height in millimetres
      * @return void
      */
-    protected function refit_element(\stdClass $record, float $oldwidth, float $oldheight,
-            float $width, float $height): void {
+    protected function refit_element(
+        \stdClass $record,
+        float $oldwidth,
+        float $oldheight,
+        float $width,
+        float $height
+    ): void {
         global $DB;
 
         $box = $this->box_for($record);
@@ -339,8 +354,10 @@ class template {
         // Artwork and borders are commonly dropped straight onto the canvas
         // without a zone. Clamping one would leave a bare strip down the side of
         // the page, so anything that covered the whole page still covers it.
-        if ($box['left'] <= 0.5 && $box['top'] <= 0.5
-                && $box['width'] >= $oldwidth - 0.5 && $box['height'] >= $oldheight - 0.5) {
+        if (
+            $box['left'] <= 0.5 && $box['top'] <= 0.5
+                && $box['width'] >= $oldwidth - 0.5 && $box['height'] >= $oldheight - 0.5
+        ) {
             $box = ['left' => 0.0, 'top' => 0.0, 'width' => $width, 'height' => $height];
         } else {
             $box['width'] = min($box['width'], $width);
@@ -480,8 +497,12 @@ class template {
 
         $sequence = 1;
         foreach ($wanted as $pageid) {
-            $DB->set_field('certificatepro_pages', 'sequence', $sequence,
-                ['id' => $pageid, 'templateid' => $this->get_id()]);
+            $DB->set_field(
+                'certificatepro_pages',
+                'sequence',
+                $sequence,
+                ['id' => $pageid, 'templateid' => $this->get_id()]
+            );
             $sequence++;
         }
 
@@ -501,8 +522,12 @@ class template {
     public function add_element(int $pageid, string $type, ?string $zoneid = null): int {
         global $DB;
 
-        $page = $DB->get_record('certificatepro_pages',
-            ['id' => $pageid, 'templateid' => $this->get_id()], '*', MUST_EXIST);
+        $page = $DB->get_record(
+            'certificatepro_pages',
+            ['id' => $pageid, 'templateid' => $this->get_id()],
+            '*',
+            MUST_EXIST
+        );
 
         $element = registry::create($type, $pageid);
         $record = $element->get_record();
@@ -523,7 +548,11 @@ class template {
                 }
 
                 [$record->width, $record->height] = $element::constrain_size(
-                    $width, $height, (float) $record->width, (float) $record->height);
+                    $width,
+                    $height,
+                    (float) $record->width,
+                    (float) $record->height
+                );
                 $anchored = zone_library::anchor($zone, (float) $record->width, (float) $record->height);
                 $record->posx = $anchored['posx'];
                 $record->posy = $anchored['posy'];
@@ -615,8 +644,12 @@ class template {
 
         foreach ($elementids as $elementid) {
             foreach ($areas as $area) {
-                $fs->delete_area_files($this->context->id, 'mod_certificatepro', $area,
-                    (int) $elementid);
+                $fs->delete_area_files(
+                    $this->context->id,
+                    'mod_certificatepro',
+                    $area,
+                    (int) $elementid
+                );
             }
         }
     }
@@ -646,8 +679,14 @@ class template {
         $copied = 0;
 
         foreach (registry::all_file_areas() as $area) {
-            $files = $fs->get_area_files($this->context->id, 'mod_certificatepro', $area,
-                $fromid, 'id', false);
+            $files = $fs->get_area_files(
+                $this->context->id,
+                'mod_certificatepro',
+                $area,
+                $fromid,
+                'id',
+                false
+            );
 
             foreach ($files as $file) {
                 $fs->create_file_from_storedfile([
@@ -695,8 +734,10 @@ class template {
 
         [$insql, $params] = $DB->get_in_or_equal($pageids);
 
-        return array_map('intval',
-            $DB->get_fieldset_select('certificatepro_elements', 'id', "pageid $insql", $params));
+        return array_map(
+            'intval',
+            $DB->get_fieldset_select('certificatepro_elements', 'id', "pageid $insql", $params)
+        );
     }
 
     /**
@@ -723,17 +764,24 @@ class template {
         $fs = get_file_storage();
 
         foreach (registry::all_file_areas() as $area) {
-            $itemids = $DB->get_fieldset_select('files', 'DISTINCT itemid',
+            $itemids = $DB->get_fieldset_select(
+                'files',
+                'DISTINCT itemid',
                 'contextid = ? AND component = ? AND filearea = ? AND itemid > 0',
-                [$this->context->id, 'mod_certificatepro', $area]);
+                [$this->context->id, 'mod_certificatepro', $area]
+            );
 
             foreach ($itemids as $itemid) {
                 if ($DB->record_exists('certificatepro_elements', ['id' => (int) $itemid])) {
                     continue;
                 }
 
-                $fs->delete_area_files($this->context->id, 'mod_certificatepro', $area,
-                    (int) $itemid);
+                $fs->delete_area_files(
+                    $this->context->id,
+                    'mod_certificatepro',
+                    $area,
+                    (int) $itemid
+                );
             }
         }
     }
@@ -808,8 +856,11 @@ class template {
             $pagecopy->timemodified = time();
             $newpageid = (int) $DB->insert_record('certificatepro_pages', $pagecopy);
 
-            $elements = $DB->get_records('certificatepro_elements', ['pageid' => $page->id],
-                'zindex ASC, id ASC');
+            $elements = $DB->get_records(
+                'certificatepro_elements',
+                ['pageid' => $page->id],
+                'zindex ASC, id ASC'
+            );
 
             foreach ($elements as $element) {
                 $oldid = (int) $element->id;
@@ -900,8 +951,12 @@ class template {
 
         $this->purge_element_files($discarded);
 
-        $DB->set_field('certificatepro_pages', 'templateid', $this->get_id(),
-            ['templateid' => $fresh->get_id()]);
+        $DB->set_field(
+            'certificatepro_pages',
+            'templateid',
+            $this->get_id(),
+            ['templateid' => $fresh->get_id()]
+        );
 
         // The scratch design existed only to be rebuilt into this one, and its
         // pages have moved here, so only the now empty row is left to remove.
@@ -990,7 +1045,10 @@ class template {
                 'backgroundcolour' => $page->backgroundcolour,
                 'sequence' => (int) $page->sequence,
                 'zones' => array_values(zone_library::resolve(
-                    $page->orientation, (float) $page->width, (float) $page->height)),
+                    $page->orientation,
+                    (float) $page->width,
+                    (float) $page->height
+                )),
                 'guides' => zone_library::guides(
                     (float) $page->width,
                     (float) $page->height,

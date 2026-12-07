@@ -214,8 +214,14 @@ class font_manager {
         $contextid = \context_system::instance()->id;
 
         foreach ($records as $record) {
-            $files = $fs->get_area_files($contextid, 'mod_certificatepro', self::FILEAREA,
-                $record->id, 'filename', false);
+            $files = $fs->get_area_files(
+                $contextid,
+                'mod_certificatepro',
+                self::FILEAREA,
+                $record->id,
+                'filename',
+                false
+            );
             if (empty($files)) {
                 continue;
             }
@@ -312,8 +318,12 @@ class font_manager {
 
         // Keep the original file so the designer can load it as a web font.
         $fs = get_file_storage();
-        $fs->delete_area_files(\context_system::instance()->id, 'mod_certificatepro',
-            self::FILEAREA, $record->id);
+        $fs->delete_area_files(
+            \context_system::instance()->id,
+            'mod_certificatepro',
+            self::FILEAREA,
+            $record->id
+        );
         $fs->create_file_from_storedfile([
             'contextid' => \context_system::instance()->id,
             'component' => 'mod_certificatepro',
@@ -343,8 +353,11 @@ class font_manager {
      * @return int the id of the new catalogue record
      * @throws \moodle_exception when the file is missing or cannot be converted
      */
-    public static function install_from_path(string $path, string $displayname,
-            string $style = ''): int {
+    public static function install_from_path(
+        string $path,
+        string $displayname,
+        string $style = ''
+    ): int {
         if (!is_readable($path)) {
             throw new \moodle_exception('errorfontmissing', 'mod_certificatepro');
         }
@@ -395,8 +408,12 @@ class font_manager {
         }
 
         $fs = get_file_storage();
-        $fs->delete_area_files(\context_system::instance()->id, 'mod_certificatepro',
-            self::FILEAREA, $record->id);
+        $fs->delete_area_files(
+            \context_system::instance()->id,
+            'mod_certificatepro',
+            self::FILEAREA,
+            $record->id
+        );
 
         $DB->delete_records('certificatepro_fonts', ['id' => $fontid]);
 
@@ -629,6 +646,8 @@ class font_manager {
 
         foreach ($characters as $character) {
             $codepoint = \core_text::utf8ord($character);
+            // TCPDF names this table; it is not ours to rename.
+            // phpcs:ignore moodle.NamingConventions.ValidVariableName.VariableNameUnderscore
             if ($codepoint < 0x80 || isset(\TCPDF_FONT_DATA::$uni_type[$codepoint])) {
                 continue;
             }
@@ -636,6 +655,7 @@ class font_manager {
             // The Unicode default for a code point with no explicit class is
             // left to right, except inside the ranges the standard reserves for
             // right to left scripts.
+            // phpcs:ignore moodle.NamingConventions.ValidVariableName.VariableNameUnderscore
             \TCPDF_FONT_DATA::$uni_type[$codepoint] = match (self::script_of($codepoint)) {
                 'arabic' => 'AL',
                 'hebrew' => 'R',
@@ -679,9 +699,11 @@ class font_manager {
 
         // Anything below the Latin block, and the general punctuation and CJK
         // punctuation blocks, belong to no script in particular.
-        if ($codepoint < 0x0041
+        if (
+            $codepoint < 0x0041
                 || ($codepoint >= 0x2000 && $codepoint <= 0x206F)
-                || ($codepoint >= 0x3000 && $codepoint <= 0x303F)) {
+                || ($codepoint >= 0x3000 && $codepoint <= 0x303F)
+        ) {
             return 'common';
         }
 
@@ -916,8 +938,12 @@ class font_manager {
      * @param string $script the script that character belongs to
      * @return string a family key
      */
-    protected static function family_covering(string $preferred, string $currentfamily,
-            int $codepoint, string $script): string {
+    protected static function family_covering(
+        string $preferred,
+        string $currentfamily,
+        int $codepoint,
+        string $script
+    ): string {
         // Staying in the current face avoids a needless run break mid word.
         if (self::covers($currentfamily, $codepoint)) {
             return $currentfamily;
@@ -1013,8 +1039,12 @@ class font_manager {
 
         self::prime_bidi_table($html);
         $family = strtolower($family);
-        $parts = preg_split('/(<[^>]*>)/', $html, -1,
-            PREG_SPLIT_NO_EMPTY | PREG_SPLIT_DELIM_CAPTURE);
+        $parts = preg_split(
+            '/(<[^>]*>)/',
+            $html,
+            -1,
+            PREG_SPLIT_NO_EMPTY | PREG_SPLIT_DELIM_CAPTURE
+        );
         if ($parts === false) {
             return $html;
         }
@@ -1067,8 +1097,11 @@ class font_manager {
         $runs = self::runs($family, $text);
         foreach ($runs as $run) {
             if (strtolower($run['family']) !== strtolower($family)) {
-                return get_string('warningfontsubstituted', 'mod_certificatepro',
-                    self::prettify($run['family']));
+                return get_string(
+                    'warningfontsubstituted',
+                    'mod_certificatepro',
+                    self::prettify($run['family'])
+                );
             }
         }
 

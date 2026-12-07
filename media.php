@@ -75,8 +75,12 @@ if ($delete > 0) {
 
     require_capability('mod/certificatepro:managemedia', $context);
     media_library::delete($delete);
-    redirect($url, get_string('mediaremoved', 'mod_certificatepro'), null,
-        \core\output\notification::NOTIFY_SUCCESS);
+    redirect(
+        $url,
+        get_string('mediaremoved', 'mod_certificatepro'),
+        null,
+        \core\output\notification::NOTIFY_SUCCESS
+    );
 }
 
 $form = new \mod_certificatepro\form\media_form($url);
@@ -88,8 +92,12 @@ if ($data = $form->get_data()) {
 
     if (!empty($files)) {
         media_library::save(reset($files), $data->medianame, $data->mediakind);
-        redirect($url, get_string('mediaadded', 'mod_certificatepro'), null,
-            \core\output\notification::NOTIFY_SUCCESS);
+        redirect(
+            $url,
+            get_string('mediaadded', 'mod_certificatepro'),
+            null,
+            \core\output\notification::NOTIFY_SUCCESS
+        );
     }
 }
 
@@ -137,8 +145,11 @@ if (empty($records)) {
             $record->pixelwidth > 0
                 ? $record->pixelwidth . ' x ' . $record->pixelheight
                 : '-',
-            get_string('mediausagecount', 'mod_certificatepro',
-                media_library::usage_count((int) $record->id)),
+            get_string(
+                'mediausagecount',
+                'mod_certificatepro',
+                media_library::usage_count((int) $record->id)
+            ),
             $OUTPUT->single_button(
                 new moodle_url($url, ['delete' => $record->id, 'sesskey' => sesskey()]),
                 get_string('delete'),

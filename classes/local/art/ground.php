@@ -169,8 +169,12 @@ class ground {
             return null;
         }
 
-        $records = $DB->get_records('certificatepro_elements',
-            ['pageid' => $pageid, 'element' => 'artwork'], 'id ASC', 'id, data, hidden');
+        $records = $DB->get_records(
+            'certificatepro_elements',
+            ['pageid' => $pageid, 'element' => 'artwork'],
+            'id ASC',
+            'id, data, hidden'
+        );
 
         foreach ($records as $record) {
             if (!empty($record->hidden)) {
@@ -183,8 +187,11 @@ class ground {
                 continue;
             }
 
-            $style = $DB->get_field('certificatepro_backgrounds', 'style',
-                ['id' => $backgroundid]);
+            $style = $DB->get_field(
+                'certificatepro_backgrounds',
+                'style',
+                ['id' => $backgroundid]
+            );
             if (is_string($style) && $style !== '') {
                 return $style;
             }
@@ -205,8 +212,11 @@ class ground {
      * @param string|null $colour a ground colour the page named, when it did
      * @return string a colour in #rrggbb form
      */
-    public static function reference_colour(array $palette, string $ink,
-            ?string $colour = null): string {
+    public static function reference_colour(
+        array $palette,
+        string $ink,
+        ?string $colour = null
+    ): string {
         if ($colour !== null && brand::is_hex($colour)) {
             return brand::normalise_hex($colour);
         }
@@ -239,8 +249,11 @@ class ground {
      * @param string|null $colour a ground colour the page named, when it did
      * @return array<string, string> the palette to resolve roles against
      */
-    public static function adapt_palette(array $palette, string $ink,
-            ?string $colour = null): array {
+    public static function adapt_palette(
+        array $palette,
+        string $ink,
+        ?string $colour = null
+    ): array {
         if ($ink !== self::INK_LIGHT) {
             return $palette;
         }
@@ -248,8 +261,10 @@ class ground {
         $reference = self::reference_colour($palette, $ink, $colour);
 
         foreach (self::FLOORS as $role => $floor) {
-            if (!isset($palette[$role]) || !is_string($palette[$role])
-                    || !brand::is_hex($palette[$role])) {
+            if (
+                !isset($palette[$role]) || !is_string($palette[$role])
+                    || !brand::is_hex($palette[$role])
+            ) {
                 continue;
             }
             $palette[$role] = self::fit($palette[$role], $reference, $floor);

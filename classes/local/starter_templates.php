@@ -130,11 +130,18 @@ class starter_templates {
             // oblong and the seal drawn small and off-centre inside it.
             if ($spec['type'] === 'seal' && !empty($spec['zone'])) {
                 $page = $DB->get_record('certificatepro_pages', ['id' => $pageid]);
-                $zones = zone_library::resolve($page->orientation,
-                    (float) $page->width, (float) $page->height);
+                $zones = zone_library::resolve(
+                    $page->orientation,
+                    (float) $page->width,
+                    (float) $page->height
+                );
                 if (isset($zones[$spec['zone']])) {
-                    $side = min((float) $record->width, (float) $record->height,
-                        $zones[$spec['zone']]['w'], $zones[$spec['zone']]['h']);
+                    $side = min(
+                        (float) $record->width,
+                        (float) $record->height,
+                        $zones[$spec['zone']]['w'],
+                        $zones[$spec['zone']]['h']
+                    );
                     $record->width = $side;
                     $record->height = $side;
                 }
@@ -144,8 +151,11 @@ class starter_templates {
             // in, or the design arrives with things already overlapping.
             if (!empty($spec['zone']) && $spec['type'] !== 'seal') {
                 $page = $DB->get_record('certificatepro_pages', ['id' => $pageid]);
-                $zones = zone_library::resolve($page->orientation,
-                    (float) $page->width, (float) $page->height);
+                $zones = zone_library::resolve(
+                    $page->orientation,
+                    (float) $page->width,
+                    (float) $page->height
+                );
                 if (isset($zones[$spec['zone']])) {
                     $record->width = min((float) $record->width, $zones[$spec['zone']]['w']);
                     $record->height = min((float) $record->height, $zones[$spec['zone']]['h']);
@@ -175,8 +185,12 @@ class starter_templates {
      * @param string $zoneid the zone to dock into
      * @return void
      */
-    protected static function redock(template $template, int $pageid, int $elementid,
-            string $zoneid): void {
+    protected static function redock(
+        template $template,
+        int $pageid,
+        int $elementid,
+        string $zoneid
+    ): void {
         global $DB;
 
         $page = $DB->get_record('certificatepro_pages', ['id' => $pageid]);

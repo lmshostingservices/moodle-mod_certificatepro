@@ -64,8 +64,13 @@ class page_api extends library_base {
             return render_context::preview($context);
         }
 
-        $cm = get_coursemodule_from_id('certificatepro', $context->instanceid, 0, false,
-            IGNORE_MISSING);
+        $cm = get_coursemodule_from_id(
+            'certificatepro',
+            $context->instanceid,
+            0,
+            false,
+            IGNORE_MISSING
+        );
         if (!$cm) {
             return render_context::preview($context);
         }
@@ -83,8 +88,10 @@ class page_api extends library_base {
      * @return string the design as JSON
      */
     protected static function export_design(template $template): string {
-        return json_encode($template->export_for_designer(self::preview_context($template)),
-            JSON_PRESERVE_ZERO_FRACTION);
+        return json_encode(
+            $template->export_for_designer(self::preview_context($template)),
+            JSON_PRESERVE_ZERO_FRACTION
+        );
     }
 
     /**
@@ -120,8 +127,12 @@ class page_api extends library_base {
         return new external_function_parameters([
             'templateid' => new external_value(PARAM_INT, 'The design to add a page to'),
             'orientation' => new external_value(PARAM_ALPHA, 'L or P', VALUE_DEFAULT, ''),
-            'pagesize' => new external_value(PARAM_ALPHANUMEXT,
-                'A key from the page size catalogue', VALUE_DEFAULT, ''),
+            'pagesize' => new external_value(
+                PARAM_ALPHANUMEXT,
+                'A key from the page size catalogue',
+                VALUE_DEFAULT,
+                ''
+            ),
         ]);
     }
 
@@ -140,8 +151,11 @@ class page_api extends library_base {
      * @param string $pagesize a page size key, or empty to follow the last page
      * @return array
      */
-    public static function add_page(int $templateid, string $orientation = '',
-            string $pagesize = ''): array {
+    public static function add_page(
+        int $templateid,
+        string $orientation = '',
+        string $pagesize = ''
+    ): array {
         $params = self::validate_parameters(self::add_page_parameters(), [
             'templateid' => $templateid,
             'orientation' => $orientation,
@@ -183,8 +197,9 @@ class page_api extends library_base {
         return new external_single_structure([
             'pageid' => new external_value(PARAM_INT, 'The new page'),
             'design' => new external_value(
-                PARAM_RAW, // pipeline-ignore: PARAM_RAW - JSON, decoded by caller
-                'The design with the new page in it, as JSON'),
+                PARAM_RAW, // Pipeline-ignore: PARAM_RAW - JSON, decoded by caller.
+                'The design with the new page in it, as JSON'
+            ),
         ]);
     }
 
@@ -254,8 +269,9 @@ class page_api extends library_base {
     public static function delete_page_returns(): external_single_structure {
         return new external_single_structure([
             'design' => new external_value(
-                PARAM_RAW, // pipeline-ignore: PARAM_RAW - JSON, decoded by caller
-                'The design without the page, as JSON'),
+                PARAM_RAW, // Pipeline-ignore: PARAM_RAW - JSON, decoded by caller.
+                'The design without the page, as JSON'
+            ),
         ]);
     }
 
@@ -317,8 +333,9 @@ class page_api extends library_base {
     public static function reorder_pages_returns(): external_single_structure {
         return new external_single_structure([
             'design' => new external_value(
-                PARAM_RAW, // pipeline-ignore: PARAM_RAW - JSON, decoded by caller
-                'The design in its new order, as JSON'),
+                PARAM_RAW, // Pipeline-ignore: PARAM_RAW - JSON, decoded by caller.
+                'The design in its new order, as JSON'
+            ),
         ]);
     }
 }

@@ -85,9 +85,12 @@ class text extends text_base {
      * @return void
      */
     public function definition_form(\MoodleQuickForm $mform, \context $context): void {
-        $mform->addElement('textarea', 'content',
+        $mform->addElement(
+            'textarea',
+            'content',
             get_string('elementtext', 'mod_certificatepro'),
-            ['rows' => 4, 'cols' => 60]);
+            ['rows' => 4, 'cols' => 60]
+        );
         $mform->setType('content', PARAM_TEXT);
         $mform->addHelpButton('content', 'elementtext', 'mod_certificatepro');
     }
@@ -105,9 +108,12 @@ class text extends text_base {
     /**
      * The stored text.
      *
+     * Named like the class because text_base asks for text(); this is not a PHP 4 constructor (the class is namespaced).
+     *
      * @param render_context $ctx the render context
      * @return string
      */
-    protected function text(render_context $ctx): string {
+    protected function text(render_context $ctx): string { // phpcs:ignore Generic.NamingConventions.ConstructorName.OldStyle
         return (string) $this->config('content', '');
-    }}
+    }
+}

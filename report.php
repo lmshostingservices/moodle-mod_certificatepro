@@ -91,8 +91,12 @@ if ($action === 'issue' && $userid > 0) {
     require_capability('mod/certificatepro:issue', $context);
     issue_service::issue($instance, $course, $context, $user, (int) $USER->id);
 
-    redirect($url, get_string('certificateissued', 'mod_certificatepro'), null,
-        \core\output\notification::NOTIFY_SUCCESS);
+    redirect(
+        $url,
+        get_string('certificateissued', 'mod_certificatepro'),
+        null,
+        \core\output\notification::NOTIFY_SUCCESS
+    );
 }
 
 // Everything this activity has issued, as one zip.
@@ -111,16 +115,27 @@ if ($action === 'downloadall') {
     require_capability('mod/certificatepro:downloadall', $context);
 
     if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
-        redirect($url, get_string('downloadallpostonly', 'mod_certificatepro'), null,
-            \core\output\notification::NOTIFY_ERROR);
+        redirect(
+            $url,
+            get_string('downloadallpostonly', 'mod_certificatepro'),
+            null,
+            \core\output\notification::NOTIFY_ERROR
+        );
     }
 
-    $rows = issue_service::download_set((int) $instance->id, (bool) $includerevoked,
-        (bool) $includeexpired);
+    $rows = issue_service::download_set(
+        (int) $instance->id,
+        (bool) $includerevoked,
+        (bool) $includeexpired
+    );
 
     if (empty($rows)) {
-        redirect($url, get_string('downloadallnothing', 'mod_certificatepro'), null,
-            \core\output\notification::NOTIFY_WARNING);
+        redirect(
+            $url,
+            get_string('downloadallnothing', 'mod_certificatepro'),
+            null,
+            \core\output\notification::NOTIFY_WARNING
+        );
     }
 
     $packager = new zip_packager($instance, $course, $context);
@@ -161,12 +176,20 @@ if ($action === 'revoke' && $issueid > 0) {
     // set up that way deliberately. Hiding the button is not enforcing it: the
     // setting has to be checked where the record is written.
     if (empty($instance->revocationallowed)) {
-        throw new moodle_exception('nopermissions', 'error', '',
-            get_string('revokecertificate', 'mod_certificatepro'));
+        throw new moodle_exception(
+            'nopermissions',
+            'error',
+            '',
+            get_string('revokecertificate', 'mod_certificatepro')
+        );
     }
 
-    $issue = $DB->get_record('certificatepro_issues',
-        ['id' => $issueid, 'certificateproid' => $instance->id], '*', MUST_EXIST);
+    $issue = $DB->get_record(
+        'certificatepro_issues',
+        ['id' => $issueid, 'certificateproid' => $instance->id],
+        '*',
+        MUST_EXIST
+    );
     $holder = $DB->get_record('user', ['id' => $issue->userid], '*', MUST_EXIST);
 
     $revokeform = new \mod_certificatepro\form\revoke_form(
@@ -189,8 +212,12 @@ if ($action === 'revoke' && $issueid > 0) {
         require_capability('mod/certificatepro:revoke', $context);
         issue_service::revoke($issue, $context, trim((string) $data->reason));
 
-        redirect($url, get_string('certificaterevoked', 'mod_certificatepro'), null,
-            \core\output\notification::NOTIFY_SUCCESS);
+        redirect(
+            $url,
+            get_string('certificaterevoked', 'mod_certificatepro'),
+            null,
+            \core\output\notification::NOTIFY_SUCCESS
+        );
     }
 
     echo $OUTPUT->header();
@@ -204,11 +231,25 @@ echo $OUTPUT->header();
 echo $OUTPUT->heading(get_string('reporttitle', 'mod_certificatepro'));
 
 // Who could receive one, which is not everyone who can open the activity.
-$participants = get_enrolled_users($context, 'mod/certificatepro:receive', 0, 'u.*',
-    'u.lastname ASC, u.firstname ASC', 0, 0, true);
+$participants = get_enrolled_users(
+    $context,
+    'mod/certificatepro:receive',
+    0,
+    'u.*',
+    'u.lastname ASC, u.firstname ASC',
+    0,
+    0,
+    true
+);
 
-$issues = $DB->get_records('certificatepro_issues', ['certificateproid' => $instance->id],
-    '', '*', 0, 0);
+$issues = $DB->get_records(
+    'certificatepro_issues',
+    ['certificateproid' => $instance->id],
+    '',
+    '*',
+    0,
+    0
+);
 $byuser = [];
 foreach ($issues as $issue) {
     $byuser[(int) $issue->userid] = $issue;
@@ -221,8 +262,12 @@ foreach ($issues as $issue) {
 $missing = array_diff(array_keys($byuser), array_keys($participants));
 if ($missing) {
     [$insql, $inparams] = $DB->get_in_or_equal($missing, SQL_PARAMS_NAMED, 'u');
-    $extra = $DB->get_records_select('user', "id $insql", $inparams,
-        'lastname ASC, firstname ASC');
+    $extra = $DB->get_records_select(
+        'user',
+        "id $insql",
+        $inparams,
+        'lastname ASC, firstname ASC'
+    );
     $participants = $participants + $extra;
 }
 
@@ -264,8 +309,10 @@ foreach ($participants as $participant) {
             get_string('issuecertificate', 'mod_certificatepro'),
             'post'
         );
-    } else if ($issue !== null && $canrevoke && empty($issue->revoked)
-            && !empty($instance->revocationallowed)) {
+    } else if (
+        $issue !== null && $canrevoke && empty($issue->revoked)
+            && !empty($instance->revocationallowed)
+    ) {
         $actions = $OUTPUT->single_button(
             new moodle_url($url, ['action' => 'revoke', 'issueid' => $issue->id,
                 'sesskey' => sesskey()]),

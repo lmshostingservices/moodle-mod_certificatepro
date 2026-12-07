@@ -69,8 +69,14 @@ class artwork_engine {
      * @param float $intensity between 0 for barely there and 1 for bold
      * @return string SVG markup
      */
-    public static function procedural(string $style, array $palette, float $width, float $height,
-            int $seed = 1, float $intensity = 0.5): string {
+    public static function procedural(
+        string $style,
+        array $palette,
+        float $width,
+        float $height,
+        int $seed = 1,
+        float $intensity = 0.5
+    ): string {
         $primary = $palette['primary'] ?? '#0f6cbf';
         $dark = $palette['primarydark'] ?? brand::shade($primary, -0.3);
         $light = $palette['primarylight'] ?? brand::shade($primary, 0.35);
@@ -118,8 +124,14 @@ class artwork_engine {
      * @param float $intensity between 0 and 1
      * @return string
      */
-    protected static function style_wash(float $w, float $h, string $primary, string $light,
-            string $wash, float $intensity): string {
+    protected static function style_wash(
+        float $w,
+        float $h,
+        string $primary,
+        string $light,
+        string $wash,
+        float $intensity
+    ): string {
         $alpha = round(0.10 + (0.35 * $intensity), 3);
         return '<defs>'
             . '<radialGradient id="cpw1" cx="0" cy="0" r="1.1">'
@@ -148,8 +160,14 @@ class artwork_engine {
      * @param float $intensity between 0 and 1
      * @return string
      */
-    protected static function style_guilloche(float $w, float $h, string $primary, string $dark,
-            int $seed, float $intensity): string {
+    protected static function style_guilloche(
+        float $w,
+        float $h,
+        string $primary,
+        string $dark,
+        int $seed,
+        float $intensity
+    ): string {
         $cx = $w / 2;
         $cy = $h / 2;
         $radius = min($w, $h) * 0.44;
@@ -203,8 +221,15 @@ class artwork_engine {
      * @param float $intensity between 0 and 1
      * @return string
      */
-    protected static function style_geometric(float $w, float $h, string $primary, string $accent,
-            string $wash, int $seed, float $intensity): string {
+    protected static function style_geometric(
+        float $w,
+        float $h,
+        string $primary,
+        string $accent,
+        string $wash,
+        int $seed,
+        float $intensity
+    ): string {
         $body = '<rect width="' . $w . '" height="' . $h . '" fill="' . $wash
             . '" fill-opacity="' . round(0.30 * $intensity, 3) . '"/>';
 
@@ -242,8 +267,14 @@ class artwork_engine {
      * @param float $intensity between 0 and 1
      * @return string
      */
-    protected static function style_deco(float $w, float $h, string $primary, string $dark,
-            string $wash, float $intensity): string {
+    protected static function style_deco(
+        float $w,
+        float $h,
+        string $primary,
+        string $dark,
+        string $wash,
+        float $intensity
+    ): string {
         $body = '<rect width="' . $w . '" height="' . $h . '" fill="' . $wash
             . '" fill-opacity="' . round(0.35 * $intensity, 3) . '"/>';
 
@@ -295,8 +326,14 @@ class artwork_engine {
      * @param float $intensity between 0 and 1
      * @return string
      */
-    protected static function style_botanical(float $w, float $h, string $primary, string $light,
-            int $seed, float $intensity): string {
+    protected static function style_botanical(
+        float $w,
+        float $h,
+        string $primary,
+        string $light,
+        int $seed,
+        float $intensity
+    ): string {
         $opacity = round(0.10 + (0.24 * $intensity), 3);
         $random = self::sequence($seed, 120);
         $body = '';
@@ -354,8 +391,15 @@ class artwork_engine {
      * @param float $intensity between 0 and 1
      * @return string
      */
-    protected static function style_waves(float $w, float $h, string $primary, string $light,
-            string $wash, int $seed, float $intensity): string {
+    protected static function style_waves(
+        float $w,
+        float $h,
+        string $primary,
+        string $light,
+        string $wash,
+        int $seed,
+        float $intensity
+    ): string {
         $body = '';
         $layers = [
             ['colour' => $wash, 'opacity' => 0.55, 'base' => 0.70, 'amp' => 0.055, 'cycles' => 1.6],
@@ -392,8 +436,13 @@ class artwork_engine {
      * @param float $intensity between 0 and 1
      * @return string
      */
-    protected static function style_rays(float $w, float $h, string $primary, string $wash,
-            float $intensity): string {
+    protected static function style_rays(
+        float $w,
+        float $h,
+        string $primary,
+        string $wash,
+        float $intensity
+    ): string {
         $cx = $w / 2;
         $cy = $h * 0.42;
         $radius = max($w, $h);
@@ -429,8 +478,15 @@ class artwork_engine {
      * @param float $intensity between 0 and 1
      * @return string
      */
-    protected static function style_mesh(float $w, float $h, string $primary, string $accent,
-            string $light, int $seed, float $intensity): string {
+    protected static function style_mesh(
+        float $w,
+        float $h,
+        string $primary,
+        string $accent,
+        string $light,
+        int $seed,
+        float $intensity
+    ): string {
         $random = self::sequence($seed, 60);
         $colours = [$primary, $accent, $light];
         $body = '<defs>';
@@ -466,8 +522,12 @@ class artwork_engine {
      * @param float $intensity between 0 and 1
      * @return string
      */
-    protected static function style_watermark(float $w, float $h, string $primary,
-            float $intensity): string {
+    protected static function style_watermark(
+        float $w,
+        float $h,
+        string $primary,
+        float $intensity
+    ): string {
         $cx = $w / 2;
         $cy = $h / 2;
         $r = min($w, $h) * 0.30;
@@ -498,8 +558,13 @@ class artwork_engine {
      * @param float $intensity between 0 and 1
      * @return string
      */
-    protected static function style_minimal(float $w, float $h, string $primary, string $wash,
-            float $intensity): string {
+    protected static function style_minimal(
+        float $w,
+        float $h,
+        string $primary,
+        string $wash,
+        float $intensity
+    ): string {
         $bar = min($w, $h) * 0.022;
         return '<rect width="' . $w . '" height="' . $h . '" fill="' . $wash
             . '" fill-opacity="' . round(0.35 * $intensity, 3) . '"/>'
@@ -540,8 +605,12 @@ class artwork_engine {
      * @param bool $ribbons whether to draw ribbon tails
      * @return string SVG markup
      */
-    public static function seal_svg(string $style, string $colour, array $text,
-            bool $ribbons = true): string {
+    public static function seal_svg(
+        string $style,
+        string $colour,
+        array $text,
+        bool $ribbons = true
+    ): string {
         $dark = brand::shade($colour, -0.3);
         $light = brand::shade($colour, 0.4);
         $ink = brand::readable_ink($colour);
@@ -644,8 +713,15 @@ class artwork_engine {
      * @param float $thickness the line weight in millimetres
      * @return string SVG markup
      */
-    public static function border_preview_svg(string $style, string $colour, string $wash,
-            float $w, float $h, float $inset, float $thickness): string {
+    public static function border_preview_svg(
+        string $style,
+        string $colour,
+        string $wash,
+        float $w,
+        float $h,
+        float $inset,
+        float $thickness
+    ): string {
         $x = $inset;
         $y = $inset;
         $iw = max(1.0, $w - (2 * $inset));
@@ -653,7 +729,7 @@ class artwork_engine {
         $body = '';
 
         $rect = static function (float $rx, float $ry, float $rw, float $rh, float $weight)
-                use ($colour): string {
+ use ($colour): string {
             return '<rect x="' . round($rx, 2) . '" y="' . round($ry, 2) . '" width="'
                 . round($rw, 2) . '" height="' . round($rh, 2) . '" fill="none" stroke="'
                 . $colour . '" stroke-width="' . round($weight, 2) . '"/>';
@@ -674,7 +750,7 @@ class artwork_engine {
                 $arm = min($iw, $ih) * 0.14;
                 $weight = round($thickness * 1.8, 2);
                 $line = static function (float $x1, float $y1, float $x2, float $y2)
-                        use ($colour, $weight): string {
+ use ($colour, $weight): string {
                     return '<line x1="' . round($x1, 2) . '" y1="' . round($y1, 2) . '" x2="'
                         . round($x2, 2) . '" y2="' . round($y2, 2) . '" stroke="' . $colour
                         . '" stroke-width="' . $weight . '"/>';
@@ -705,8 +781,13 @@ class artwork_engine {
                 $body = $rect($x, $y, $iw, $ih, $thickness);
                 for ($i = 1; $i <= 3; $i++) {
                     $offset = $i * 2.2;
-                    $body .= $rect($x + $offset, $y + $offset, $iw - (2 * $offset),
-                        $ih - (2 * $offset), max(0.1, $thickness - ($i * 0.18)));
+                    $body .= $rect(
+                        $x + $offset,
+                        $y + $offset,
+                        $iw - (2 * $offset),
+                        $ih - (2 * $offset),
+                        max(0.1, $thickness - ($i * 0.18))
+                    );
                 }
                 break;
 
@@ -715,8 +796,10 @@ class artwork_engine {
                 $dot = max(1.2, $thickness * 2.4);
                 $body = $rect($x, $y, $iw, $ih, $thickness * 1.6)
                     . $rect($x + $gap, $y + $gap, $iw - (2 * $gap), $ih - (2 * $gap), $thickness * 0.4);
-                foreach ([[$x + $gap, $y + $gap], [$x + $iw - $gap, $y + $gap],
-                          [$x + $gap, $y + $ih - $gap], [$x + $iw - $gap, $y + $ih - $gap]] as $corner) {
+                foreach (
+                    [[$x + $gap, $y + $gap], [$x + $iw - $gap, $y + $gap],
+                          [$x + $gap, $y + $ih - $gap], [$x + $iw - $gap, $y + $ih - $gap]] as $corner
+                ) {
                     $body .= '<rect x="' . round($corner[0] - ($dot / 2), 2) . '" y="'
                         . round($corner[1] - ($dot / 2), 2) . '" width="' . round($dot, 2)
                         . '" height="' . round($dot, 2) . '" fill="' . $colour . '"/>';
@@ -741,8 +824,14 @@ class artwork_engine {
      * @param float $thickness the frame line weight in millimetres
      * @return string SVG markup
      */
-    public static function guilloche_band_svg(float $x, float $y, float $w, float $h,
-            string $colour, float $thickness): string {
+    public static function guilloche_band_svg(
+        float $x,
+        float $y,
+        float $w,
+        float $h,
+        string $colour,
+        float $thickness
+    ): string {
         $band = max(3.0, min($w, $h) * 0.022);
         $steps = 180;
         $weight = max(0.08, $thickness * 0.22);

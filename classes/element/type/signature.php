@@ -123,43 +123,71 @@ class signature extends image_base {
      * @return void
      */
     public function definition_form(\MoodleQuickForm $mform, \context $context): void {
-        $mform->addElement('filemanager', 'imagefile',
-            get_string('signatureimage', 'mod_certificatepro'), null, [
+        $mform->addElement(
+            'filemanager',
+            'imagefile',
+            get_string('signatureimage', 'mod_certificatepro'),
+            null,
+            [
                 'subdirs' => 0,
                 'maxfiles' => 1,
                 'accepted_types' => ['web_image', '.svg'],
-            ]);
+            ]
+        );
         $mform->addHelpButton('imagefile', 'signatureimage', 'mod_certificatepro');
 
-        $mform->addElement('select', 'mediaid',
+        $mform->addElement(
+            'select',
+            'mediaid',
             get_string('mediafromlibrary', 'mod_certificatepro'),
             \mod_certificatepro\local\media_library::menu(
-                \mod_certificatepro\local\media_library::KIND_SIGNATURE));
+                \mod_certificatepro\local\media_library::KIND_SIGNATURE
+            )
+        );
         $mform->addHelpButton('mediaid', 'mediafromlibrary', 'mod_certificatepro');
 
-        $mform->addElement('select', 'namesource',
-            get_string('signaturenamesource', 'mod_certificatepro'), [
+        $mform->addElement(
+            'select',
+            'namesource',
+            get_string('signaturenamesource', 'mod_certificatepro'),
+            [
                 'custom' => get_string('signaturenamesource_custom', 'mod_certificatepro'),
                 'teacher' => get_string('signaturenamesource_teacher', 'mod_certificatepro'),
                 'none' => get_string('signaturenamesource_none', 'mod_certificatepro'),
-            ]);
+            ]
+        );
         $mform->setDefault('namesource', 'custom');
 
-        $mform->addElement('text', 'signaturename',
-            get_string('signaturename', 'mod_certificatepro'), ['size' => 40]);
+        $mform->addElement(
+            'text',
+            'signaturename',
+            get_string('signaturename', 'mod_certificatepro'),
+            ['size' => 40]
+        );
         $mform->setType('signaturename', PARAM_TEXT);
         $mform->hideIf('signaturename', 'namesource', 'neq', 'custom');
 
-        $mform->addElement('text', 'signaturerole',
-            get_string('signaturerole', 'mod_certificatepro'), ['size' => 40]);
+        $mform->addElement(
+            'text',
+            'signaturerole',
+            get_string('signaturerole', 'mod_certificatepro'),
+            ['size' => 40]
+        );
         $mform->setType('signaturerole', PARAM_TEXT);
 
-        $mform->addElement('advcheckbox', 'showrule',
-            get_string('signatureshowrule', 'mod_certificatepro'));
+        $mform->addElement(
+            'advcheckbox',
+            'showrule',
+            get_string('signatureshowrule', 'mod_certificatepro')
+        );
         $mform->setDefault('showrule', 1);
 
-        $mform->addElement('text', 'alttext',
-            get_string('elementalttext', 'mod_certificatepro'), ['size' => 60]);
+        $mform->addElement(
+            'text',
+            'alttext',
+            get_string('elementalttext', 'mod_certificatepro'),
+            ['size' => 60]
+        );
         $mform->setType('alttext', PARAM_TEXT);
     }
 
@@ -268,23 +296,57 @@ class signature extends image_base {
             $imagetop = $top + max(0.0, $imageheight - $drawnheight);
             try {
                 if (strtolower(pathinfo($path, PATHINFO_EXTENSION)) === 'svg') {
-                    $pdf->ImageSVG($path, $imageleft, $imagetop, $drawnwidth, $drawnheight,
-                        '', '', '', 0, false);
+                    $pdf->ImageSVG(
+                        $path,
+                        $imageleft,
+                        $imagetop,
+                        $drawnwidth,
+                        $drawnheight,
+                        '',
+                        '',
+                        '',
+                        0,
+                        false
+                    );
                 } else {
-                    $pdf->Image($path, $imageleft, $imagetop, $drawnwidth, $drawnheight, '', '',
-                        '', true, 300, '', false, false, 0, false, false, false);
+                    $pdf->Image(
+                        $path,
+                        $imageleft,
+                        $imagetop,
+                        $drawnwidth,
+                        $drawnheight,
+                        '',
+                        '',
+                        '',
+                        true,
+                        300,
+                        '',
+                        false,
+                        false,
+                        0,
+                        false,
+                        false,
+                        false
+                    );
                 }
             } catch (\Throwable $e) {
-                debugging('Certificate Pro could not draw a signature image: ' . $e->getMessage(),
-                    DEBUG_DEVELOPER);
+                debugging(
+                    'Certificate Pro could not draw a signature image: ' . $e->getMessage(),
+                    DEBUG_DEVELOPER
+                );
             }
         }
 
         $cursor = $top + $imageheight;
 
         if ($this->config('showrule', 1)) {
-            $pdf->Line($left + ($width * 0.08), $cursor, $left + ($width * 0.92), $cursor,
-                ['width' => 0.3, 'color' => [$ruler, $ruleg, $ruleb]]);
+            $pdf->Line(
+                $left + ($width * 0.08),
+                $cursor,
+                $left + ($width * 0.92),
+                $cursor,
+                ['width' => 0.3, 'color' => [$ruler, $ruleg, $ruleb]]
+            );
             $cursor += 1.6;
         }
 
@@ -370,4 +432,5 @@ class signature extends image_base {
         return \html_writer::div($parts, 'certificatepro-element-signature', [
             'style' => 'display:flex;flex-direction:column;justify-content:flex-end;height:100%;',
         ]);
-    }}
+    }
+}

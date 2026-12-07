@@ -22,6 +22,7 @@ use mod_certificatepro\local\art\canvas;
 use mod_certificatepro\local\art\seal_engine;
 use mod_certificatepro\local\art\svg_painter;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(seal_engine::class)]
 /**
  * Tests for the seal engine.
  *
@@ -34,10 +35,9 @@ use mod_certificatepro\local\art\svg_painter;
  * @package    mod_certificatepro
  * @copyright  2026 LMS Labs <https://lms-labs.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \mod_certificatepro\local\art\seal_engine
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(seal_engine::class)]
 final class seal_engine_test extends \advanced_testcase {
-
     /**
      * A canvas with a predictable measurer.
      *
@@ -99,10 +99,14 @@ final class seal_engine_test extends \advanced_testcase {
      * @param string $ring the ring layout
      * @param string $mark the centre mark
      * @return void
+     * @dataProvider combination_provider
      */
     #[\PHPUnit\Framework\Attributes\DataProvider('combination_provider')]
-    public function test_every_combination_draws_something(string $edge, string $ring,
-            string $mark): void {
+    public function test_every_combination_draws_something(
+        string $edge,
+        string $ring,
+        string $mark
+    ): void {
         $this->resetAfterTest();
 
         $c = $this->canvas();
@@ -137,10 +141,14 @@ final class seal_engine_test extends \advanced_testcase {
      * @param string $ring the ring layout
      * @param string $mark the centre mark
      * @return void
+     * @dataProvider combination_provider
      */
     #[\PHPUnit\Framework\Attributes\DataProvider('combination_provider')]
-    public function test_every_combination_survives_empty_text(string $edge, string $ring,
-            string $mark): void {
+    public function test_every_combination_survives_empty_text(
+        string $edge,
+        string $ring,
+        string $mark
+    ): void {
         $this->resetAfterTest();
 
         $c = $this->canvas();
@@ -174,8 +182,10 @@ final class seal_engine_test extends \advanced_testcase {
 
         $defaults = seal_engine::defaults();
 
-        foreach (['edge', 'ring', 'mark', 'top', 'bottom', 'centre', 'year', 'motto',
-                'ink', 'paper', 'metal', 'family', 'divider', 'innerkeyline', 'weight'] as $key) {
+        foreach (
+            ['edge', 'ring', 'mark', 'top', 'bottom', 'centre', 'year', 'motto',
+                'ink', 'paper', 'metal', 'family', 'divider', 'innerkeyline', 'weight'] as $key
+        ) {
             $this->assertArrayHasKey($key, $defaults);
         }
 
@@ -309,8 +319,11 @@ final class seal_engine_test extends \advanced_testcase {
             $quadrants[($dx >= 0 ? 'r' : 'l') . ($dy >= 0 ? 'b' : 't')] = true;
         }
 
-        $this->assertCount(4, $quadrants,
-            'a full ring left part of the band empty: ' . implode(',', array_keys($quadrants)));
+        $this->assertCount(
+            4,
+            $quadrants,
+            'a full ring left part of the band empty: ' . implode(',', array_keys($quadrants))
+        );
     }
 
     /**

@@ -98,12 +98,16 @@ class coursename extends text_base {
      * @return void
      */
     public function definition_form(\MoodleQuickForm $mform, \context $context): void {
-        $mform->addElement('select', 'coursenamefield',
-            get_string('coursenamefield', 'mod_certificatepro'), [
+        $mform->addElement(
+            'select',
+            'coursenamefield',
+            get_string('coursenamefield', 'mod_certificatepro'),
+            [
                 'fullname' => get_string('fullnamecourse'),
                 'shortname' => get_string('shortnamecourse'),
                 'idnumber' => get_string('idnumbercourse'),
-            ]);
+            ]
+        );
         $mform->setDefault('coursenamefield', 'fullname');
     }
 
@@ -131,4 +135,5 @@ class coursename extends text_base {
         $field = $this->config('coursenamefield', 'fullname');
         $value = (string) ($course->{$field} ?? $course->fullname ?? '');
         return format_string($value, true, ['context' => $ctx->get_context()]);
-    }}
+    }
+}

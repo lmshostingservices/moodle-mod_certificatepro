@@ -55,7 +55,7 @@
  */
 define(['core/ajax', 'core/notification', 'core/templates', 'core/modal', 'core/str',
     'mod_certificatepro/gallery'],
-function (Ajax, Notification, Templates, Modal, Str, Gallery) {
+function(Ajax, Notification, Templates, Modal, Str, Gallery) {
 
     'use strict';
 
@@ -88,7 +88,8 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
      * @param {Object} config templateid, pageid, elementid and a done callback
      * @return {Promise} resolves once the dialog is on screen
      */
-    var open = function (kind, config) {
+    var open = function(kind, config) {
+        var dialog = null;
         return Promise.all([
             Templates.render('mod_certificatepro/brief_wizard', {
                 kind: kind,
@@ -100,7 +101,7 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
                 canusemodel: kind === 'artwork'
             }),
             Str.get_string(KINDS[kind].title, 'mod_certificatepro')
-        ]).then(function (parts) {
+        ]).then(function(parts) {
             return Modal.create({
                 title: parts[1],
                 body: parts[0],
@@ -108,11 +109,12 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
                 removeOnClose: true,
                 returnElement: config.returnElement
             });
-        }).then(function (modal) {
-            return modal.show().then(function () {
-                new Wizard(kind, config, modal).start();
-                return modal;
-            });
+        }).then(function(modal) {
+            dialog = modal;
+            return modal.show();
+        }).then(function() {
+            new Wizard(kind, config, dialog).start();
+            return dialog;
         }).catch(Notification.exception);
     };
 
@@ -124,7 +126,7 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
      * @param {Object} modal the dialog it lives in
      * @constructor
      */
-    var Wizard = function (kind, config, modal) {
+    var Wizard = function(kind, config, modal) {
         this.kind = kind;
         this.config = config;
         this.modal = modal;
@@ -147,10 +149,10 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
 
         this.el = {};
         ['rail', 'title', 'hint', 'content', 'preview', 'caption', 'warnings', 'note',
-            'extras', 'stagelabel'].forEach(function (name) {
+            'extras', 'stagelabel'].forEach(function(name) {
             this.el[name] = this.root.querySelector('[data-region="' + name + '"]');
         }, this);
-        ['back', 'next', 'apply', 'more'].forEach(function (name) {
+        ['back', 'next', 'apply', 'more'].forEach(function(name) {
             this.el[name] = this.root.querySelector('[data-action="' + name + '"]');
         }, this);
     };
@@ -160,19 +162,19 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
      *
      * @return {void}
      */
-    Wizard.prototype.start = function () {
+    Wizard.prototype.start = function() {
         var self = this;
 
-        this.el.back.addEventListener('click', function () {
+        this.el.back.addEventListener('click', function() {
             self.go(self.at - 1);
         });
-        this.el.next.addEventListener('click', function () {
+        this.el.next.addEventListener('click', function() {
             self.go(self.at + 1);
         });
-        this.el.more.addEventListener('click', function () {
+        this.el.more.addEventListener('click', function() {
             self.showVariants(self.picked);
         });
-        this.el.apply.addEventListener('click', function () {
+        this.el.apply.addEventListener('click', function() {
             self.apply();
         });
 
@@ -195,7 +197,7 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
      * @param {number} index the screen to show
      * @return {void}
      */
-    Wizard.prototype.go = function (index) {
+    Wizard.prototype.go = function(index) {
         window.clearTimeout(this.pending);
 
         if (index < 0) {
@@ -209,7 +211,7 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
         }
 
         this.at = index;
-        this.fetch(this.screens[index] || '').then(function (response) {
+        this.fetch(this.screens[index] || '').then(function(response) {
             if (response) {
                 this.build(response);
             }
@@ -223,7 +225,7 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
      * @param {string} screen the screen identifier, or an empty string for the first
      * @return {Promise} resolves with the screen
      */
-    Wizard.prototype.fetch = function (screen) {
+    Wizard.prototype.fetch = function(screen) {
         var self = this;
         var key = screen + '|' + JSON.stringify(this.answers);
 
@@ -241,11 +243,11 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
                 screen: screen,
                 answers: this.flatten()
             }
-        }])[0].then(function (response) {
+        }])[0].then(function(response) {
             self.cache[key] = response;
             self.busy(false);
             return response;
-        }).catch(function (error) {
+        }).catch(function(error) {
             self.busy(false);
             Notification.exception(error);
             return null;
@@ -257,13 +259,13 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
      *
      * @return {void}
      */
-    Wizard.prototype.refresh = function () {
+    Wizard.prototype.refresh = function() {
         var self = this;
 
         window.clearTimeout(this.pending);
-        this.pending = window.setTimeout(function () {
+        this.pending = window.setTimeout(function() {
             var screen = self.screens[self.at] || '';
-            self.fetch(screen).then(function (response) {
+            self.fetch(screen).then(function(response) {
                 if (response && response.screen === screen) {
                     self.repaint(response);
                 }
@@ -277,10 +279,10 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
      *
      * @return {Object[]} name and value pairs
      */
-    Wizard.prototype.flatten = function () {
+    Wizard.prototype.flatten = function() {
         var out = [];
 
-        Object.keys(this.answers).forEach(function (name) {
+        Object.keys(this.answers).forEach(function(name) {
             var value = this.answers[name];
             if (value !== '' && value !== null && value !== undefined) {
                 out.push({name: name, value: String(value)});
@@ -296,7 +298,7 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
      * @param {boolean} working whether a call is outstanding
      * @return {void}
      */
-    Wizard.prototype.busy = function (working) {
+    Wizard.prototype.busy = function(working) {
         var self = this;
 
         this.el.back.disabled = working;
@@ -310,7 +312,7 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
             return;
         }
 
-        Str.get_string('briefworking', 'mod_certificatepro').then(function (message) {
+        Str.get_string('briefworking', 'mod_certificatepro').then(function(message) {
             if (self.root.classList.contains('cpro-wiz-busy')) {
                 self.el.note.textContent = message;
             }
@@ -323,8 +325,8 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
      *
      * @return {boolean} true when Next should wait
      */
-    Wizard.prototype.incomplete = function () {
-        return this.required.some(function (name) {
+    Wizard.prototype.incomplete = function() {
+        return this.required.some(function(name) {
             return !String(this.answers[name] || '').trim();
         }, this);
     };
@@ -334,7 +336,7 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
      *
      * @return {boolean} true on the last screen of all
      */
-    Wizard.prototype.onVariants = function () {
+    Wizard.prototype.onVariants = function() {
         return this.screens.length > 0 && this.at >= this.screens.length;
     };
 
@@ -348,7 +350,7 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
      * @param {Object} response the screen
      * @return {void}
      */
-    Wizard.prototype.build = function (response) {
+    Wizard.prototype.build = function(response) {
         var self = this;
 
         this.screens = response.screens;
@@ -364,7 +366,7 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
             this.el.content.appendChild(this.buildFields(response.fields));
         }
 
-        response.groups.forEach(function (group) {
+        response.groups.forEach(function(group) {
             self.el.content.appendChild(
                 self.buildGallery(group, response.groups.length > 1));
         });
@@ -382,17 +384,17 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
      * @param {Object} response the screen, redrawn against the current answers
      * @return {void}
      */
-    Wizard.prototype.repaint = function (response) {
+    Wizard.prototype.repaint = function(response) {
         var self = this;
 
         this.showPreview(response.preview);
 
-        response.groups.forEach(function (group) {
+        response.groups.forEach(function(group) {
             var list = self.el.content.querySelector('[data-group="' + group.name + '"]');
             if (!list) {
                 return;
             }
-            group.options.forEach(function (option) {
+            group.options.forEach(function(option) {
                 var tile = list.querySelector('[data-value="' + option.value + '"]');
                 var art = tile && tile.querySelector('.cpro-wiz-art');
                 if (art) {
@@ -409,12 +411,12 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
      * @param {Object[]} fields the field descriptions
      * @return {HTMLElement} the markup
      */
-    Wizard.prototype.buildFields = function (fields) {
+    Wizard.prototype.buildFields = function(fields) {
         var self = this;
         var wrap = document.createElement('div');
         wrap.className = 'cpro-wiz-fields';
 
-        fields.forEach(function (field) {
+        fields.forEach(function(field) {
             if (!Object.prototype.hasOwnProperty.call(self.answers, field.name)) {
                 self.answers[field.name] = field.value;
             }
@@ -450,7 +452,7 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
                 input.maxLength = 4;
             }
 
-            input.addEventListener('input', function () {
+            input.addEventListener('input', function() {
                 self.answers[field.name] = input.value;
                 self.el.next.disabled = self.incomplete();
                 self.refresh();
@@ -470,7 +472,7 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
      * @param {boolean} shared whether this screen carries more than one gallery
      * @return {HTMLElement} the gallery
      */
-    Wizard.prototype.buildGallery = function (group, shared) {
+    Wizard.prototype.buildGallery = function(group, shared) {
         var self = this;
         var block = document.createElement('div');
         block.className = 'cpro-wiz-group';
@@ -499,7 +501,7 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
         // walking back onto a screen shows the answer they gave.
         var chosen = this.answers[group.name];
         if (!chosen) {
-            group.options.forEach(function (option) {
+            group.options.forEach(function(option) {
                 if (!chosen && option.selected) {
                     chosen = option.value;
                 }
@@ -508,14 +510,14 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
             this.answers[group.name] = chosen;
         }
 
-        group.options.forEach(function (option) {
+        group.options.forEach(function(option) {
             list.appendChild(self.buildTile(option.value, option.label, option.svg,
                 option.value === chosen));
         });
 
         this.tune(list);
 
-        Gallery.attach(list, function (value, tile) {
+        Gallery.attach(list, function(value, tile) {
             self.answers[group.name] = value;
             self.previewFromTile(tile);
 
@@ -541,7 +543,7 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
      * @param {boolean} chosen whether it is the current answer
      * @return {HTMLElement} the tile
      */
-    Wizard.prototype.buildTile = function (value, label, svg, chosen) {
+    Wizard.prototype.buildTile = function(value, label, svg, chosen) {
         var tile = document.createElement('li');
         tile.className = 'cpro-wiz-tile' + (chosen ? ' cpro-selected' : '');
         tile.setAttribute('data-region', 'tile');
@@ -574,7 +576,7 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
      * @param {HTMLElement} tile the chosen tile
      * @return {void}
      */
-    Wizard.prototype.previewFromTile = function (tile) {
+    Wizard.prototype.previewFromTile = function(tile) {
         var art = tile.querySelector('.cpro-wiz-art svg');
         var label = tile.querySelector('.cpro-wiz-name');
 
@@ -598,7 +600,7 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
      * @param {string} like a variant key to explore around, or an empty string
      * @return {Promise} resolves once the grid is on show
      */
-    Wizard.prototype.showVariants = function (like) {
+    Wizard.prototype.showVariants = function(like) {
         var self = this;
 
         this.busy(true);
@@ -612,11 +614,11 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
                 like: like || '',
                 count: VARIANTS
             }
-        }])[0].then(function (response) {
+        }])[0].then(function(response) {
             self.busy(false);
             self.buildVariants(response.variants);
             return response;
-        }).catch(function (error) {
+        }).catch(function(error) {
             self.busy(false);
             Notification.exception(error);
         });
@@ -628,7 +630,7 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
      * @param {Object[]} variants what came back
      * @return {void}
      */
-    Wizard.prototype.buildVariants = function (variants) {
+    Wizard.prototype.buildVariants = function(variants) {
         var self = this;
         var strings = KINDS[this.kind];
 
@@ -642,7 +644,7 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
         list.setAttribute('role', 'listbox');
         list.setAttribute('data-group', 'variant');
 
-        variants.forEach(function (variant, index) {
+        variants.forEach(function(variant, index) {
             list.appendChild(self.buildTile(variant.key, variant.label, variant.svg,
                 index === 0));
         });
@@ -650,7 +652,7 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
         this.picked = variants.length ? variants[0].key : '';
         this.tune(list);
 
-        Gallery.attach(list, function (value, tile) {
+        Gallery.attach(list, function(value, tile) {
             self.picked = value;
             self.previewFromTile(tile);
             self.el.apply.disabled = false;
@@ -670,7 +672,7 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
         Str.get_strings([
             {key: strings.variants, component: 'mod_certificatepro'},
             {key: strings.variantshint, component: 'mod_certificatepro'}
-        ]).then(function (text) {
+        ]).then(function(text) {
             self.el.title.textContent = text[0];
             self.el.hint.textContent = text[1];
             list.setAttribute('aria-label', text[0]);
@@ -690,7 +692,7 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
      * @param {Object} preview svg, caption and warnings
      * @return {void}
      */
-    Wizard.prototype.showPreview = function (preview) {
+    Wizard.prototype.showPreview = function(preview) {
         this.el.preview.innerHTML = preview.svg;
         this.el.caption.textContent = preview.caption;
         this.el.warnings.textContent = '';
@@ -700,7 +702,7 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
             this.shape(svg.getAttribute('viewBox'));
         }
 
-        (preview.warnings || []).forEach(function (warning) {
+        (preview.warnings || []).forEach(function(warning) {
             var item = document.createElement('li');
             item.textContent = warning.message;
             this.el.warnings.appendChild(item);
@@ -717,7 +719,7 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
      * @param {HTMLElement} list the gallery
      * @return {void}
      */
-    Wizard.prototype.tune = function (list) {
+    Wizard.prototype.tune = function(list) {
         var svg = list.querySelector('svg');
         var box = String(svg ? svg.getAttribute('viewBox') : '').split(/\s+/);
         var width = parseFloat(box[2]);
@@ -737,7 +739,7 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
      * @param {HTMLElement} frame the element holding the drawing
      * @return {void}
      */
-    Wizard.prototype.fit = function (frame) {
+    Wizard.prototype.fit = function(frame) {
         var svg = frame.querySelector('svg');
         if (svg) {
             this.shape(svg.getAttribute('viewBox'), frame);
@@ -755,7 +757,7 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
      * @param {HTMLElement} frame the element to shape, or the preview by default
      * @return {void}
      */
-    Wizard.prototype.shape = function (viewbox, frame) {
+    Wizard.prototype.shape = function(viewbox, frame) {
         var box = String(viewbox || '').split(/\s+/);
         var width = parseFloat(box[2]);
         var height = parseFloat(box[3]);
@@ -775,10 +777,10 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
      * @param {string} key the language string identifier
      * @return {void}
      */
-    Wizard.prototype.stageLabel = function (key) {
+    Wizard.prototype.stageLabel = function(key) {
         var self = this;
 
-        Str.get_string(key, 'mod_certificatepro').then(function (text) {
+        Str.get_string(key, 'mod_certificatepro').then(function(text) {
             self.el.stagelabel.textContent = text;
             return text;
         }).catch(Notification.exception);
@@ -791,7 +793,7 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
      * @param {number} total how many question screens there are
      * @return {void}
      */
-    Wizard.prototype.rail = function (at, total) {
+    Wizard.prototype.rail = function(at, total) {
         var self = this;
 
         this.el.rail.textContent = '';
@@ -822,7 +824,7 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
         }
 
         Str.get_string('briefstepof', 'mod_certificatepro',
-            {current: at + 1, total: total + 1}).then(function (message) {
+            {current: at + 1, total: total + 1}).then(function(message) {
             self.el.rail.setAttribute('aria-label', message);
             return message;
         }).catch(Notification.exception);
@@ -834,7 +836,7 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
      * @param {boolean} finished whether the author is on the variant grid
      * @return {void}
      */
-    Wizard.prototype.chrome = function (finished) {
+    Wizard.prototype.chrome = function(finished) {
         this.el.back.hidden = this.at === 0;
         this.el.back.disabled = false;
         this.el.next.hidden = finished;
@@ -854,7 +856,7 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
      *
      * @return {void}
      */
-    Wizard.prototype.apply = function () {
+    Wizard.prototype.apply = function() {
         var self = this;
         var args = {
             templateid: this.config.templateid,
@@ -873,13 +875,13 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
         this.busy(true);
 
         Ajax.call([{methodname: KINDS[this.kind].apply, args: args}])[0]
-            .then(function (response) {
+            .then(function(response) {
                 self.modal.destroy();
                 if (self.config.done) {
                     self.config.done(response);
                 }
                 return response;
-            }).catch(function (error) {
+            }).catch(function(error) {
                 self.busy(false);
                 Notification.exception(error);
             });
@@ -892,7 +894,7 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
          * @param {Object} config templateid, pageid, and a done callback
          * @return {Promise} resolves once the dialog is on screen
          */
-        artwork: function (config) {
+        artwork: function(config) {
             return open('artwork', config);
         },
 
@@ -902,7 +904,7 @@ function (Ajax, Notification, Templates, Modal, Str, Gallery) {
          * @param {Object} config templateid, pageid, elementid and a done callback
          * @return {Promise} resolves once the dialog is on screen
          */
-        seal: function (config) {
+        seal: function(config) {
             return open('seal', config);
         }
     };

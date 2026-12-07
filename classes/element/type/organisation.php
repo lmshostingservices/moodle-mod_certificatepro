@@ -99,16 +99,24 @@ class organisation extends text_base {
      * @return void
      */
     public function definition_form(\MoodleQuickForm $mform, \context $context): void {
-        $mform->addElement('select', 'source',
-            get_string('organisationsource', 'mod_certificatepro'), [
+        $mform->addElement(
+            'select',
+            'source',
+            get_string('organisationsource', 'mod_certificatepro'),
+            [
                 'fullname' => get_string('fullsitename'),
                 'shortname' => get_string('shortsitename'),
                 'custom' => get_string('organisationcustom', 'mod_certificatepro'),
-            ]);
+            ]
+        );
         $mform->setDefault('source', 'fullname');
 
-        $mform->addElement('text', 'customname',
-            get_string('organisationcustom', 'mod_certificatepro'), ['size' => 60]);
+        $mform->addElement(
+            'text',
+            'customname',
+            get_string('organisationcustom', 'mod_certificatepro'),
+            ['size' => 60]
+        );
         $mform->setType('customname', PARAM_TEXT);
         $mform->hideIf('customname', 'source', 'neq', 'custom');
     }
@@ -140,4 +148,5 @@ class organisation extends text_base {
         $site = get_site();
         $value = $source === 'shortname' ? $site->shortname : $site->fullname;
         return format_string($value, true, ['context' => \context_system::instance()]);
-    }}
+    }
+}

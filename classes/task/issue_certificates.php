@@ -65,10 +65,21 @@ class issue_certificates extends \core\task\scheduled_task {
      * @param \context $context the module context
      * @return array the candidate users, keyed by id
      */
-    public static function candidates(\stdClass $course, \stdClass $cm,
-            \context $context): array {
-        $candidates = get_enrolled_users($context, 'mod/certificatepro:receive',
-            0, 'u.*', null, 0, 0, true);
+    public static function candidates(
+        \stdClass $course,
+        \stdClass $cm,
+        \context $context
+    ): array {
+        $candidates = get_enrolled_users(
+            $context,
+            'mod/certificatepro:receive',
+            0,
+            'u.*',
+            null,
+            0,
+            0,
+            true
+        );
 
         $cminfo = get_fast_modinfo($course)->get_cm($cm->id);
 
@@ -92,8 +103,13 @@ class issue_certificates extends \core\task\scheduled_task {
                 return;
             }
 
-            $cm = get_coursemodule_from_instance('certificatepro', $instance->id,
-                $instance->course, false, IGNORE_MISSING);
+            $cm = get_coursemodule_from_instance(
+                'certificatepro',
+                $instance->id,
+                $instance->course,
+                false,
+                IGNORE_MISSING
+            );
             if (!$cm) {
                 continue;
             }

@@ -225,13 +225,17 @@ class seal_brief {
             $out[] = ['key' => 'sealwarnringlong', 'a' => $ring];
         }
 
-        if (in_array($this->answers['mark'], [seal_engine::MARK_MONOGRAM,
-                seal_engine::MARK_REVERSED], true) && mb_strlen($this->initials()) > 4) {
+        if (
+            in_array($this->answers['mark'], [seal_engine::MARK_MONOGRAM,
+                seal_engine::MARK_REVERSED], true) && mb_strlen($this->initials()) > 4
+        ) {
             $out[] = ['key' => 'sealwarnmonogramlong', 'a' => $this->initials()];
         }
 
-        if ($this->answers['mark'] === seal_engine::MARK_WORDMARK
-                && mb_strlen($this->answers['organisation']) > 28) {
+        if (
+            $this->answers['mark'] === seal_engine::MARK_WORDMARK
+                && mb_strlen($this->answers['organisation']) > 28
+        ) {
             $out[] = ['key' => 'sealwarnwordmarklong', 'a' => null];
         }
 
@@ -264,7 +268,6 @@ class seal_brief {
 
     // ------------------------------------------------------------------
     // From answers to a drawable, storable seal.
-    // ------------------------------------------------------------------
 
     /**
      * The settings a seal element stores, for these answers.
@@ -300,8 +303,10 @@ class seal_brief {
             $lower[] = 'EST. ' . $a['established'];
         }
         // A crest already carries the motto on its ribbon.
-        if ($motto !== '' && $mark !== seal_engine::MARK_WORDMARK
-                && $mark !== seal_engine::MARK_CREST) {
+        if (
+            $motto !== '' && $mark !== seal_engine::MARK_WORDMARK
+                && $mark !== seal_engine::MARK_CREST
+        ) {
             $lower[] = $motto;
         }
         $bottom = implode(' · ', $lower);
@@ -386,7 +391,6 @@ class seal_brief {
 
     // ------------------------------------------------------------------
     // Variants.
-    // ------------------------------------------------------------------
 
     /**
      * The axis order a variant key is written in.
@@ -498,8 +502,10 @@ class seal_brief {
 
             // A seal with no ring lettering and nothing in the middle is a
             // circle. Never offer one as a variant.
-            if ($choice['ring'] === seal_engine::RING_NONE
-                    && $choice['mark'] === seal_engine::MARK_NONE) {
+            if (
+                $choice['ring'] === seal_engine::RING_NONE
+                    && $choice['mark'] === seal_engine::MARK_NONE
+            ) {
                 $choice['mark'] = seal_engine::MARK_MONOGRAM;
             }
 
@@ -517,7 +523,6 @@ class seal_brief {
 
     // ------------------------------------------------------------------
     // The model instruction.
-    // ------------------------------------------------------------------
 
     /**
      * Compose the instruction sent to the model.
@@ -551,15 +556,19 @@ class seal_brief {
         $lines[] = '- Centre: ' . $this->describe('mark') . '.';
         $lines[] = '- Weight: ' . $this->describe('weight') . '.';
 
-        if (in_array($a['mark'], [seal_engine::MARK_MONOGRAM, seal_engine::MARK_REVERSED], true)
-                && $this->initials() !== '') {
+        if (
+            in_array($a['mark'], [seal_engine::MARK_MONOGRAM, seal_engine::MARK_REVERSED], true)
+                && $this->initials() !== ''
+        ) {
             $lines[] = '- Use the monogram "' . $this->initials() . '".';
         }
 
         $lines[] = '';
         $lines[] = 'Colours — use only these, which are the site\'s brand palette:';
-        foreach (['primary', 'primarydark', 'primarylight', 'primarywash', 'accent', 'ink',
-                'muted', 'rule', 'paper'] as $role) {
+        foreach (
+            ['primary', 'primarydark', 'primarylight', 'primarywash', 'accent', 'ink',
+                'muted', 'rule', 'paper'] as $role
+        ) {
             if (isset($palette[$role])) {
                 $lines[] = '    ' . $role . ': ' . $palette[$role];
             }
@@ -606,10 +615,17 @@ class seal_brief {
         // The long name, because a model reads the sentence and a thumbnail
         // does not.
         foreach ([$fields[$field]['altprefix'] ?? '', $fields[$field]['prefix'] ?? ''] as $prefix) {
-            if ($prefix !== '' && get_string_manager()->string_exists($prefix . $value,
-                    'mod_certificatepro')) {
-                return trim(str_replace('—', '-',
-                    get_string($prefix . $value, 'mod_certificatepro')));
+            if (
+                $prefix !== '' && get_string_manager()->string_exists(
+                    $prefix . $value,
+                    'mod_certificatepro'
+                )
+            ) {
+                return trim(str_replace(
+                    '—',
+                    '-',
+                    get_string($prefix . $value, 'mod_certificatepro')
+                ));
             }
         }
 

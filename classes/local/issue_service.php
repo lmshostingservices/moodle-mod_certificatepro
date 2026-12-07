@@ -50,8 +50,12 @@ class issue_service {
      * @param \cm_info|\stdClass $cm the course module
      * @return string[] translated reasons, empty when the recipient is eligible
      */
-    public static function unmet_criteria(\stdClass $instance, \stdClass $user, \stdClass $course,
-            $cm): array {
+    public static function unmet_criteria(
+        \stdClass $instance,
+        \stdClass $user,
+        \stdClass $course,
+        $cm
+    ): array {
         global $CFG, $DB;
 
         $reasons = [];
@@ -76,8 +80,11 @@ class issue_service {
             // was told so, so the setting quietly never let anyone through.
             $required = (int) $instance->requiredtime;
             if ($spent < $required) {
-                $reasons[] = get_string('criteriontime', 'mod_certificatepro',
-                    format_time($required));
+                $reasons[] = get_string(
+                    'criteriontime',
+                    'mod_certificatepro',
+                    format_time($required)
+                );
             }
         }
 
@@ -101,14 +108,19 @@ class issue_service {
                 }
             }
             if ($achieved === null || $achieved < (float) $instance->requiregrade) {
-                $reasons[] = get_string('criteriongrade', 'mod_certificatepro',
-                    format_float((float) $instance->requiregrade, 1));
+                $reasons[] = get_string(
+                    'criteriongrade',
+                    'mod_certificatepro',
+                    format_float((float) $instance->requiregrade, 1)
+                );
             }
         }
 
         if (!empty($instance->requirecompletion)) {
-            $completion = $DB->get_record('course_completions',
-                ['course' => $course->id, 'userid' => $user->id]);
+            $completion = $DB->get_record(
+                'course_completions',
+                ['course' => $course->id, 'userid' => $user->id]
+            );
             if (!$completion || empty($completion->timecompleted)) {
                 $reasons[] = get_string('criterioncompletion', 'mod_certificatepro');
             }
@@ -151,8 +163,13 @@ class issue_service {
      * @param int $issuedby the user issuing it, or 0 when the system did
      * @return \stdClass the issue record
      */
-    public static function issue(\stdClass $instance, \stdClass $course, \context $context,
-            \stdClass $user, int $issuedby = 0): \stdClass {
+    public static function issue(
+        \stdClass $instance,
+        \stdClass $course,
+        \context $context,
+        \stdClass $user,
+        int $issuedby = 0
+    ): \stdClass {
         global $DB;
 
         // Two requests can reach this at once — the activity page auto-issuing
@@ -267,8 +284,14 @@ class issue_service {
      * @param \stdClass|null $cycle the cycle being awarded, or null for a course award
      * @return \stdClass the issue record
      */
-    private static function mint(\stdClass $instance, \stdClass $course, \context $context,
-            \stdClass $user, int $issuedby, ?\stdClass $cycle = null): \stdClass {
+    private static function mint(
+        \stdClass $instance,
+        \stdClass $course,
+        \context $context,
+        \stdClass $user,
+        int $issuedby,
+        ?\stdClass $cycle = null
+    ): \stdClass {
         global $DB;
 
         $existing = $cycle ? null : self::get_issue((int) $instance->id, (int) $user->id);
@@ -331,8 +354,10 @@ class issue_service {
             self::notify_issued($instance, $course, $context, $user, $issue);
         } catch (\Throwable $e) {
             // A mail failure must never undo or block an issued certificate.
-            debugging('Certificate Pro could not send issue notifications: ' . $e->getMessage(),
-                DEBUG_DEVELOPER);
+            debugging(
+                'Certificate Pro could not send issue notifications: ' . $e->getMessage(),
+                DEBUG_DEVELOPER
+            );
         }
 
         return $DB->get_record('certificatepro_issues', ['id' => $issue->id], '*', MUST_EXIST);
@@ -357,12 +382,19 @@ class issue_service {
      * @param \stdClass $issue the new issue
      * @return void
      */
-    protected static function notify_issued(\stdClass $instance, \stdClass $course,
-            \context $context, \stdClass $user, \stdClass $issue): void {
+    protected static function notify_issued(
+        \stdClass $instance,
+        \stdClass $course,
+        \context $context,
+        \stdClass $user,
+        \stdClass $issue
+    ): void {
         global $DB;
 
-        if (empty($instance->emailstudents) && empty($instance->emailteachers)
-                && empty($instance->emailothers)) {
+        if (
+            empty($instance->emailstudents) && empty($instance->emailteachers)
+                && empty($instance->emailothers)
+        ) {
             return;
         }
 
@@ -401,8 +433,16 @@ class issue_service {
         }
 
         if (!empty($instance->emailteachers)) {
-            $staff = get_enrolled_users($context,
-                'mod/certificatepro:receiveissuenotification', 0, 'u.*', null, 0, 0, true);
+            $staff = get_enrolled_users(
+                $context,
+                'mod/certificatepro:receiveissuenotification',
+                0,
+                'u.*',
+                null,
+                0,
+                0,
+                true
+            );
             foreach ($staff as $teacher) {
                 if ((int) $teacher->id !== (int) $user->id) {
                     $send($teacher, 'issuedemailbody_staff');
@@ -444,15 +484,22 @@ class issue_service {
      * @param \stdClass $issue the issue record, updated in place
      * @return void
      */
-    protected static function materialise(\stdClass $instance, \stdClass $course, \context $context,
-            \stdClass $user, \stdClass $issue): void {
+    protected static function materialise(
+        \stdClass $instance,
+        \stdClass $course,
+        \context $context,
+        \stdClass $user,
+        \stdClass $issue
+    ): void {
         global $DB;
 
         try {
             $template = template::load((int) $instance->templateid);
         } catch (\Throwable $e) {
-            debugging('Certificate Pro could not load a design to issue: ' . $e->getMessage(),
-                DEBUG_DEVELOPER);
+            debugging(
+                'Certificate Pro could not load a design to issue: ' . $e->getMessage(),
+                DEBUG_DEVELOPER
+            );
             return;
         }
 
@@ -511,11 +558,22 @@ class issue_service {
      * @param \stdClass $issue the issue record
      * @return \stored_file|null
      */
-    public static function get_file(\stdClass $instance, \stdClass $course, \context $context,
-            \stdClass $user, \stdClass $issue): ?\stored_file {
+    public static function get_file(
+        \stdClass $instance,
+        \stdClass $course,
+        \context $context,
+        \stdClass $user,
+        \stdClass $issue
+    ): ?\stored_file {
         $fs = get_file_storage();
-        $files = $fs->get_area_files($context->id, 'mod_certificatepro', self::FILEAREA,
-            $issue->id, 'id', false);
+        $files = $fs->get_area_files(
+            $context->id,
+            'mod_certificatepro',
+            self::FILEAREA,
+            $issue->id,
+            'id',
+            false
+        );
 
         if (!empty($files)) {
             return reset($files);
@@ -529,8 +587,14 @@ class issue_service {
 
         self::materialise($instance, $course, $context, $user, $issue);
 
-        $files = $fs->get_area_files($context->id, 'mod_certificatepro', self::FILEAREA,
-            $issue->id, 'id', false);
+        $files = $fs->get_area_files(
+            $context->id,
+            'mod_certificatepro',
+            self::FILEAREA,
+            $issue->id,
+            'id',
+            false
+        );
 
         return empty($files) ? null : reset($files);
     }
@@ -560,8 +624,11 @@ class issue_service {
      * @param bool $includeexpired whether lapsed certificates belong in the set
      * @return \stdClass[] issue rows in the report's order, each carrying a ->user
      */
-    public static function download_set(int $certificateproid, bool $includerevoked = false,
-            bool $includeexpired = true): array {
+    public static function download_set(
+        int $certificateproid,
+        bool $includerevoked = false,
+        bool $includeexpired = true
+    ): array {
         global $DB;
 
         $namefields = \core_user\fields::for_name()->get_sql('u', false, '', '', false)->selects;
@@ -839,7 +906,8 @@ class issue_service {
 
         $highest = (int) $DB->get_field_sql(
             'SELECT MAX(serialnumber) FROM {certificatepro_issues} WHERE certificateproid = ?',
-            [$instanceid]);
+            [$instanceid]
+        );
         if ($highest <= 0) {
             return 0;
         }
@@ -848,8 +916,10 @@ class issue_service {
         $record = $DB->get_record('certificatepro_serials', ['scope' => $scope]);
 
         if (!$record) {
-            $DB->insert_record('certificatepro_serials',
-                (object) ['scope' => $scope, 'counter' => $highest]);
+            $DB->insert_record(
+                'certificatepro_serials',
+                (object) ['scope' => $scope, 'counter' => $highest]
+            );
             return $highest;
         }
 
@@ -870,8 +940,12 @@ class issue_service {
      * @param \stdClass $issue the issue record
      * @return string
      */
-    public static function filename(\stdClass $instance, \stdClass $course, \stdClass $user,
-            \stdClass $issue): string {
+    public static function filename(
+        \stdClass $instance,
+        \stdClass $course,
+        \stdClass $user,
+        \stdClass $issue
+    ): string {
         if (!empty($instance->usecustomfilename) && !empty($instance->customfilenamepattern)) {
             $replacements = [
                 '{firstname}' => $user->firstname ?? '',
@@ -883,8 +957,11 @@ class issue_service {
                 '{serial}' => $issue->serial ?? '',
                 '{date}' => userdate($issue->timecreated ?? time(), '%Y-%m-%d'),
             ];
-            $name = str_ireplace(array_keys($replacements), array_values($replacements),
-                (string) $instance->customfilenamepattern);
+            $name = str_ireplace(
+                array_keys($replacements),
+                array_values($replacements),
+                (string) $instance->customfilenamepattern
+            );
         } else {
             $name = format_string($instance->name, true) . ' - ' . fullname($user);
         }

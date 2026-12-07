@@ -98,8 +98,12 @@ class studentname extends text_base {
      * @return void
      */
     public function definition_form(\MoodleQuickForm $mform, \context $context): void {
-        $mform->addElement('select', 'nameformat',
-            get_string('nameformat', 'mod_certificatepro'), self::name_formats());
+        $mform->addElement(
+            'select',
+            'nameformat',
+            get_string('nameformat', 'mod_certificatepro'),
+            self::name_formats()
+        );
         $mform->setDefault('nameformat', 'fullname');
         $mform->addHelpButton('nameformat', 'nameformat', 'mod_certificatepro');
     }
@@ -169,4 +173,5 @@ class studentname extends text_base {
             default:
                 return fullname($user);
         }
-    }}
+    }
+}

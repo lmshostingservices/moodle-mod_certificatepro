@@ -128,8 +128,13 @@ class typography {
      * @param array $options tracking, case and scale modifiers
      * @return array
      */
-    protected static function pairing(string $id, array $heading, array $body, array $accent,
-            array $options): array {
+    protected static function pairing(
+        string $id,
+        array $heading,
+        array $body,
+        array $accent,
+        array $options
+    ): array {
         return [
             'id' => $id,
             'heading' => $heading,

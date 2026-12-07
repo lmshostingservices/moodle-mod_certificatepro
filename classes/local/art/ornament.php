@@ -44,8 +44,16 @@ class ornament {
      * @param float $phase rotation in radians
      * @return void
      */
-    public static function rosette(canvas $c, float $cu, float $cv, float $bigr, int $p,
-            int $q, float $offset, float $phase): void {
+    public static function rosette(
+        canvas $c,
+        float $cu,
+        float $cv,
+        float $bigr,
+        int $p,
+        int $q,
+        float $offset,
+        float $phase
+    ): void {
         $r = $bigr * $q / $p;
         $a = $bigr - $r;
         $d = $offset * $r;
@@ -74,11 +82,27 @@ class ornament {
      * @param float $offset base pen offset
      * @return void
      */
-    public static function rosette_family(canvas $c, float $cu, float $cv, float $bigr, int $p,
-            int $q, int $traces, float $offset = 0.40): void {
+    public static function rosette_family(
+        canvas $c,
+        float $cu,
+        float $cv,
+        float $bigr,
+        int $p,
+        int $q,
+        int $traces,
+        float $offset = 0.40
+    ): void {
         for ($k = 0; $k < $traces; $k++) {
-            self::rosette($c, $cu, $cv, $bigr, $p, $q, $offset * (1 + 0.035 * $k),
-                $k * 2 * M_PI / ($p * $traces));
+            self::rosette(
+                $c,
+                $cu,
+                $cv,
+                $bigr,
+                $p,
+                $q,
+                $offset * (1 + 0.035 * $k),
+                $k * 2 * M_PI / ($p * $traces)
+            );
         }
     }
 
@@ -102,9 +126,19 @@ class ornament {
      * @param float $widthpt stroke width in points
      * @return void
      */
-    public static function strand_band(canvas $c, bool $vertical, float $from, float $to,
-            float $centre, float $ampmm, int $strands, string $colour, string $brandcolour,
-            float $alpha, float $widthpt = 0.3): void {
+    public static function strand_band(
+        canvas $c,
+        bool $vertical,
+        float $from,
+        float $to,
+        float $centre,
+        float $ampmm,
+        int $strands,
+        string $colour,
+        string $brandcolour,
+        float $alpha,
+        float $widthpt = 0.3
+    ): void {
         $f1 = 6.0;
         $f2 = 13.0;
         $f3 = 21.0;
@@ -147,20 +181,67 @@ class ornament {
      * @param float $alpha the base alpha
      * @return void
      */
-    public static function guilloche_frame(canvas $c, float $inset, float $bandmm, int $strands,
-            string $colour, string $brandcolour, float $alpha): void {
+    public static function guilloche_frame(
+        canvas $c,
+        float $inset,
+        float $bandmm,
+        int $strands,
+        string $colour,
+        string $brandcolour,
+        float $alpha
+    ): void {
         $ou = $inset / $c->w();
         $ov = $inset / $c->h();
         $amp = $bandmm * 0.42;
 
-        self::strand_band($c, false, $ou, 1 - $ou, ($inset + $bandmm / 2) / $c->h(),
-            $amp, $strands, $colour, $brandcolour, $alpha);
-        self::strand_band($c, false, $ou, 1 - $ou, 1 - ($inset + $bandmm / 2) / $c->h(),
-            $amp, $strands, $colour, $brandcolour, $alpha);
-        self::strand_band($c, true, $ov, 1 - $ov, ($inset + $bandmm / 2) / $c->w(),
-            $amp, $strands, $colour, $brandcolour, $alpha);
-        self::strand_band($c, true, $ov, 1 - $ov, 1 - ($inset + $bandmm / 2) / $c->w(),
-            $amp, $strands, $colour, $brandcolour, $alpha);
+        self::strand_band(
+            $c,
+            false,
+            $ou,
+            1 - $ou,
+            ($inset + $bandmm / 2) / $c->h(),
+            $amp,
+            $strands,
+            $colour,
+            $brandcolour,
+            $alpha
+        );
+        self::strand_band(
+            $c,
+            false,
+            $ou,
+            1 - $ou,
+            1 - ($inset + $bandmm / 2) / $c->h(),
+            $amp,
+            $strands,
+            $colour,
+            $brandcolour,
+            $alpha
+        );
+        self::strand_band(
+            $c,
+            true,
+            $ov,
+            1 - $ov,
+            ($inset + $bandmm / 2) / $c->w(),
+            $amp,
+            $strands,
+            $colour,
+            $brandcolour,
+            $alpha
+        );
+        self::strand_band(
+            $c,
+            true,
+            $ov,
+            1 - $ov,
+            1 - ($inset + $bandmm / 2) / $c->w(),
+            $amp,
+            $strands,
+            $colour,
+            $brandcolour,
+            $alpha
+        );
     }
 
     /**
@@ -175,8 +256,15 @@ class ornament {
      * @param string $mode F, D or FD
      * @return void
      */
-    public static function scalloped_rect(canvas $c, float $u, float $v, float $uw, float $vh,
-            float $radiusmm, string $mode = 'D'): void {
+    public static function scalloped_rect(
+        canvas $c,
+        float $u,
+        float $v,
+        float $uw,
+        float $vh,
+        float $radiusmm,
+        string $mode = 'D'
+    ): void {
         $pts = [];
         $edges = [
             [$u, $v, $u + $uw, $v],
@@ -220,8 +308,15 @@ class ornament {
      * @param float $overlap how much neighbouring rings overlap, 0 to 0.6
      * @return void
      */
-    public static function chain(canvas $c, float $u1, float $v1, float $u2, float $v2,
-            float $radiusmm, float $overlap = 0.35): void {
+    public static function chain(
+        canvas $c,
+        float $u1,
+        float $v1,
+        float $u2,
+        float $v2,
+        float $radiusmm,
+        float $overlap = 0.35
+    ): void {
         $dx = ($u2 - $u1) * $c->w();
         $dy = ($v2 - $v1) * $c->h();
         $length = sqrt($dx * $dx + $dy * $dy);
@@ -247,8 +342,12 @@ class ornament {
      * @param float $bloomv the bloom centre as a height fraction
      * @return void
      */
-    public static function tinted_ground(canvas $c, float $strength = 1.0, float $bloomu = 0.18,
-            float $bloomv = 0.10): void {
+    public static function tinted_ground(
+        canvas $c,
+        float $strength = 1.0,
+        float $bloomu = 0.18,
+        float $bloomv = 0.10
+    ): void {
         $wash = $c->colour('primarywash');
         $light = $c->colour('primarylight');
         $paper = $c->colour('paper');
@@ -260,8 +359,15 @@ class ornament {
         $c->linear_gradient(0.0, 0.0, 1.0, 1.0, $wash, $paper, [0.0, 0.0, 0.35, 1.0]);
 
         $c->alpha(0.22 * $strength);
-        $c->radial_gradient(0.0, 0.0, 1.0, 1.0, $light, $paper,
-            [$bloomu, $bloomv, 0.0, $bloomu, $bloomv, 0.70]);
+        $c->radial_gradient(
+            0.0,
+            0.0,
+            1.0,
+            1.0,
+            $light,
+            $paper,
+            [$bloomu, $bloomv, 0.0, $bloomu, $bloomv, 0.70]
+        );
 
         $c->restore();
     }

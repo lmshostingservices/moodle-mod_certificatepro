@@ -86,8 +86,11 @@ class install_report {
             // proxy or a firewall has something concrete to chase.
             if (!empty($report['detail'])) {
                 $lines[] = [
-                    'text' => get_string('gfontserrordetail', 'mod_certificatepro',
-                        s((string) $report['detail'])),
+                    'text' => get_string(
+                        'gfontserrordetail',
+                        'mod_certificatepro',
+                        s((string) $report['detail'])
+                    ),
                     'type' => 'info',
                 ];
             }

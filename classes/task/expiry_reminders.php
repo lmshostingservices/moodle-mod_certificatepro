@@ -81,8 +81,11 @@ class expiry_reminders extends \core\task\scheduled_task {
             $message->name = 'expiring';
             $message->userfrom = \core_user::get_noreply_user();
             $message->userto = $user;
-            $message->subject = get_string('expireson', 'mod_certificatepro',
-                userdate($record->expires, get_string('strftimedaydate', 'langconfig')));
+            $message->subject = get_string(
+                'expireson',
+                'mod_certificatepro',
+                userdate($record->expires, get_string('strftimedaydate', 'langconfig'))
+            );
             $message->fullmessage = $message->subject;
             $message->fullmessageformat = FORMAT_PLAIN;
             $message->fullmessagehtml = '';

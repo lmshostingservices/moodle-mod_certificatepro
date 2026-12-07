@@ -80,8 +80,10 @@ class style_api extends library_base {
     protected static function available_families(): array {
         $available = [];
 
-        $candidates = array_merge(style_library::required_families(),
-            style_library::ALWAYS_AVAILABLE);
+        $candidates = array_merge(
+            style_library::required_families(),
+            style_library::ALWAYS_AVAILABLE
+        );
 
         foreach ($candidates as $family) {
             if (font_manager::is_installed(self::family_key($family))) {
@@ -145,8 +147,10 @@ class style_api extends library_base {
             'title' => self::label('stylespecimen_title', 'Certificate of Achievement'),
             'subtitle' => self::label('stylespecimen_subtitle', 'presented to'),
             'recipient' => self::label('stylespecimen_recipient', 'Ada Lovelace'),
-            'body' => self::label('stylespecimen_body',
-                'for completing the programme of study'),
+            'body' => self::label(
+                'stylespecimen_body',
+                'for completing the programme of study'
+            ),
             'meta' => self::label('stylespecimen_meta', 'Issued 16 August 2026'),
             'signature' => self::label('stylespecimen_signature', 'Programme Director'),
         ];
@@ -248,17 +252,23 @@ class style_api extends library_base {
                     'mood' => new external_value(PARAM_TEXT, 'A short description of its register'),
                     'families' => new external_value(PARAM_TEXT, 'The families it names'),
                     'scripts' => new external_value(PARAM_TEXT, 'The scripts those families cover'),
-                    'substituted' => new external_value(PARAM_TEXT,
-                        'Families missing from this site, or empty'),
-                    'hassubstitution' => new external_value(PARAM_BOOL,
-                        'Whether anything had to be substituted'),
+                    'substituted' => new external_value(
+                        PARAM_TEXT,
+                        'Families missing from this site, or empty'
+                    ),
+                    'hassubstitution' => new external_value(
+                        PARAM_BOOL,
+                        'Whether anything had to be substituted'
+                    ),
                     'roles' => new external_multiple_structure(
                         new external_single_structure([
                             'role' => new external_value(PARAM_ALPHA, 'The text role'),
                             'family' => new external_value(PARAM_TEXT, 'The family it resolved to'),
                             'text' => new external_value(PARAM_TEXT, 'Specimen copy for this role'),
-                            'css' => new external_value(PARAM_RAW, // pipeline-ignore: PARAM_RAW - generated style text
-                                'The declarations that draw the specimen'),
+                            'css' => new external_value(
+                                PARAM_RAW, // Pipeline-ignore: PARAM_RAW - generated style text.
+                                'The declarations that draw the specimen'
+                            ),
                         ])
                     ),
                 ])
@@ -298,8 +308,12 @@ class style_api extends library_base {
         $template = self::require_editable($params['templateid']);
 
         if (!style_library::exists($params['combination'])) {
-            throw new \moodle_exception('errorunknownstyle', 'mod_certificatepro', '',
-                $params['combination']);
+            throw new \moodle_exception(
+                'errorunknownstyle',
+                'mod_certificatepro',
+                '',
+                $params['combination']
+            );
         }
 
         $available = self::available_families();
@@ -385,8 +399,10 @@ class style_api extends library_base {
     public static function apply_style_combination_returns(): external_single_structure {
         return new external_single_structure([
             'changed' => new external_value(PARAM_INT, 'How many elements were restyled'),
-            'substituted' => new external_value(PARAM_TEXT,
-                'Families that were not installed and were substituted'),
+            'substituted' => new external_value(
+                PARAM_TEXT,
+                'Families that were not installed and were substituted'
+            ),
         ]);
     }
 }

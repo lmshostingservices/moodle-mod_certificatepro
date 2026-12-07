@@ -165,8 +165,11 @@ class background_repository {
             return null;
         }
 
-        $record = $DB->get_record('certificatepro_backgrounds', ['id' => $backgroundid],
-            'id, style, seed, palettejson, generator');
+        $record = $DB->get_record(
+            'certificatepro_backgrounds',
+            ['id' => $backgroundid],
+            'id, style, seed, palettejson, generator'
+        );
         if (!$record) {
             return null;
         }
@@ -246,8 +249,14 @@ class background_repository {
      * @param array $options seed, intensity, palette and whether to allow a model
      * @return array{id: int, svg: string, source: string, notice: string|null}
      */
-    public static function create(\context $context, string $name, string $prompt, string $style,
-            string $orientation, array $options = []): array {
+    public static function create(
+        \context $context,
+        string $name,
+        string $prompt,
+        string $style,
+        string $orientation,
+        array $options = []
+    ): array {
         $palette = !empty($options['palette']) && is_array($options['palette'])
             ? $options['palette']
             : brand::palette($options['primary'] ?? null);

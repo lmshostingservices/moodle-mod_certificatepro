@@ -54,8 +54,12 @@ if ($delete > 0) {
     require_sesskey();
     font_manager::uninstall($delete);
     google_fonts::purge_face_cache();
-    redirect($url, get_string('fontremoved', 'mod_certificatepro'), null,
-        \core\output\notification::NOTIFY_SUCCESS);
+    redirect(
+        $url,
+        get_string('fontremoved', 'mod_certificatepro'),
+        null,
+        \core\output\notification::NOTIFY_SUCCESS
+    );
 }
 
 // A search changes nothing, so it runs on GET and is bookmarkable.
@@ -65,22 +69,32 @@ $search = $searchform->get_data();
 // ---------------------------------------------------------------------------
 // Installing from Google Fonts. Both routes confirm first, because both spend
 // minutes on the network and megabytes of disk.
-// ---------------------------------------------------------------------------
 
 if ($action === 'installall' || $action === 'installone') {
     require_sesskey();
 
     if (!font_manager::can_install_fonts()) {
-        redirect($url, get_string('settings_fontsnotwritable', 'mod_certificatepro',
-            font_manager::custom_font_directory()), null,
-            \core\output\notification::NOTIFY_ERROR);
+        redirect(
+            $url,
+            get_string(
+                'settings_fontsnotwritable',
+                'mod_certificatepro',
+                font_manager::custom_font_directory()
+            ),
+            null,
+            \core\output\notification::NOTIFY_ERROR
+        );
     }
 
     $todo = google_fonts::incomplete_families();
 
     if ($action === 'installone' && trim($installfamily) === '') {
-        redirect($url, get_string('gfontserrorbadfamily', 'mod_certificatepro'), null,
-            \core\output\notification::NOTIFY_ERROR);
+        redirect(
+            $url,
+            get_string('gfontserrorbadfamily', 'mod_certificatepro'),
+            null,
+            \core\output\notification::NOTIFY_ERROR
+        );
     }
 
     if (!$confirm) {
@@ -92,8 +106,11 @@ if ($action === 'installall' || $action === 'installone') {
         ]);
         $message = $action === 'installall'
             ? get_string('gfontsinstallallconfirm', 'mod_certificatepro', count($todo))
-            : get_string('gfontsinstallfamilyconfirm', 'mod_certificatepro',
-                s(trim($installfamily)));
+            : get_string(
+                'gfontsinstallfamilyconfirm',
+                'mod_certificatepro',
+                s(trim($installfamily))
+            );
 
         echo $OUTPUT->header();
         echo $OUTPUT->heading(get_string('gfontsinstalling', 'mod_certificatepro'));
@@ -135,16 +152,21 @@ if ($action === 'installall' || $action === 'installone') {
     $totals = install_report::totals($reports);
     if ($totals['faces'] > 0) {
         echo $OUTPUT->notification(
-            get_string('gfontsdone', 'mod_certificatepro', (object) $totals), 'success');
+            get_string('gfontsdone', 'mod_certificatepro', (object) $totals),
+            'success'
+        );
     } else {
         echo $OUTPUT->notification(
-            get_string('gfontsdonenothing', 'mod_certificatepro'), 'info');
+            get_string('gfontsdonenothing', 'mod_certificatepro'),
+            'info'
+        );
     }
 
     if (!empty($notattempted)) {
         echo $OUTPUT->notification(
             get_string('gfontsnotattempted', 'mod_certificatepro', count($notattempted)),
-            'warning');
+            'warning'
+        );
     }
 
     // Not a continue_button: nothing continues from here. The install is over
@@ -156,7 +178,6 @@ if ($action === 'installall' || $action === 'installone') {
 
 // ---------------------------------------------------------------------------
 // Uploading a font by hand.
-// ---------------------------------------------------------------------------
 
 $form = new \mod_certificatepro\form\font_form($url);
 
@@ -171,8 +192,12 @@ if ($data = $form->get_data()) {
         try {
             font_manager::install($file, $data->displayname, $data->fontstyle);
             google_fonts::purge_face_cache();
-            redirect($url, get_string('fontinstalled', 'mod_certificatepro'), null,
-                \core\output\notification::NOTIFY_SUCCESS);
+            redirect(
+                $url,
+                get_string('fontinstalled', 'mod_certificatepro'),
+                null,
+                \core\output\notification::NOTIFY_SUCCESS
+            );
         } catch (moodle_exception $e) {
             redirect($url, $e->getMessage(), null, \core\output\notification::NOTIFY_ERROR);
         }
@@ -187,15 +212,17 @@ $writable = font_manager::can_install_fonts();
 
 if (!$writable) {
     echo $OUTPUT->notification(
-        get_string('settings_fontsnotwritable', 'mod_certificatepro',
-            font_manager::custom_font_directory()),
+        get_string(
+            'settings_fontsnotwritable',
+            'mod_certificatepro',
+            font_manager::custom_font_directory()
+        ),
         'warning'
     );
 }
 
 // ---------------------------------------------------------------------------
 // What the bundled designs ask for, and what this site can actually draw.
-// ---------------------------------------------------------------------------
 
 // Everything under this heading comes from one external service. The upload
 // form further down does not, and without the section heading the two look like
@@ -227,16 +254,16 @@ if ($missingcount > 0) {
 
 if ($partialcount > 0) {
     echo $OUTPUT->notification(
-        get_string('gfontspartial', 'mod_certificatepro', $partialcount), 'info');
+        get_string('gfontspartial', 'mod_certificatepro', $partialcount),
+        'info'
+    );
 }
 
-/**
- * A cell describing which faces of a family are installed.
- *
- * @param array $faces the map from {@see google_fonts::installed_faces()}
- * @param array $unavailable style flags the publisher does not offer
- * @return string HTML
- */
+// A cell describing which faces of a family are installed.
+//
+// Argument $faces (array): the map from {@see google_fonts::installed_faces()}.
+// Argument $unavailable (array): style flags the publisher does not offer.
+// Returns string: HTML.
 $facecell = function (array $faces, array $unavailable = []): string {
     $present = [];
     foreach ($faces as $style => $installed) {
@@ -245,8 +272,10 @@ $facecell = function (array $faces, array $unavailable = []): string {
         }
     }
     if (empty($present)) {
-        return html_writer::span(get_string('gfontsfacesnone', 'mod_certificatepro'),
-            'badge bg-warning text-dark');
+        return html_writer::span(
+            get_string('gfontsfacesnone', 'mod_certificatepro'),
+            'badge bg-warning text-dark'
+        );
     }
     $list = s(implode(', ', $present));
 
@@ -254,44 +283,48 @@ $facecell = function (array $faces, array $unavailable = []): string {
     // unless the row says the other two were never published.
     if ($unavailable && (count($present) + count($unavailable)) >= count($faces)) {
         $list .= ' ' . html_writer::span(
-            get_string('gfontsfacesallpublished', 'mod_certificatepro'), 'text-muted');
+            get_string('gfontsfacesallpublished', 'mod_certificatepro'),
+            'text-muted'
+        );
     }
 
     return $list;
 };
 
-/**
- * Where one family stands: everything Google publishes, the regular face only,
- * or nothing at all.
- *
- * The faces cell lists what is present, which answers "what have I got" but not
- * "is this family finished" — a family showing "Regular, Bold" is complete for
- * one family and short of two faces for the next. This says which.
- *
- * @param bool $installed whether anything of the family is installed
- * @param bool $complete whether every face Google publishes is installed
- * @return string HTML
- */
+// Where one family stands: everything Google publishes, the regular face only,
+// or nothing at all.
+//
+// The faces cell lists what is present, which answers "what have I got" but not
+// "is this family finished" — a family showing "Regular, Bold" is complete for
+// one family and short of two faces for the next. This says which.
+//
+// Argument $installed (bool): whether anything of the family is installed.
+// Argument $complete (bool): whether every face Google publishes is installed.
+// Returns string: HTML.
 $statuscell = function (bool $installed, bool $complete): string {
     if (!$installed) {
-        return html_writer::span(get_string('gfontsstatusmissing', 'mod_certificatepro'),
-            'badge bg-warning text-dark');
+        return html_writer::span(
+            get_string('gfontsstatusmissing', 'mod_certificatepro'),
+            'badge bg-warning text-dark'
+        );
     }
     if (!$complete) {
-        return html_writer::span(get_string('gfontsstatuspartial', 'mod_certificatepro'),
-            'badge bg-info text-dark');
+        return html_writer::span(
+            get_string('gfontsstatuspartial', 'mod_certificatepro'),
+            'badge bg-info text-dark'
+        );
     }
-    return html_writer::span(get_string('gfontsstatuscomplete', 'mod_certificatepro'),
-        'badge bg-success');
+    return html_writer::span(
+        get_string('gfontsstatuscomplete', 'mod_certificatepro'),
+        'badge bg-success'
+    );
 };
 
-/**
- * The install button for one family.
- *
- * @param string $family the family name
- * @param bool $installed whether anything of it is already installed
- * @return string HTML
- */
+// The install button for one family.
+//
+// Argument $family (string): the family name.
+// Argument $installed (bool): whether anything of it is already installed.
+// Returns string: HTML.
 $installbutton = function (string $family, bool $installed) use ($OUTPUT, $url, $writable): string {
     if (!$writable) {
         return '';
@@ -340,14 +373,16 @@ echo html_writer::table($required);
 
 // ---------------------------------------------------------------------------
 // Searching the catalogue for anything else.
-// ---------------------------------------------------------------------------
 
 echo $OUTPUT->heading(get_string('gfontssearchheading', 'mod_certificatepro'), 4);
 echo $OUTPUT->box(get_string('gfontssearchintro', 'mod_certificatepro'));
 
 if (!google_fonts::is_full_catalogue()) {
-    echo $OUTPUT->notification(get_string('gfontsseedcatalogue', 'mod_certificatepro',
-        count(google_fonts::seed())), 'info');
+    echo $OUTPUT->notification(get_string(
+        'gfontsseedcatalogue',
+        'mod_certificatepro',
+        count(google_fonts::seed())
+    ), 'info');
 }
 
 $searchform->display();
@@ -388,7 +423,6 @@ if ($search && (trim((string) $search->q) !== '' || (string) $search->category !
 
 // ---------------------------------------------------------------------------
 // Uploading a font of your own, and what is installed already.
-// ---------------------------------------------------------------------------
 
 if ($writable) {
     $form->display();

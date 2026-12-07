@@ -101,8 +101,11 @@ class render_context {
      * @param \stdClass|null $instance the real activity instance, when there is one
      * @return self
      */
-    public static function preview(\context $context, ?\stdClass $course = null,
-            ?\stdClass $instance = null): self {
+    public static function preview(
+        \context $context,
+        ?\stdClass $course = null,
+        ?\stdClass $instance = null
+    ): self {
         global $USER;
 
         $ctx = new self($context);
@@ -133,8 +136,13 @@ class render_context {
      * @param \stdClass $issue the issue record
      * @return self
      */
-    public static function for_issue(\context $context, \stdClass $instance, \stdClass $course,
-            \stdClass $user, \stdClass $issue): self {
+    public static function for_issue(
+        \context $context,
+        \stdClass $instance,
+        \stdClass $course,
+        \stdClass $user,
+        \stdClass $issue
+    ): self {
         $ctx = new self($context);
         $ctx->mode = self::MODE_ISSUE;
         $ctx->instance = $instance;
@@ -245,7 +253,10 @@ class render_context {
     public function get_palette(): array {
         if ($this->resolvedpalette === null) {
             $this->resolvedpalette = ground::adapt_palette(
-                $this->palette, $this->groundink, $this->groundcolour);
+                $this->palette,
+                $this->groundink,
+                $this->groundcolour
+            );
         }
 
         return $this->resolvedpalette;
@@ -445,7 +456,8 @@ class render_context {
             'site.fullname' => format_string(get_site()->fullname, true, ['context' => \context_system::instance()]),
             'site.shortname' => format_string(get_site()->shortname, true, ['context' => \context_system::instance()]),
             'site.initials' => \mod_certificatepro\local\art\seal_engine::initials(
-                format_string(get_site()->fullname, true, ['context' => \context_system::instance()])),
+                format_string(get_site()->fullname, true, ['context' => \context_system::instance()])
+            ),
             'cert.code' => $issue->code ?? '',
             'cert.serial' => $issue->serial ?? '',
             'cert.date' => userdate($issue->timecreated ?? time(), get_string('strftimedate', 'langconfig')),
@@ -486,10 +498,13 @@ class render_context {
             return $text;
         }
         $tokens = $this->tokens();
-        return preg_replace_callback('/\{\{\s*([a-z]+\.[a-z]+)\s*\}\}/i',
+        return preg_replace_callback(
+            '/\{\{\s*([a-z]+\.[a-z]+)\s*\}\}/i',
             static function (array $matches) use ($tokens): string {
                 $key = strtolower($matches[1]);
                 return array_key_exists($key, $tokens) ? (string) $tokens[$key] : $matches[0];
-            }, $text) ?? $text;
+            },
+            $text
+        ) ?? $text;
     }
 }

@@ -317,8 +317,11 @@ class google_fonts {
      * @return array a report: installed, present, skipped and failed faces, and
      *               an error key that is non-empty when nothing was installed
      */
-    public static function install(string $family, array $styles = ['', 'B', 'I', 'BI'],
-            bool $force = false): array {
+    public static function install(
+        string $family,
+        array $styles = ['', 'B', 'I', 'BI'],
+        bool $force = false
+    ): array {
         $family = trim($family);
         $report = self::blank_report($family);
 
@@ -406,7 +409,10 @@ class google_fonts {
                 $attempts++;
                 try {
                     $report['installed'][$style] = font_manager::install_from_path(
-                        $path, $family, $style);
+                        $path,
+                        $family,
+                        $style
+                    );
                     break;
                 } catch (\Throwable $e) {
                     if ($attempts >= self::STORE_ATTEMPTS) {
@@ -424,8 +430,11 @@ class google_fonts {
 
         // What this run learned about which faces exist is the only reliable
         // answer there is, and it is worth more than the catalogue's guess.
-        self::record_unavailable($family, $report['skipped'],
-            array_merge(array_keys($report['installed']), $report['present']));
+        self::record_unavailable(
+            $family,
+            $report['skipped'],
+            array_merge(array_keys($report['installed']), $report['present'])
+        );
 
         return $report;
     }
@@ -453,8 +462,10 @@ class google_fonts {
      * @param bool $missingonly skip families that already have all four faces
      * @return array reports, plus error and notattempted keys
      */
-    public static function install_preset_families(?callable $progress = null,
-            bool $missingonly = true): array {
+    public static function install_preset_families(
+        ?callable $progress = null,
+        bool $missingonly = true
+    ): array {
         $families = $missingonly ? self::incomplete_families() : style_library::required_families();
         $out = ['reports' => [], 'error' => '', 'notattempted' => []];
 
@@ -533,7 +544,9 @@ class google_fonts {
         }
 
         $recorded = json_decode(
-            (string) get_config('mod_certificatepro', self::UNAVAILABLE_CONFIG), true);
+            (string) get_config('mod_certificatepro', self::UNAVAILABLE_CONFIG),
+            true
+        );
         if (is_array($recorded) && is_array($recorded[$key] ?? null)) {
             return array_values(array_intersect(array_keys(self::FACES), $recorded[$key]));
         }
@@ -552,15 +565,20 @@ class google_fonts {
      * @param string[] $exists style flags now known to be installed or present
      * @return void
      */
-    protected static function record_unavailable(string $family, array $skipped,
-            array $exists): void {
+    protected static function record_unavailable(
+        string $family,
+        array $skipped,
+        array $exists
+    ): void {
         $key = font_manager::family_key($family);
         if ($key === '') {
             return;
         }
 
         $all = json_decode(
-            (string) get_config('mod_certificatepro', self::UNAVAILABLE_CONFIG), true);
+            (string) get_config('mod_certificatepro', self::UNAVAILABLE_CONFIG),
+            true
+        );
         if (!is_array($all)) {
             $all = [];
         }
@@ -568,7 +586,8 @@ class google_fonts {
         $known = $all[$key] ?? (self::UNAVAILABLE_SEED[$key] ?? []);
         $known = array_diff(array_merge($known, $skipped), $exists);
         $known = array_values(array_unique(
-            array_intersect(array_keys(self::FACES), $known)));
+            array_intersect(array_keys(self::FACES), $known)
+        ));
 
         if (($all[$key] ?? null) === $known) {
             return;
@@ -705,8 +724,10 @@ class google_fonts {
             $face = null;
             foreach (['bi' => 'BI', 'i' => 'I', 'b' => 'B'] as $suffix => $style) {
                 $base = substr($key, 0, -strlen($suffix));
-                if (substr($key, -strlen($suffix)) === $suffix && $base !== ''
-                        && isset($keys[$base])) {
+                if (
+                    substr($key, -strlen($suffix)) === $suffix && $base !== ''
+                        && isset($keys[$base])
+                ) {
                     $map[$base][$style] = $style;
                     $face = $style;
                     break;
@@ -741,8 +762,12 @@ class google_fonts {
      * @param int $limit the most results to return
      * @return array[] matching catalogue entries
      */
-    public static function search(string $query = '', string $category = '', string $subset = '',
-            int $limit = 100): array {
+    public static function search(
+        string $query = '',
+        string $category = '',
+        string $subset = '',
+        int $limit = 100
+    ): array {
         $query = mb_strtolower(trim($query));
         $out = [];
 

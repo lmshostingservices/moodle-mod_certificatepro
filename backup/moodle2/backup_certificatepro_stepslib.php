@@ -22,8 +22,6 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Defines what a Certificate Pro backup contains.
  *
@@ -85,16 +83,26 @@ class backup_certificatepro_activity_structure_step extends backup_activity_stru
         $issues->add_child($issue);
 
         $certificatepro->set_source_table('certificatepro', ['id' => backup::VAR_ACTIVITYID]);
-        $template->set_source_table('certificatepro_templates',
-            ['id' => '../templateid']);
-        $page->set_source_table('certificatepro_pages',
-            ['templateid' => backup::VAR_PARENTID], 'sequence ASC, id ASC');
-        $element->set_source_table('certificatepro_elements',
-            ['pageid' => backup::VAR_PARENTID], 'zindex ASC, id ASC');
+        $template->set_source_table(
+            'certificatepro_templates',
+            ['id' => '../templateid']
+        );
+        $page->set_source_table(
+            'certificatepro_pages',
+            ['templateid' => backup::VAR_PARENTID],
+            'sequence ASC, id ASC'
+        );
+        $element->set_source_table(
+            'certificatepro_elements',
+            ['pageid' => backup::VAR_PARENTID],
+            'zindex ASC, id ASC'
+        );
 
         if ($userinfo) {
-            $issue->set_source_table('certificatepro_issues',
-                ['certificateproid' => backup::VAR_PARENTID]);
+            $issue->set_source_table(
+                'certificatepro_issues',
+                ['certificateproid' => backup::VAR_PARENTID]
+            );
             $issue->annotate_ids('user', 'userid');
             $issue->annotate_ids('user', 'issuedby');
             $issue->annotate_ids('user', 'revokedby');
@@ -107,8 +115,11 @@ class backup_certificatepro_activity_structure_step extends backup_activity_stru
         }
 
         if ($userinfo) {
-            $issue->annotate_files('mod_certificatepro',
-                \mod_certificatepro\local\issue_service::FILEAREA, 'id');
+            $issue->annotate_files(
+                'mod_certificatepro',
+                \mod_certificatepro\local\issue_service::FILEAREA,
+                'id'
+            );
         }
 
         return $this->prepare_activity_structure($certificatepro);

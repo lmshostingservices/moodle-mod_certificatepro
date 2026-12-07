@@ -48,7 +48,6 @@ $ADMIN->add('modsettings', new admin_externalpage(
 ));
 
 if ($ADMIN->fulltree) {
-
     $settings->add(new admin_setting_heading(
         'mod_certificatepro/generalheading',
         get_string('settings_general', 'mod_certificatepro'),
@@ -128,8 +127,11 @@ if ($ADMIN->fulltree) {
         $settings->add(new admin_setting_description(
             'mod_certificatepro/fontsnotwritable',
             '',
-            get_string('settings_fontsnotwritable', 'mod_certificatepro',
-                \mod_certificatepro\local\font_manager::custom_font_directory())
+            get_string(
+                'settings_fontsnotwritable',
+                'mod_certificatepro',
+                \mod_certificatepro\local\font_manager::custom_font_directory()
+            )
         ));
     }
 
@@ -202,7 +204,7 @@ if ($ADMIN->fulltree) {
         get_string('settings_signingcertificate', 'mod_certificatepro'),
         get_string('settings_signingcertificate_desc', 'mod_certificatepro'),
         '',
-        PARAM_RAW // pipeline-ignore: PARAM_RAW - PEM block, newlines are significant
+        PARAM_RAW // Pipeline-ignore: PARAM_RAW - PEM block, newlines are significant.
     ));
 
     $settings->add(new admin_setting_configtextarea(
@@ -210,7 +212,7 @@ if ($ADMIN->fulltree) {
         get_string('settings_signingprivatekey', 'mod_certificatepro'),
         get_string('settings_signingprivatekey_desc', 'mod_certificatepro'),
         '',
-        PARAM_RAW // pipeline-ignore: PARAM_RAW - PEM block, newlines are significant
+        PARAM_RAW // Pipeline-ignore: PARAM_RAW - PEM block, newlines are significant.
     ));
 
     $settings->add(new admin_setting_configpasswordunmask(

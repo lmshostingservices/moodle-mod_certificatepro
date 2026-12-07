@@ -78,7 +78,6 @@ class canvas {
 
     // ------------------------------------------------------------------
     // Geometry helpers. Styles think in fractions; these convert to mm.
-    // ------------------------------------------------------------------
 
     /**
      * Convert a horizontal page fraction to millimetres.
@@ -162,7 +161,6 @@ class canvas {
 
     // ------------------------------------------------------------------
     // Deterministic randomness.
-    // ------------------------------------------------------------------
 
     /**
      * A deterministic pseudo-random float in [0, 1).
@@ -229,7 +227,6 @@ class canvas {
 
     // ------------------------------------------------------------------
     // Colour.
-    // ------------------------------------------------------------------
 
     /**
      * Resolve a palette role to a #rrggbb string.
@@ -262,10 +259,12 @@ class canvas {
         $a = self::to_rgb($this->colour($rolea));
         $b = self::to_rgb($this->colour($roleb));
         $t = max(0.0, min(1.0, $t));
-        return sprintf('#%02x%02x%02x',
+        return sprintf(
+            '#%02x%02x%02x',
             (int) round($a[0] + ($b[0] - $a[0]) * $t),
             (int) round($a[1] + ($b[1] - $a[1]) * $t),
-            (int) round($a[2] + ($b[2] - $a[2]) * $t));
+            (int) round($a[2] + ($b[2] - $a[2]) * $t)
+        );
     }
 
     /**
@@ -291,7 +290,6 @@ class canvas {
 
     // ------------------------------------------------------------------
     // Recording.
-    // ------------------------------------------------------------------
 
     /**
      * Record an operation.
@@ -369,8 +367,15 @@ class canvas {
      * @param float[] $coords x1, y1, x2, y2 within the box, each 0 to 1
      * @return void
      */
-    public function linear_gradient_mm(float $xmm, float $ymm, float $wmm, float $hmm,
-            string $from, string $to, array $coords = [0.0, 0.0, 1.0, 0.0]): void {
+    public function linear_gradient_mm(
+        float $xmm,
+        float $ymm,
+        float $wmm,
+        float $hmm,
+        string $from,
+        string $to,
+        array $coords = [0.0, 0.0, 1.0, 0.0]
+    ): void {
         $this->push(['lgrad', $xmm, $ymm, $wmm, $hmm, $from, $to, array_map('floatval', $coords)]);
     }
 
@@ -386,9 +391,15 @@ class canvas {
      * @param float[] $coords focus x, focus y, focus r, centre x, centre y, radius
      * @return void
      */
-    public function radial_gradient_mm(float $xmm, float $ymm, float $wmm, float $hmm,
-            string $from, string $to,
-            array $coords = [0.5, 0.5, 0.0, 0.5, 0.5, 0.5]): void {
+    public function radial_gradient_mm(
+        float $xmm,
+        float $ymm,
+        float $wmm,
+        float $hmm,
+        string $from,
+        string $to,
+        array $coords = [0.5, 0.5, 0.0, 0.5, 0.5, 0.5]
+    ): void {
         $this->push(['rgrad', $xmm, $ymm, $wmm, $hmm, $from, $to, array_map('floatval', $coords)]);
     }
 
@@ -482,8 +493,14 @@ class canvas {
      * @param string $mode F, D or FD
      * @return void
      */
-    public function circle(float $u, float $v, float $rmm, float $from = 0.0, float $to = 360.0,
-            string $mode = 'D'): void {
+    public function circle(
+        float $u,
+        float $v,
+        float $rmm,
+        float $from = 0.0,
+        float $to = 360.0,
+        string $mode = 'D'
+    ): void {
         $this->push(['circle', $this->x($u), $this->y($v), max(0.01, $rmm), $from, $to, $mode]);
     }
 
@@ -500,8 +517,16 @@ class canvas {
      * @param string $mode F, D or FD
      * @return void
      */
-    public function ellipse(float $u, float $v, float $rxmm, float $rymm, float $rot = 0.0,
-            float $from = 0.0, float $to = 360.0, string $mode = 'D'): void {
+    public function ellipse(
+        float $u,
+        float $v,
+        float $rxmm,
+        float $rymm,
+        float $rot = 0.0,
+        float $from = 0.0,
+        float $to = 360.0,
+        string $mode = 'D'
+    ): void {
         $this->push(['ellipse', $this->x($u), $this->y($v), max(0.01, $rxmm), max(0.01, $rymm),
             $rot, $from, $to, $mode]);
     }
@@ -517,8 +542,14 @@ class canvas {
      * @param string $mode F, D or FD
      * @return void
      */
-    public function circle_mm(float $xmm, float $ymm, float $rmm, float $from = 0.0,
-            float $to = 360.0, string $mode = 'D'): void {
+    public function circle_mm(
+        float $xmm,
+        float $ymm,
+        float $rmm,
+        float $from = 0.0,
+        float $to = 360.0,
+        string $mode = 'D'
+    ): void {
         $this->push(['circle', $xmm, $ymm, max(0.01, $rmm), $from, $to, $mode]);
     }
 
@@ -535,8 +566,16 @@ class canvas {
      * @param string $mode F, D or FD
      * @return void
      */
-    public function ellipse_mm(float $xmm, float $ymm, float $rxmm, float $rymm,
-            float $rot = 0.0, float $from = 0.0, float $to = 360.0, string $mode = 'D'): void {
+    public function ellipse_mm(
+        float $xmm,
+        float $ymm,
+        float $rxmm,
+        float $rymm,
+        float $rot = 0.0,
+        float $from = 0.0,
+        float $to = 360.0,
+        string $mode = 'D'
+    ): void {
         $this->push(['ellipse', $xmm, $ymm, max(0.01, $rxmm), max(0.01, $rymm),
             $rot, $from, $to, $mode]);
     }
@@ -682,8 +721,15 @@ class canvas {
      * @param float[] $coords x1, y1, x2, y2 within the box, each 0 to 1
      * @return void
      */
-    public function linear_gradient(float $u, float $v, float $uw, float $vh, string $from,
-            string $to, array $coords = [0.0, 0.0, 1.0, 0.0]): void {
+    public function linear_gradient(
+        float $u,
+        float $v,
+        float $uw,
+        float $vh,
+        string $from,
+        string $to,
+        array $coords = [0.0, 0.0, 1.0, 0.0]
+    ): void {
         $this->push(['lgrad', $this->x($u), $this->y($v), $this->x($uw), $this->y($vh),
             $from, $to, array_map('floatval', $coords)]);
     }
@@ -700,8 +746,15 @@ class canvas {
      * @param float[] $coords focus x, focus y, focus r, centre x, centre y, radius
      * @return void
      */
-    public function radial_gradient(float $u, float $v, float $uw, float $vh, string $from,
-            string $to, array $coords = [0.5, 0.5, 0.0, 0.5, 0.5, 0.5]): void {
+    public function radial_gradient(
+        float $u,
+        float $v,
+        float $uw,
+        float $vh,
+        string $from,
+        string $to,
+        array $coords = [0.5, 0.5, 0.0, 0.5, 0.5, 0.5]
+    ): void {
         $this->push(['rgrad', $this->x($u), $this->y($v), $this->x($uw), $this->y($vh),
             $from, $to, array_map('floatval', $coords)]);
     }
@@ -739,7 +792,6 @@ class canvas {
     // still does not support textLength on textPath, so auto-fitting is not
     // portable. Laying out per glyph in one place sidesteps every one of those
     // and keeps the preview identical to the print by construction.
-    // ------------------------------------------------------------------
 
     /** @var callable|null Injected width measurer, or null to use the fallback table. */
     protected $measurer = null;

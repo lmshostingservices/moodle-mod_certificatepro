@@ -70,15 +70,27 @@ class generator {
      * @param array $options seed, intensity and whether to allow a model
      * @return array{svg: string, source: string, notice: string|null, engine: string}
      */
-    public static function generate(string $prompt, string $style, array $palette,
-            string $orientation, \context $context, array $options = []): array {
+    public static function generate(
+        string $prompt,
+        string $style,
+        array $palette,
+        string $orientation,
+        \context $context,
+        array $options = []
+    ): array {
         [$width, $height] = $orientation === 'P' ? [210.0, 297.0] : [297.0, 210.0];
         $seed = (int) ($options['seed'] ?? 1);
         $intensity = (float) ($options['intensity'] ?? 0.5);
         $allowmodel = (bool) ($options['allowmodel'] ?? true);
 
-        [$fallback, $engine] = self::draw_procedural($style, $palette, $width, $height, $seed,
-            $intensity);
+        [$fallback, $engine] = self::draw_procedural(
+            $style,
+            $palette,
+            $width,
+            $height,
+            $seed,
+            $intensity
+        );
 
         if (!$allowmodel || trim($prompt) === '') {
             return ['svg' => $fallback, 'source' => self::SOURCE_PROCEDURAL, 'notice' => null,
@@ -94,8 +106,10 @@ class generator {
             try {
                 $raw = $provider->compose($instruction, $context);
             } catch (\Throwable $e) {
-                debugging('Certificate Pro artwork provider failed: ' . $e->getMessage(),
-                    DEBUG_DEVELOPER);
+                debugging(
+                    'Certificate Pro artwork provider failed: ' . $e->getMessage(),
+                    DEBUG_DEVELOPER
+                );
                 continue;
             }
 
@@ -151,8 +165,14 @@ class generator {
      * @param float $intensity how bold the artwork should be
      * @return array{0: string, 1: string} the markup and the engine that drew it
      */
-    protected static function draw_procedural(string $style, array $palette, float $width,
-            float $height, int $seed, float $intensity): array {
+    protected static function draw_procedural(
+        string $style,
+        array $palette,
+        float $width,
+        float $height,
+        int $seed,
+        float $intensity
+    ): array {
         if (background_library::exists($style)) {
             $svg = background_library::svg($style, $palette, $width, $height, max(1, $seed));
             if ($svg !== '') {
@@ -188,8 +208,13 @@ class generator {
      * @param float $height the page height in millimetres
      * @return string
      */
-    protected static function compose_instruction(string $prompt, string $style, array $palette,
-            float $width, float $height): string {
+    protected static function compose_instruction(
+        string $prompt,
+        string $style,
+        array $palette,
+        float $width,
+        float $height
+    ): string {
         $colours = [];
         foreach (['primary', 'primarydark', 'primarylight', 'primarywash', 'accent'] as $role) {
             if (!empty($palette[$role])) {

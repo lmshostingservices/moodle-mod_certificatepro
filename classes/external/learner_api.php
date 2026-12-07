@@ -43,10 +43,18 @@ class learner_api extends external_api {
      */
     public static function get_certificates_parameters(): external_function_parameters {
         return new external_function_parameters([
-            'userid' => new external_value(PARAM_INT, 'The user to list, or 0 for the current user',
-                VALUE_DEFAULT, 0),
-            'courseid' => new external_value(PARAM_INT, 'Limit to one course, or 0 for all',
-                VALUE_DEFAULT, 0),
+            'userid' => new external_value(
+                PARAM_INT,
+                'The user to list, or 0 for the current user',
+                VALUE_DEFAULT,
+                0
+            ),
+            'courseid' => new external_value(
+                PARAM_INT,
+                'Limit to one course, or 0 for all',
+                VALUE_DEFAULT,
+                0
+            ),
         ]);
     }
 
@@ -112,8 +120,10 @@ class learner_api extends external_api {
                 'timecreated' => (int) $record->timecreated,
                 'expires' => (int) $record->expires,
                 'status' => issue_service::status($record),
-                'verifyurl' => (new \moodle_url('/mod/certificatepro/verify.php',
-                    ['code' => $record->code]))->out(false),
+                'verifyurl' => (new \moodle_url(
+                    '/mod/certificatepro/verify.php',
+                    ['code' => $record->code]
+                ))->out(false),
             ];
         }
 
@@ -137,8 +147,10 @@ class learner_api extends external_api {
                     'coursename' => new external_value(PARAM_TEXT, 'The course name'),
                     'timecreated' => new external_value(PARAM_INT, 'When it was issued'),
                     'expires' => new external_value(PARAM_INT, 'When it expires, or zero'),
-                    'status' => new external_value(PARAM_ALPHA,
-                        'valid, expired, revoked, pending or unknown'),
+                    'status' => new external_value(
+                        PARAM_ALPHA,
+                        'valid, expired, revoked, pending or unknown'
+                    ),
                     'verifyurl' => new external_value(PARAM_URL, 'The public verification address'),
                 ])
             ),
@@ -238,8 +250,10 @@ class learner_api extends external_api {
     public static function verify_code_returns(): external_single_structure {
         return new external_single_structure([
             'found' => new external_value(PARAM_BOOL, 'Whether the code is genuine'),
-            'status' => new external_value(PARAM_ALPHA,
-                'valid, expired, revoked, pending or unknown'),
+            'status' => new external_value(
+                PARAM_ALPHA,
+                'valid, expired, revoked, pending or unknown'
+            ),
             'recipient' => new external_value(PARAM_TEXT, 'Who it was awarded to'),
             'coursename' => new external_value(PARAM_TEXT, 'The course it was awarded for'),
             'activityname' => new external_value(PARAM_TEXT, 'The certificate name'),

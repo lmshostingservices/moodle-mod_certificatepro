@@ -126,9 +126,11 @@ class svg_sanitiser {
                 continue;
             }
 
-            if ($child instanceof \DOMComment
+            if (
+                $child instanceof \DOMComment
                     || $child instanceof \DOMProcessingInstruction
-                    || $child instanceof \DOMDocumentType) {
+                    || $child instanceof \DOMDocumentType
+            ) {
                 $element->removeChild($child);
                 continue;
             }

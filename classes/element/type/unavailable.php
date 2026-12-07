@@ -112,4 +112,5 @@ class unavailable extends base {
             get_string('elementunavailabledetail', 'mod_certificatepro', s($this->missing_type())),
             'certificatepro-element-placeholder certificatepro-element-missing'
         );
-    }}
+    }
+}

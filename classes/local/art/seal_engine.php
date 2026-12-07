@@ -52,7 +52,6 @@ namespace mod_certificatepro\local\art;
 class seal_engine {
     // ------------------------------------------------------------------
     // Edge treatments.
-    // ------------------------------------------------------------------
 
     /** @var string A single circular rule. */
     const EDGE_PLAIN = 'plain';
@@ -83,7 +82,6 @@ class seal_engine {
 
     // ------------------------------------------------------------------
     // Ring layouts.
-    // ------------------------------------------------------------------
 
     /** @var string Name over the top only. */
     const RING_TOP = 'top';
@@ -99,7 +97,6 @@ class seal_engine {
 
     // ------------------------------------------------------------------
     // Centre marks.
-    // ------------------------------------------------------------------
 
     /** @var string Two or three initials. */
     const MARK_MONOGRAM = 'monogram';
@@ -252,7 +249,6 @@ class seal_engine {
 
     // ------------------------------------------------------------------
     // Edge treatments.
-    // ------------------------------------------------------------------
 
     /**
      * Draw the outer boundary.
@@ -266,8 +262,15 @@ class seal_engine {
      * @param array $s the resolved specification
      * @return float the radius the ring lettering must stay inside
      */
-    protected static function draw_edge(canvas $c, float $u, float $v, float $rmm,
-            float $heavy, float $hair, array $s): float {
+    protected static function draw_edge(
+        canvas $c,
+        float $u,
+        float $v,
+        float $rmm,
+        float $heavy,
+        float $hair,
+        array $s
+    ): float {
         $ink = $s['ink'];
 
         switch ($s['edge']) {
@@ -347,8 +350,16 @@ class seal_engine {
      * @param string $shape scallop, cog or star
      * @return void
      */
-    protected static function toothed(canvas $c, float $u, float $v, float $rmm,
-            float $widthpt, string $ink, int $teeth, string $shape): void {
+    protected static function toothed(
+        canvas $c,
+        float $u,
+        float $v,
+        float $rmm,
+        float $widthpt,
+        string $ink,
+        int $teeth,
+        string $shape
+    ): void {
         $cx = $c->x($u);
         $cy = $c->y($v);
         $depth = $shape === 'star' ? 0.90 : ($shape === 'cog' ? 0.905 : 0.895);
@@ -414,8 +425,14 @@ class seal_engine {
      * @param array $s the resolved specification
      * @return void
      */
-    protected static function perforate(canvas $c, float $u, float $v, float $rmm,
-            float $hair, array $s): void {
+    protected static function perforate(
+        canvas $c,
+        float $u,
+        float $v,
+        float $rmm,
+        float $hair,
+        array $s
+    ): void {
         $c->stroke($s['ink'], $hair);
         $c->circle($u, $v, $rmm * 0.955, 0.0, 360.0, 'D');
 
@@ -443,8 +460,13 @@ class seal_engine {
      * @param string $ink the colour
      * @return void
      */
-    protected static function dotted(canvas $c, float $u, float $v, float $rmm,
-            string $ink): void {
+    protected static function dotted(
+        canvas $c,
+        float $u,
+        float $v,
+        float $rmm,
+        string $ink
+    ): void {
         $count = max(32, (int) round($rmm * 2.4));
         $dot = max(0.16, $rmm * 0.016);
         $cx = $c->x($u);
@@ -457,8 +479,14 @@ class seal_engine {
         $c->fill($ink);
         for ($i = 0; $i < $count; $i++) {
             $angle = ($i / $count) * 2.0 * M_PI;
-            $c->circle_mm($cx + $seat * sin($angle), $cy - $seat * cos($angle),
-                $dot, 0.0, 360.0, 'F');
+            $c->circle_mm(
+                $cx + $seat * sin($angle),
+                $cy - $seat * cos($angle),
+                $dot,
+                0.0,
+                360.0,
+                'F'
+            );
         }
     }
 
@@ -473,8 +501,14 @@ class seal_engine {
      * @param string $ink the colour
      * @return void
      */
-    protected static function rope(canvas $c, float $u, float $v, float $rmm,
-            float $hair, string $ink): void {
+    protected static function rope(
+        canvas $c,
+        float $u,
+        float $v,
+        float $rmm,
+        float $hair,
+        string $ink
+    ): void {
         $count = max(28, (int) round($rmm * 1.5));
         $cx = $c->x($u);
         $cy = $c->y($v);
@@ -499,7 +533,6 @@ class seal_engine {
 
     // ------------------------------------------------------------------
     // Ring lettering.
-    // ------------------------------------------------------------------
 
     /**
      * Set the ring lettering.
@@ -512,8 +545,14 @@ class seal_engine {
      * @param array $s the resolved specification
      * @return float|null the bearing the two arcs meet at, or null when there is no junction
      */
-    protected static function draw_ring(canvas $c, float $u, float $v, float $ringradius,
-            float $rmm, array $s): ?float {
+    protected static function draw_ring(
+        canvas $c,
+        float $u,
+        float $v,
+        float $ringradius,
+        float $rmm,
+        array $s
+    ): ?float {
         if ($s['ring'] === self::RING_NONE || $ringradius <= 1.0) {
             return null;
         }
@@ -593,8 +632,15 @@ class seal_engine {
      * @param array $s the resolved specification
      * @return void
      */
-    protected static function draw_dividers(canvas $c, float $u, float $v, float $ringradius,
-            float $rmm, float $junction, array $s): void {
+    protected static function draw_dividers(
+        canvas $c,
+        float $u,
+        float $v,
+        float $ringradius,
+        float $rmm,
+        float $junction,
+        array $s
+    ): void {
         $size = max(0.42, $rmm * 0.045);
         $cx = $c->x($u);
         $cy = $c->y($v);
@@ -615,7 +661,6 @@ class seal_engine {
 
     // ------------------------------------------------------------------
     // Centre marks.
-    // ------------------------------------------------------------------
 
     /**
      * Draw whatever sits in the middle.
@@ -629,8 +674,15 @@ class seal_engine {
      * @param array $s the resolved specification
      * @return void
      */
-    protected static function draw_mark(canvas $c, float $u, float $v, float $markradius,
-            float $rmm, float $hair, array $s): void {
+    protected static function draw_mark(
+        canvas $c,
+        float $u,
+        float $v,
+        float $markradius,
+        float $rmm,
+        float $hair,
+        array $s
+    ): void {
         if ($s['mark'] === self::MARK_NONE || $markradius <= 1.5) {
             return;
         }
@@ -686,8 +738,16 @@ class seal_engine {
      * @param array $s the resolved specification
      * @return void
      */
-    protected static function monogram(canvas $c, float $u, float $v, float $markradius,
-            float $rmm, float $hair, string $ink, array $s): void {
+    protected static function monogram(
+        canvas $c,
+        float $u,
+        float $v,
+        float $markradius,
+        float $rmm,
+        float $hair,
+        string $ink,
+        array $s
+    ): void {
         $text = trim((string) $s['centre']);
         if ($text === '') {
             return;
@@ -740,8 +800,16 @@ class seal_engine {
      * @param array $s the resolved specification
      * @return void
      */
-    protected static function wordmark(canvas $c, float $u, float $v, float $markradius,
-            float $rmm, float $hair, string $ink, array $s): void {
+    protected static function wordmark(
+        canvas $c,
+        float $u,
+        float $v,
+        float $markradius,
+        float $rmm,
+        float $hair,
+        string $ink,
+        array $s
+    ): void {
         $text = trim((string) $s['centre']);
         if ($text === '') {
             return;
@@ -813,8 +881,17 @@ class seal_engine {
      * @param float $drop where to sit, as a fraction of the inner radius
      * @return void
      */
-    protected static function legend(canvas $c, float $u, float $v, float $markradius,
-            float $rmm, float $hair, string $ink, array $s, float $drop): void {
+    protected static function legend(
+        canvas $c,
+        float $u,
+        float $v,
+        float $markradius,
+        float $rmm,
+        float $hair,
+        string $ink,
+        array $s,
+        float $drop
+    ): void {
         $year = trim((string) $s['year']);
         if ($year === '') {
             return;
@@ -830,7 +907,6 @@ class seal_engine {
 
     // ------------------------------------------------------------------
     // Heraldic charges. This is the register a college actually expects.
-    // ------------------------------------------------------------------
 
     /**
      * A quartered heraldic shield.
@@ -849,8 +925,15 @@ class seal_engine {
      * @param array $s the resolved specification
      * @return void
      */
-    protected static function shield(canvas $c, float $u, float $v, float $markradius,
-            float $hair, string $ink, array $s): void {
+    protected static function shield(
+        canvas $c,
+        float $u,
+        float $v,
+        float $markradius,
+        float $hair,
+        string $ink,
+        array $s
+    ): void {
         // Sized so the top corners — the shield's furthest points from centre —
         // stay inside the inner keyline rather than crossing it.
         $w = $markradius * 0.66;
@@ -901,8 +984,15 @@ class seal_engine {
      * @param array $s the resolved specification
      * @return void
      */
-    protected static function crest(canvas $c, float $u, float $v, float $markradius,
-            float $hair, string $ink, array $s): void {
+    protected static function crest(
+        canvas $c,
+        float $u,
+        float $v,
+        float $markradius,
+        float $hair,
+        string $ink,
+        array $s
+    ): void {
         $cx = $c->x($u);
         $cy = $c->y($v) - $markradius * 0.12;
         $w = $markradius * 0.46;
@@ -975,8 +1065,14 @@ class seal_engine {
      * @param string $ink the colour
      * @return void
      */
-    protected static function book(canvas $c, float $u, float $v, float $markradius,
-            float $hair, string $ink): void {
+    protected static function book(
+        canvas $c,
+        float $u,
+        float $v,
+        float $markradius,
+        float $hair,
+        string $ink
+    ): void {
         $cx = $c->x($u);
         $cy = $c->y($v) - $markradius * 0.12;
         $w = $markradius * 0.80;
@@ -1017,8 +1113,14 @@ class seal_engine {
      * @param string $ink the colour
      * @return void
      */
-    protected static function torch(canvas $c, float $u, float $v, float $markradius,
-            float $hair, string $ink): void {
+    protected static function torch(
+        canvas $c,
+        float $u,
+        float $v,
+        float $markradius,
+        float $hair,
+        string $ink
+    ): void {
         $cx = $c->x($u);
         $cy = $c->y($v);
         $h = $markradius * 0.60;
@@ -1031,8 +1133,10 @@ class seal_engine {
         // on a plinth; a steep ramp keeps the tip sharp. The outer two
         // lean away from the centre so the group flickers rather than
         // sitting symmetrical like a flower.
-        foreach ([[0.0, 1.00, 0.125, 0.0], [-0.235, 0.60, 0.092, -0.05],
-                    [0.235, 0.60, 0.092, 0.05]] as $tongue) {
+        foreach (
+            [[0.0, 1.00, 0.125, 0.0], [-0.235, 0.60, 0.092, -0.05],
+                    [0.235, 0.60, 0.092, 0.05]] as $tongue
+        ) {
             [$offset, $height, $width, $lean] = $tongue;
             $ox = $cx + $markradius * $offset;
             $tip = $cy - $h * (0.30 + $height * 1.05);
@@ -1064,8 +1168,13 @@ class seal_engine {
             $cx + $markradius * 0.15, $cy + $h * 0.06,
             $cx - $markradius * 0.15, $cy + $h * 0.06,
         ], 'F');
-        $c->rect_mm(($cx - $markradius * 0.075) / $c->w(), ($cy + $h * 0.06) / $c->h(),
-            $markradius * 0.15, $h * 0.72, 'F');
+        $c->rect_mm(
+            ($cx - $markradius * 0.075) / $c->w(),
+            ($cy + $h * 0.06) / $c->h(),
+            $markradius * 0.15,
+            $h * 0.72,
+            'F'
+        );
         $c->poly_mm([
             $cx - $markradius * 0.22, $cy + $h * 0.92,
             $cx + $markradius * 0.22, $cy + $h * 0.92,
@@ -1086,8 +1195,14 @@ class seal_engine {
      * @param string $ink the colour
      * @return void
      */
-    protected static function laurel(canvas $c, float $cx, float $cy, float $rmm,
-            float $hair, string $ink): void {
+    protected static function laurel(
+        canvas $c,
+        float $cx,
+        float $cy,
+        float $rmm,
+        float $hair,
+        string $ink
+    ): void {
         $leaves = 10;
 
         // Bearings clockwise from twelve o'clock, computed directly rather
@@ -1096,7 +1211,7 @@ class seal_engine {
         // is what collapses a wreath into a blob on one side.
         $branches = [
             ['from' => 172.0, 'to' => 292.0, 'lean' => -1.0],
-            ['from' => 188.0, 'to' => 68.0,  'lean' => 1.0],
+            ['from' => 188.0, 'to' => 68.0, 'lean' => 1.0],
         ];
 
         foreach ($branches as $branch) {
@@ -1153,8 +1268,13 @@ class seal_engine {
      * @param string $ink the colour
      * @return void
      */
-    protected static function star_mm(canvas $c, float $cx, float $cy, float $rmm,
-            string $ink): void {
+    protected static function star_mm(
+        canvas $c,
+        float $cx,
+        float $cy,
+        float $rmm,
+        string $ink
+    ): void {
         $points = [];
         for ($i = 0; $i < 10; $i++) {
             $radius = ($i % 2 === 0) ? $rmm : $rmm * 0.382;
@@ -1201,7 +1321,6 @@ class seal_engine {
 
     // ------------------------------------------------------------------
     // Text helpers.
-    // ------------------------------------------------------------------
 
     /**
      * How many times a phrase has to repeat before it closes a full ring.
@@ -1218,14 +1337,20 @@ class seal_engine {
      * @param string $style TCPDF style string
      * @return int at least one, capped so a hairline phrase cannot run away
      */
-    protected static function repeats_to_fill(canvas $c, string $unit, float $ringradius,
-            float $sizept, string $family, string $style): int {
+    protected static function repeats_to_fill(
+        canvas $c,
+        string $unit,
+        float $ringradius,
+        float $sizept,
+        string $family,
+        string $style
+    ): int {
         $circumference = 2.0 * M_PI * $ringradius;
         if ($circumference <= 0.0) {
             return 1;
         }
 
-        // arc_text's default tracking, applied per character exactly as it does.
+        // The default tracking of arc_text(),, applied per character exactly as it does.
         $tracking = 0.20 * $sizept * canvas::PT_TO_MM;
         $width = 0.0;
         foreach (type_metrics::split($unit) as $char) {

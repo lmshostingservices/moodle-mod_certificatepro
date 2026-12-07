@@ -113,8 +113,10 @@ class styles_organic {
         foreach ($starts as $index => $start) {
             $hero = isset($emphasis[$start[0] . ':' . $start[1]]);
             $c->alpha($hero ? 0.40 : 0.20 + 0.22 * $c->rnd());
-            $c->stroke($hero ? $dark : ($index % 3 === 0 ? $muted : $primary),
-                $hero ? 0.62 : 0.26 + 0.18 * ($index % 3) / 2);
+            $c->stroke(
+                $hero ? $dark : ($index % 3 === 0 ? $muted : $primary),
+                $hero ? 0.62 : 0.26 + 0.18 * ($index % 3) / 2
+            );
 
             $u = $start[0];
             $v = $start[1];
@@ -240,8 +242,14 @@ class styles_organic {
      * @param float $level the contour level
      * @return float[]|null four coordinates, or null if the cell is not crossed
      */
-    protected static function marching_square(array $f, int $i, int $j, int $gx, int $gy,
-            float $level): ?array {
+    protected static function marching_square(
+        array $f,
+        int $i,
+        int $j,
+        int $gx,
+        int $gy,
+        float $level
+    ): ?array {
         $a = $f[$i][$j];
         $b = $f[$i + 1][$j];
         $cc = $f[$i + 1][$j + 1];

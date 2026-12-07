@@ -22,8 +22,6 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Rebuilds a Certificate Pro activity from a backup.
  *
@@ -42,16 +40,24 @@ class restore_certificatepro_activity_structure_step extends restore_activity_st
         $userinfo = $this->get_setting_value('userinfo');
 
         $paths[] = new restore_path_element('certificatepro', '/activity/certificatepro');
-        $paths[] = new restore_path_element('certificatepro_template',
-            '/activity/certificatepro/template');
-        $paths[] = new restore_path_element('certificatepro_page',
-            '/activity/certificatepro/template/pages/page');
-        $paths[] = new restore_path_element('certificatepro_element',
-            '/activity/certificatepro/template/pages/page/elements/element');
+        $paths[] = new restore_path_element(
+            'certificatepro_template',
+            '/activity/certificatepro/template'
+        );
+        $paths[] = new restore_path_element(
+            'certificatepro_page',
+            '/activity/certificatepro/template/pages/page'
+        );
+        $paths[] = new restore_path_element(
+            'certificatepro_element',
+            '/activity/certificatepro/template/pages/page/elements/element'
+        );
 
         if ($userinfo) {
-            $paths[] = new restore_path_element('certificatepro_issue',
-                '/activity/certificatepro/issues/issue');
+            $paths[] = new restore_path_element(
+                'certificatepro_issue',
+                '/activity/certificatepro/issues/issue'
+            );
         }
 
         return $this->prepare_activity_structure($paths);
@@ -94,8 +100,12 @@ class restore_certificatepro_activity_structure_step extends restore_activity_st
 
         $this->set_mapping('certificatepro_template', $oldid, $newitemid);
 
-        $DB->set_field('certificatepro', 'templateid', $newitemid,
-            ['id' => $this->get_new_parentid('certificatepro')]);
+        $DB->set_field(
+            'certificatepro',
+            'templateid',
+            $newitemid,
+            ['id' => $this->get_new_parentid('certificatepro')]
+        );
     }
 
     /**
@@ -204,14 +214,18 @@ class restore_certificatepro_activity_structure_step extends restore_activity_st
             $this->add_related_files('mod_certificatepro', $area, 'certificatepro_element');
         }
 
-        $this->add_related_files('mod_certificatepro',
-            \mod_certificatepro\local\issue_service::FILEAREA, 'certificatepro_issue');
+        $this->add_related_files(
+            'mod_certificatepro',
+            \mod_certificatepro\local\issue_service::FILEAREA,
+            'certificatepro_issue'
+        );
 
         // The serial counter is not in the backup, because it is a position in
         // the activity rather than a fact about it. It still has to be put back,
         // or the next certificate this restored activity issues repeats a serial
         // that the same restore has just brought across.
         \mod_certificatepro\local\issue_service::realign_serial_counter(
-            (int) $this->task->get_activityid());
+            (int) $this->task->get_activityid()
+        );
     }
 }

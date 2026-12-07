@@ -1,6 +1,10 @@
 # Certificate Pro
 
+## Summary
+
 A certificate activity for Moodle. Design a certificate on one drag-and-drop canvas, issue it automatically or by hand, and let anyone verify it without an account.
+
+## Description
 
 Certificate Pro is original code released under the GNU GPL v3 or later. It is not a fork of, and shares no code with, any existing certificate plugin.
 

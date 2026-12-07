@@ -64,23 +64,37 @@ abstract class image_base extends base {
      */
     protected function add_common_image_settings(\MoodleQuickForm $mform): void {
         if ($this->has_media_picker()) {
-            $mform->addElement('select', 'mediaid',
+            $mform->addElement(
+                'select',
+                'mediaid',
                 get_string('mediafromlibrary', 'mod_certificatepro'),
-                media_library::menu($this->media_kind()));
+                media_library::menu($this->media_kind())
+            );
             $mform->addHelpButton('mediaid', 'mediafromlibrary', 'mod_certificatepro');
         }
 
-        $mform->addElement('advcheckbox', 'keepaspect',
-            get_string('keepaspect', 'mod_certificatepro'));
+        $mform->addElement(
+            'advcheckbox',
+            'keepaspect',
+            get_string('keepaspect', 'mod_certificatepro')
+        );
         $mform->setDefault('keepaspect', 1);
 
-        $mform->addElement('text', 'opacity',
-            get_string('elementopacity', 'mod_certificatepro'), ['size' => 6]);
+        $mform->addElement(
+            'text',
+            'opacity',
+            get_string('elementopacity', 'mod_certificatepro'),
+            ['size' => 6]
+        );
         $mform->setType('opacity', PARAM_FLOAT);
         $mform->setDefault('opacity', 1);
 
-        $mform->addElement('text', 'alttext',
-            get_string('elementalttext', 'mod_certificatepro'), ['size' => 60]);
+        $mform->addElement(
+            'text',
+            'alttext',
+            get_string('elementalttext', 'mod_certificatepro'),
+            ['size' => 60]
+        );
         $mform->setType('alttext', PARAM_TEXT);
         $mform->addHelpButton('alttext', 'elementalttext', 'mod_certificatepro');
     }
@@ -320,8 +334,25 @@ abstract class image_base extends base {
             if (strtolower(pathinfo($path, PATHINFO_EXTENSION)) === 'svg') {
                 $pdf->ImageSVG($path, $left, $top, $width, $height, '', '', '', 0, false);
             } else {
-                $pdf->Image($path, $left, $top, $width, $height, '', '', '', true, 300,
-                    '', false, false, 0, false, false, false);
+                $pdf->Image(
+                    $path,
+                    $left,
+                    $top,
+                    $width,
+                    $height,
+                    '',
+                    '',
+                    '',
+                    true,
+                    300,
+                    '',
+                    false,
+                    false,
+                    0,
+                    false,
+                    false,
+                    false
+                );
             }
         } catch (\Throwable $e) {
             debugging('Certificate Pro could not draw an image: ' . $e->getMessage(), DEBUG_DEVELOPER);

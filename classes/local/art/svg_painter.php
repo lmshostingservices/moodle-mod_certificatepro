@@ -82,8 +82,12 @@ class svg_painter {
      *      or dropping it into a box of a different shape shears the artwork.
      * @return string the SVG markup
      */
-    public function render(array $ops, float $width, float $height,
-            bool $stretch = true): string {
+    public function render(
+        array $ops,
+        float $width,
+        float $height,
+        bool $stretch = true
+    ): string {
         $this->body = [];
         $this->defs = [];
         $this->stack = [];
@@ -177,13 +181,29 @@ class svg_painter {
                 break;
 
             case 'circle':
-                $this->arc((float) $op[1], (float) $op[2], (float) $op[3], (float) $op[3],
-                    0.0, (float) $op[4], (float) $op[5], (string) $op[6]);
+                $this->arc(
+                    (float) $op[1],
+                    (float) $op[2],
+                    (float) $op[3],
+                    (float) $op[3],
+                    0.0,
+                    (float) $op[4],
+                    (float) $op[5],
+                    (string) $op[6]
+                );
                 break;
 
             case 'ellipse':
-                $this->arc((float) $op[1], (float) $op[2], (float) $op[3], (float) $op[4],
-                    (float) $op[5], (float) $op[6], (float) $op[7], (string) $op[8]);
+                $this->arc(
+                    (float) $op[1],
+                    (float) $op[2],
+                    (float) $op[3],
+                    (float) $op[4],
+                    (float) $op[5],
+                    (float) $op[6],
+                    (float) $op[7],
+                    (string) $op[8]
+                );
                 break;
 
             case 'line':
@@ -367,8 +387,16 @@ class svg_painter {
      * @param string $mode F, D or FD
      * @return void
      */
-    protected function arc(float $cx, float $cy, float $rx, float $ry, float $rot, float $from,
-            float $to, string $mode): void {
+    protected function arc(
+        float $cx,
+        float $cy,
+        float $rx,
+        float $ry,
+        float $rot,
+        float $from,
+        float $to,
+        string $mode
+    ): void {
         $sweep = abs($to - $from);
         $transform = abs($rot) > 0.0001
             ? ' transform="rotate(' . self::n(-$rot) . ' ' . self::n($cx) . ' ' . self::n($cy) . ')"'

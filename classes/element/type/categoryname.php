@@ -98,8 +98,11 @@ class categoryname extends text_base {
      * @return void
      */
     public function definition_form(\MoodleQuickForm $mform, \context $context): void {
-        $mform->addElement('advcheckbox', 'showpath',
-            get_string('showcategorypath', 'mod_certificatepro'));
+        $mform->addElement(
+            'advcheckbox',
+            'showpath',
+            get_string('showcategorypath', 'mod_certificatepro')
+        );
         $mform->setDefault('showpath', 0);
     }
 
@@ -143,4 +146,5 @@ class categoryname extends text_base {
         }
 
         return $category->get_formatted_name();
-    }}
+    }
+}

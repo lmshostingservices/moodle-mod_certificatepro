@@ -211,8 +211,12 @@ class media_library {
      * @param int $mediaid an existing record to replace, or 0 to create one
      * @return int the library record id
      */
-    public static function save(\stored_file $file, string $name, string $kind,
-            int $mediaid = 0): int {
+    public static function save(
+        \stored_file $file,
+        string $name,
+        string $kind,
+        int $mediaid = 0
+    ): int {
         global $DB, $USER;
 
         $context = \context_system::instance();
@@ -267,8 +271,12 @@ class media_library {
         global $DB;
 
         $fs = get_file_storage();
-        $fs->delete_area_files(\context_system::instance()->id, 'mod_certificatepro',
-            self::FILEAREA, $mediaid);
+        $fs->delete_area_files(
+            \context_system::instance()->id,
+            'mod_certificatepro',
+            self::FILEAREA,
+            $mediaid
+        );
 
         $DB->delete_records('certificatepro_media', ['id' => $mediaid]);
     }
@@ -305,8 +313,13 @@ class media_library {
      * @param string $fitmode contain, cover or stretch
      * @return array{0: float, 1: float} width then height in millimetres
      */
-    public static function fit(int $pixelwidth, int $pixelheight, float $boxwidth,
-            float $boxheight, string $fitmode = 'contain'): array {
+    public static function fit(
+        int $pixelwidth,
+        int $pixelheight,
+        float $boxwidth,
+        float $boxheight,
+        string $fitmode = 'contain'
+    ): array {
         if ($pixelwidth <= 0 || $pixelheight <= 0) {
             return [max(1.0, $boxwidth), max(1.0, $boxheight)];
         }

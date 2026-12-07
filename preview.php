@@ -53,5 +53,12 @@ $content = $renderer->render($ctx, [
     'title' => format_string($instance->name, true, ['context' => $context]),
 ]);
 
-send_file($content, clean_filename(format_string($instance->name) . ' - preview.pdf'), 0,
-    0, true, false, 'application/pdf');
+send_file(
+    $content,
+    clean_filename(format_string($instance->name) . ' - preview.pdf'),
+    0,
+    0,
+    true,
+    false,
+    'application/pdf'
+);

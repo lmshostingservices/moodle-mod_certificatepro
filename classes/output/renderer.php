@@ -41,8 +41,14 @@ class renderer extends \plugin_renderer_base {
      * @param string[] $unmet the criteria they have not met
      * @return string
      */
-    public function render_learner_view(\stdClass $instance, \stdClass $course, \cm_info $cm,
-            \context $context, ?\stdClass $issue, array $unmet): string {
+    public function render_learner_view(
+        \stdClass $instance,
+        \stdClass $course,
+        \cm_info $cm,
+        \context $context,
+        ?\stdClass $issue,
+        array $unmet
+    ): string {
         $output = \html_writer::start_div('certificatepro-learner');
 
         if ($issue !== null) {
@@ -65,10 +71,16 @@ class renderer extends \plugin_renderer_base {
                 // them would raise this plugin's minimum Moodle for nothing —
                 // the default styling is already what these two buttons want.
                 $output .= \html_writer::div(
-                    $this->output->single_button($download,
-                        get_string('downloadcertificate', 'mod_certificatepro'), 'get')
-                    . $this->output->single_button($badge,
-                        get_string('downloadbadge', 'mod_certificatepro'), 'get'),
+                    $this->output->single_button(
+                        $download,
+                        get_string('downloadcertificate', 'mod_certificatepro'),
+                        'get'
+                    )
+                    . $this->output->single_button(
+                        $badge,
+                        get_string('downloadbadge', 'mod_certificatepro'),
+                        'get'
+                    ),
                     'certificatepro-actions mt-3'
                 );
                 $output .= \html_writer::div(
@@ -97,7 +109,9 @@ class renderer extends \plugin_renderer_base {
             );
         } else {
             $output .= $this->output->notification(
-                get_string('notissuedyet', 'mod_certificatepro'), 'info');
+                get_string('notissuedyet', 'mod_certificatepro'),
+                'info'
+            );
         }
 
         $output .= \html_writer::end_div();
@@ -136,12 +150,18 @@ class renderer extends \plugin_renderer_base {
             'action' => $action->out(false),
             'class' => 'certificatepro-downloadall d-flex flex-wrap align-items-center gap-3 mb-3',
         ]);
-        $output .= \html_writer::empty_tag('input',
-            ['type' => 'hidden', 'name' => 'id', 'value' => $cm->id]);
-        $output .= \html_writer::empty_tag('input',
-            ['type' => 'hidden', 'name' => 'action', 'value' => 'downloadall']);
-        $output .= \html_writer::empty_tag('input',
-            ['type' => 'hidden', 'name' => 'sesskey', 'value' => sesskey()]);
+        $output .= \html_writer::empty_tag(
+            'input',
+            ['type' => 'hidden', 'name' => 'id', 'value' => $cm->id]
+        );
+        $output .= \html_writer::empty_tag(
+            'input',
+            ['type' => 'hidden', 'name' => 'action', 'value' => 'downloadall']
+        );
+        $output .= \html_writer::empty_tag(
+            'input',
+            ['type' => 'hidden', 'name' => 'sesskey', 'value' => sesskey()]
+        );
 
         $output .= \html_writer::tag('button', get_string('downloadall', 'mod_certificatepro'), [
             'type' => 'submit',
@@ -152,10 +172,16 @@ class renderer extends \plugin_renderer_base {
         // Unchecked boxes are simply absent from a POST, so each carries a
         // hidden zero ahead of it. Without one, clearing "include expired"
         // would fall back to the parameter default and silently include them.
-        $output .= $this->download_all_option('includeexpired', 1,
-            get_string('downloadallexpired', 'mod_certificatepro', $expired));
-        $output .= $this->download_all_option('includerevoked', 0,
-            get_string('downloadallrevoked', 'mod_certificatepro', $revoked));
+        $output .= $this->download_all_option(
+            'includeexpired',
+            1,
+            get_string('downloadallexpired', 'mod_certificatepro', $expired)
+        );
+        $output .= $this->download_all_option(
+            'includerevoked',
+            0,
+            get_string('downloadallrevoked', 'mod_certificatepro', $revoked)
+        );
 
         $output .= \html_writer::div(
             get_string('downloadallcount', 'mod_certificatepro', $total),
@@ -178,8 +204,10 @@ class renderer extends \plugin_renderer_base {
     protected function download_all_option(string $name, int $checked, string $label): string {
         $id = 'certificatepro-' . $name;
 
-        $output = \html_writer::empty_tag('input',
-            ['type' => 'hidden', 'name' => $name, 'value' => 0]);
+        $output = \html_writer::empty_tag(
+            'input',
+            ['type' => 'hidden', 'name' => $name, 'value' => 0]
+        );
 
         $attributes = [
             'type' => 'checkbox',
@@ -194,8 +222,11 @@ class renderer extends \plugin_renderer_base {
 
         return \html_writer::div(
             $output . \html_writer::empty_tag('input', $attributes)
-                . \html_writer::tag('label', $label,
-                    ['for' => $id, 'class' => 'form-check-label ms-1 mb-0']),
+                . \html_writer::tag(
+                    'label',
+                    $label,
+                    ['for' => $id, 'class' => 'form-check-label ms-1 mb-0']
+                ),
             'form-check d-flex align-items-center mb-0'
         );
     }
@@ -221,15 +252,21 @@ class renderer extends \plugin_renderer_base {
             \html_writer::tag('strong', get_string('status_' . $status, 'mod_certificatepro')),
         ];
 
-        $lines[] = get_string('issuedon', 'mod_certificatepro',
-            userdate($issue->timecreated, get_string('strftimedaydate', 'langconfig')));
+        $lines[] = get_string(
+            'issuedon',
+            'mod_certificatepro',
+            userdate($issue->timecreated, get_string('strftimedaydate', 'langconfig'))
+        );
 
         if (!empty($issue->serial)) {
             $lines[] = get_string('serialis', 'mod_certificatepro', s($issue->serial));
         }
         if (!empty($issue->expires)) {
-            $lines[] = get_string('expireson', 'mod_certificatepro',
-                userdate($issue->expires, get_string('strftimedaydate', 'langconfig')));
+            $lines[] = get_string(
+                'expireson',
+                'mod_certificatepro',
+                userdate($issue->expires, get_string('strftimedaydate', 'langconfig'))
+            );
         }
         if ($status === 'revoked' && !empty($issue->revokedreason)) {
             $lines[] = get_string('revokedbecause', 'mod_certificatepro', s($issue->revokedreason));
@@ -251,8 +288,13 @@ class renderer extends \plugin_renderer_base {
      * @param \stdClass|null $recipient the holder, when one was found
      * @return string
      */
-    public function render_verification(string $code, ?string $result, ?\stdClass $issue,
-            ?\stdClass $instance, ?\stdClass $recipient): string {
+    public function render_verification(
+        string $code,
+        ?string $result,
+        ?\stdClass $issue,
+        ?\stdClass $instance,
+        ?\stdClass $recipient
+    ): string {
         $output = \html_writer::start_div('certificatepro-verify container');
 
         $form = \html_writer::start_tag('form', [
@@ -300,8 +342,12 @@ class renderer extends \plugin_renderer_base {
      * @param \stdClass|null $recipient the holder, when one was found
      * @return string
      */
-    protected function verification_result(string $result, ?\stdClass $issue,
-            ?\stdClass $instance, ?\stdClass $recipient): string {
+    protected function verification_result(
+        string $result,
+        ?\stdClass $issue,
+        ?\stdClass $instance,
+        ?\stdClass $recipient
+    ): string {
         if ($result === 'unknown' || $issue === null) {
             return \html_writer::div(
                 \html_writer::tag('h3', get_string('verifyunknown', 'mod_certificatepro'))
@@ -353,8 +399,10 @@ class renderer extends \plugin_renderer_base {
 
         return \html_writer::div(
             \html_writer::tag('h3', get_string('verify_' . $result, 'mod_certificatepro'))
-                . \html_writer::tag('p', get_string('verify_' . $result . '_detail',
-                    'mod_certificatepro'))
+                . \html_writer::tag('p', get_string(
+                    'verify_' . $result . '_detail',
+                    'mod_certificatepro'
+                ))
                 . \html_writer::table($table),
             'alert ' . ($classes[$result] ?? 'alert-info')
         );
@@ -385,10 +433,16 @@ class renderer extends \plugin_renderer_base {
             'filetypes' => $this->designer_file_types(),
         ];
 
-        $this->page->requires->js_call_amd('mod_certificatepro/designer', 'init',
-            ['#certificatepro-designer']);
-        $this->page->requires->js_call_amd('mod_certificatepro/library', 'init',
-            ['#certificatepro-designer']);
+        $this->page->requires->js_call_amd(
+            'mod_certificatepro/designer',
+            'init',
+            ['#certificatepro-designer']
+        );
+        $this->page->requires->js_call_amd(
+            'mod_certificatepro/library',
+            'init',
+            ['#certificatepro-designer']
+        );
 
         // Serving the real font files to the browser is what makes the canvas
         // and the PDF agree about how wide a word is.
@@ -522,9 +576,11 @@ class renderer extends \plugin_renderer_base {
                 'role' => 'group',
                 'aria-label' => get_string($group['label'], 'mod_certificatepro'),
             ]);
-            $output .= \html_writer::tag('span',
+            $output .= \html_writer::tag(
+                'span',
                 get_string($group['label'], 'mod_certificatepro'),
-                ['class' => 'certificatepro-toolbar-grouplabel', 'aria-hidden' => 'true']);
+                ['class' => 'certificatepro-toolbar-grouplabel', 'aria-hidden' => 'true']
+            );
             $output .= \html_writer::start_div('certificatepro-toolbar-buttons');
 
             foreach ($group['buttons'] as $button) {
@@ -546,10 +602,12 @@ class renderer extends \plugin_renderer_base {
                 if (!empty($button['toggle'])) {
                     $attributes['aria-pressed'] = !empty($button['pressed']) ? 'true' : 'false';
                 }
-                $output .= \html_writer::tag('button',
+                $output .= \html_writer::tag(
+                    'button',
                     \html_writer::tag('i', '', ['class' => 'fa ' . $button['icon'],
                         'aria-hidden' => 'true']),
-                    $attributes);
+                    $attributes
+                );
             }
 
             $output .= \html_writer::end_div();
@@ -577,17 +635,22 @@ class renderer extends \plugin_renderer_base {
             'role' => 'group',
             'aria-label' => get_string('designer_group_page', 'mod_certificatepro'),
         ]);
-        $output .= \html_writer::tag('span',
+        $output .= \html_writer::tag(
+            'span',
             get_string('designer_group_page', 'mod_certificatepro'),
-            ['class' => 'certificatepro-toolbar-grouplabel', 'aria-hidden' => 'true']);
+            ['class' => 'certificatepro-toolbar-grouplabel', 'aria-hidden' => 'true']
+        );
         $output .= \html_writer::start_div('certificatepro-toolbar-buttons');
 
-        foreach ([
+        foreach (
+            [
             ['value' => 'L', 'icon' => 'fa-image', 'label' => 'designer_landscape'],
             ['value' => 'P', 'icon' => 'fa-portrait', 'label' => 'designer_portrait'],
-        ] as $option) {
+            ] as $option
+        ) {
             $label = get_string($option['label'], 'mod_certificatepro');
-            $output .= \html_writer::tag('button',
+            $output .= \html_writer::tag(
+                'button',
                 \html_writer::tag('i', '', ['class' => 'fa ' . $option['icon'],
                     'aria-hidden' => 'true']),
                 [
@@ -598,7 +661,8 @@ class renderer extends \plugin_renderer_base {
                     'title' => $label,
                     'aria-label' => $label,
                     'aria-pressed' => 'false',
-                ]);
+                ]
+            );
         }
 
         $sizes = '';
@@ -629,9 +693,11 @@ class renderer extends \plugin_renderer_base {
             'role' => 'group',
             'aria-label' => get_string('designer_zoom', 'mod_certificatepro'),
         ]);
-        $output .= \html_writer::tag('span',
+        $output .= \html_writer::tag(
+            'span',
             get_string('designer_zoom', 'mod_certificatepro'),
-            ['class' => 'certificatepro-toolbar-grouplabel', 'aria-hidden' => 'true']);
+            ['class' => 'certificatepro-toolbar-grouplabel', 'aria-hidden' => 'true']
+        );
         $output .= \html_writer::start_div('certificatepro-toolbar-buttons');
 
         foreach ([0.5, 0.75, 1, 1.5, 2] as $zoom) {
@@ -696,11 +762,12 @@ class renderer extends \plugin_renderer_base {
             $description = get_string($button['desc'], 'mod_certificatepro');
             $descid = 'certificatepro-librarybar-' . $button['action'] . '-desc';
 
-            // "Guided artwork" does not say what pressing it does. The sentence
+            // The label "Guided artwork" does not say what pressing it does. The sentence
             // that does was only ever a title attribute, which a keyboard user
             // never sees and most screen readers do not announce, so it is also
             // carried by a described-by target that is read out with the button.
-            $output .= \html_writer::tag('button',
+            $output .= \html_writer::tag(
+                'button',
                 \html_writer::tag('i', '', ['class' => 'fa ' . $button['icon'],
                     'aria-hidden' => 'true'])
                     . \html_writer::tag('span', $label),
@@ -710,9 +777,13 @@ class renderer extends \plugin_renderer_base {
                     'data-library-action' => $button['action'],
                     'title' => $description,
                     'aria-describedby' => $descid,
-                ]);
-            $output .= \html_writer::span($description, 'cpro-visually-hidden',
-                ['id' => $descid]);
+                ]
+            );
+            $output .= \html_writer::span(
+                $description,
+                'cpro-visually-hidden',
+                ['id' => $descid]
+            );
         }
 
         $output .= \html_writer::end_div();
@@ -731,16 +802,23 @@ class renderer extends \plugin_renderer_base {
             'role' => 'group',
             'aria-label' => get_string('designer_addelement', 'mod_certificatepro'),
         ]);
-        $output .= \html_writer::tag('h3', get_string('designer_addelement', 'mod_certificatepro'),
-            ['class' => 'certificatepro-panel-heading']);
+        $output .= \html_writer::tag(
+            'h3',
+            get_string('designer_addelement', 'mod_certificatepro'),
+            ['class' => 'certificatepro-panel-heading']
+        );
 
         foreach (registry::picker_catalogue() as $category) {
-            $output .= \html_writer::tag('h4', $category['name'],
-                ['class' => 'certificatepro-picker-category']);
+            $output .= \html_writer::tag(
+                'h4',
+                $category['name'],
+                ['class' => 'certificatepro-picker-category']
+            );
             $output .= \html_writer::start_div('certificatepro-picker-items');
 
             foreach ($category['elements'] as $element) {
-                $output .= \html_writer::tag('button',
+                $output .= \html_writer::tag(
+                    'button',
                     \html_writer::tag('i', '', ['class' => 'fa ' . $element['icon'],
                         'aria-hidden' => 'true'])
                         . \html_writer::tag('span', $element['name']),
@@ -749,7 +827,8 @@ class renderer extends \plugin_renderer_base {
                         'class' => 'certificatepro-picker-item',
                         'data-element-type' => $element['type'],
                         'title' => $element['description'],
-                    ]);
+                    ]
+                );
             }
 
             $output .= \html_writer::end_div();
@@ -843,16 +922,21 @@ class renderer extends \plugin_renderer_base {
             'role' => 'group',
             'aria-label' => get_string('designer_inspector', 'mod_certificatepro'),
         ]);
-        $output .= \html_writer::tag('h3', get_string('designer_inspector', 'mod_certificatepro'),
-            ['class' => 'certificatepro-panel-heading']);
+        $output .= \html_writer::tag(
+            'h3',
+            get_string('designer_inspector', 'mod_certificatepro'),
+            ['class' => 'certificatepro-panel-heading']
+        );
         $output .= \html_writer::div('', 'certificatepro-inspector-name', ['data-field' => 'name']);
         $output .= \html_writer::div('', 'certificatepro-inspector-zone', ['data-field' => 'zone']);
 
         foreach (['posx', 'posy', 'width', 'height', 'rotation'] as $field) {
             $output .= \html_writer::start_div('certificatepro-inspector-row');
-            $output .= \html_writer::tag('label',
+            $output .= \html_writer::tag(
+                'label',
                 get_string('designer_' . $field, 'mod_certificatepro'),
-                ['for' => 'certificatepro-field-' . $field]);
+                ['for' => 'certificatepro-field-' . $field]
+            );
             $output .= \html_writer::empty_tag('input', [
                 'type' => 'number',
                 'step' => '0.01',
@@ -865,8 +949,10 @@ class renderer extends \plugin_renderer_base {
         }
 
         $output .= \html_writer::link(
-            new \moodle_url('/mod/certificatepro/edit.php',
-                ['id' => $cm->id, 'action' => 'editelement']),
+            new \moodle_url(
+                '/mod/certificatepro/edit.php',
+                ['id' => $cm->id, 'action' => 'editelement']
+            ),
             get_string('designer_editsettings', 'mod_certificatepro'),
             ['class' => 'btn btn-sm btn-outline-primary mt-2',
              'data-region' => 'editelementlink']
@@ -875,8 +961,11 @@ class renderer extends \plugin_renderer_base {
         $output .= \html_writer::end_div();
 
         $output .= \html_writer::start_div('certificatepro-layers-panel');
-        $output .= \html_writer::tag('h3', get_string('designer_layers', 'mod_certificatepro'),
-            ['class' => 'certificatepro-panel-heading']);
+        $output .= \html_writer::tag(
+            'h3',
+            get_string('designer_layers', 'mod_certificatepro'),
+            ['class' => 'certificatepro-panel-heading']
+        );
         $output .= \html_writer::div('', 'certificatepro-layers', [
             'data-region' => 'layers',
             'role' => 'group',

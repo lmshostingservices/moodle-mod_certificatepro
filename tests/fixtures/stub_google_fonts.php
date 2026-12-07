@@ -16,8 +16,6 @@
 
 namespace mod_certificatepro\local\font;
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * A Google Fonts installer that answers from local files instead of the network.
  *

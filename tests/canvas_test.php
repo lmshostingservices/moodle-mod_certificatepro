@@ -20,6 +20,7 @@ defined('MOODLE_INTERNAL') || die();
 
 use mod_certificatepro\local\art\canvas;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(canvas::class)]
 /**
  * Tests for the recording canvas, and in particular for text on an arc.
  *
@@ -33,10 +34,9 @@ use mod_certificatepro\local\art\canvas;
  * @package    mod_certificatepro
  * @copyright  2026 LMS Labs <https://lms-labs.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \mod_certificatepro\local\art\canvas
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(canvas::class)]
 final class canvas_test extends \advanced_testcase {
-
     /**
      * A canvas with a predictable measurer, so widths do not depend on a font.
      *
@@ -75,7 +75,6 @@ final class canvas_test extends \advanced_testcase {
 
     // ------------------------------------------------------------------
     // Straight text.
-    // ------------------------------------------------------------------
 
     /**
      * An untracked run is recorded once, not glyph by glyph.
@@ -92,7 +91,7 @@ final class canvas_test extends \advanced_testcase {
         $this->assertCount(1, $runs);
         $this->assertCount(0, $this->ops_of($c, 'glyphs'));
 
-        // [op, left, baseline, text, family, style, sizept].
+        // Each op is [op, left, baseline, text, family, style, sizept].
         $this->assertEqualsWithDelta(10.0, $runs[0][1], 0.0001);
         $this->assertEqualsWithDelta(20.0, $runs[0][2], 0.0001);
         $this->assertSame('Hello', $runs[0][3]);
@@ -181,7 +180,6 @@ final class canvas_test extends \advanced_testcase {
 
     // ------------------------------------------------------------------
     // Text on an arc.
-    // ------------------------------------------------------------------
 
     /**
      * Every character of a ring run is laid out.
@@ -232,8 +230,12 @@ final class canvas_test extends \advanced_testcase {
         // must never be far off it.
         foreach ($this->ops_of($c, 'glyphs')[0][1] as $glyph) {
             $distance = sqrt(pow($glyph[1] - 50.0, 2) + pow($glyph[2] - 50.0, 2));
-            $this->assertEqualsWithDelta($radius, $distance, 1.5,
-                'glyph ' . $glyph[0] . ' left the baseline circle');
+            $this->assertEqualsWithDelta(
+                $radius,
+                $distance,
+                1.5,
+                'glyph ' . $glyph[0] . ' left the baseline circle'
+            );
         }
     }
 
@@ -299,17 +301,26 @@ final class canvas_test extends \advanced_testcase {
         // keeps the run upright and reading left to right underneath the
         // centre instead of upside down.
         foreach ($topglyphs as $i => $glyph) {
-            $this->assertEqualsWithDelta(-$this->normalise($glyph[3]),
-                $this->normalise($bottomglyphs[$i][3]), 0.001,
-                'glyph ' . $i . ' does not mirror on the bottom arc');
+            $this->assertEqualsWithDelta(
+                -$this->normalise($glyph[3]),
+                $this->normalise($bottomglyphs[$i][3]),
+                0.001,
+                'glyph ' . $i . ' does not mirror on the bottom arc'
+            );
         }
 
         // And the two runs really are different: the outer glyphs lean, so a
         // mirrored rotation is not the same rotation.
-        $this->assertNotEqualsWithDelta($this->normalise($topglyphs[0][3]),
-            $this->normalise($bottomglyphs[0][3]), 1.0);
-        $this->assertNotEqualsWithDelta($this->normalise($topglyphs[4][3]),
-            $this->normalise($bottomglyphs[4][3]), 1.0);
+        $this->assertNotEqualsWithDelta(
+            $this->normalise($topglyphs[0][3]),
+            $this->normalise($bottomglyphs[0][3]),
+            1.0
+        );
+        $this->assertNotEqualsWithDelta(
+            $this->normalise($topglyphs[4][3]),
+            $this->normalise($bottomglyphs[4][3]),
+            1.0
+        );
     }
 
     /**
@@ -356,13 +367,23 @@ final class canvas_test extends \advanced_testcase {
         $this->resetAfterTest();
 
         $short = $this->canvas();
-        $shortresult = $short->arc_text(0.5, 0.5, 40.0, 'ABC',
-            ['sizept' => 8.0, 'maxsweep' => 160.0]);
+        $shortresult = $short->arc_text(
+            0.5,
+            0.5,
+            40.0,
+            'ABC',
+            ['sizept' => 8.0, 'maxsweep' => 160.0]
+        );
 
         $long = $this->canvas();
         $longtext = 'THE VERY LONG NAME OF A LARGE AND ANCIENT INSTITUTION OF LEARNING';
-        $longresult = $long->arc_text(0.5, 0.5, 40.0, $longtext,
-            ['sizept' => 8.0, 'maxsweep' => 160.0]);
+        $longresult = $long->arc_text(
+            0.5,
+            0.5,
+            40.0,
+            $longtext,
+            ['sizept' => 8.0, 'maxsweep' => 160.0]
+        );
 
         // A short run is left at the size it was asked for.
         $this->assertEqualsWithDelta(8.0, $shortresult['sizept'], 0.0001);
@@ -371,8 +392,10 @@ final class canvas_test extends \advanced_testcase {
         // A long one is set smaller, and fits.
         $this->assertLessThan(8.0, $longresult['sizept']);
         $this->assertLessThanOrEqual(160.0, $longresult['sweep']);
-        $this->assertSame(\core_text::strlen($longtext),
-            count($this->ops_of($long, 'glyphs')[0][1]));
+        $this->assertSame(
+            \core_text::strlen($longtext),
+            count($this->ops_of($long, 'glyphs')[0][1])
+        );
     }
 
     /**
@@ -423,19 +446,28 @@ final class canvas_test extends \advanced_testcase {
         $this->resetAfterTest();
 
         $tight = $this->canvas();
-        $tightresult = $tight->arc_text(0.5, 0.5, 10.0, 'CERTIFIED',
-            ['sizept' => 5.0, 'autofit' => false]);
+        $tightresult = $tight->arc_text(
+            0.5,
+            0.5,
+            10.0,
+            'CERTIFIED',
+            ['sizept' => 5.0, 'autofit' => false]
+        );
 
         $wide = $this->canvas();
-        $wideresult = $wide->arc_text(0.5, 0.5, 30.0, 'CERTIFIED',
-            ['sizept' => 5.0, 'autofit' => false]);
+        $wideresult = $wide->arc_text(
+            0.5,
+            0.5,
+            30.0,
+            'CERTIFIED',
+            ['sizept' => 5.0, 'autofit' => false]
+        );
 
         $this->assertGreaterThan($wideresult['sweep'], $tightresult['sweep']);
     }
 
     // ------------------------------------------------------------------
     // Determinism and geometry helpers.
-    // ------------------------------------------------------------------
 
     /**
      * A seeded canvas is deterministic, so a certificate never redraws differently.

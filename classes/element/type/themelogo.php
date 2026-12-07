@@ -103,8 +103,12 @@ class themelogo extends image_base {
      * @return void
      */
     public function definition_form(\MoodleQuickForm $mform, \context $context): void {
-        $mform->addElement('select', 'logosource',
-            get_string('logosource', 'mod_certificatepro'), self::sources());
+        $mform->addElement(
+            'select',
+            'logosource',
+            get_string('logosource', 'mod_certificatepro'),
+            self::sources()
+        );
         $mform->setDefault('logosource', 'themefull');
         $mform->addHelpButton('logosource', 'logosource', 'mod_certificatepro');
 

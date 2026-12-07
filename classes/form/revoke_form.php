@@ -42,20 +42,27 @@ class revoke_form extends \moodleform {
         $mform = $this->_form;
         $holder = (string) ($this->_customdata['holder'] ?? '');
 
-        $mform->addElement('static', 'revokewarning', '',
+        $mform->addElement(
+            'static',
+            'revokewarning',
+            '',
             \html_writer::div(
                 get_string('confirmrevoke', 'mod_certificatepro', $holder),
                 'alert alert-warning'
-            ));
+            )
+        );
 
         // A revocation is announced publicly, so it is not allowed to be
         // anonymous: an unexplained "withdrawn" tells the holder and whoever
         // checked the code nothing they can act on. The field the wording is
         // written into is already displayed on the verify page, so leaving it
         // empty would put a blank line in front of the public.
-        $mform->addElement('textarea', 'reason',
+        $mform->addElement(
+            'textarea',
+            'reason',
             get_string('revokereason', 'mod_certificatepro'),
-            ['rows' => 3, 'cols' => 60]);
+            ['rows' => 3, 'cols' => 60]
+        );
         $mform->setType('reason', PARAM_TEXT);
         $mform->addRule('reason', get_string('required'), 'required', null, 'client');
 

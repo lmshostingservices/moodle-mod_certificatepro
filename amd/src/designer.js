@@ -25,7 +25,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 define(['jquery', 'core/ajax', 'core/notification', 'core/str'],
-function ($, Ajax, Notification, Str) {
+function($, Ajax, Notification, Str) {
 
     'use strict';
 
@@ -66,9 +66,9 @@ function ($, Ajax, Notification, Str) {
      * The designer.
      *
      * @param {HTMLElement} root the designer root element
-     * (the bootstrap payload is read from the root element)
+     * @param {Object} config the bootstrap payload (read from the root element)
      */
-    var Designer = function (root, config) {
+    var Designer = function(root, config) {
         this.root = root;
         this.config = config;
         this.template = config.template;
@@ -126,7 +126,7 @@ function ($, Ajax, Notification, Str) {
      *
      * @return {void}
      */
-    Designer.prototype.init = function () {
+    Designer.prototype.init = function() {
         var self = this;
 
         Str.get_strings([
@@ -137,7 +137,7 @@ function ($, Ajax, Notification, Str) {
             {key: 'designer_selected', component: 'mod_certificatepro'},
             {key: 'designer_free', component: 'mod_certificatepro'},
             {key: 'designer_announceselectedcount', component: 'mod_certificatepro', param: '{$a}'}
-        ]).then(function (strings) {
+        ]).then(function(strings) {
             self.strings = {
                 snapped: strings[0],
                 saved: strings[1],
@@ -164,7 +164,7 @@ function ($, Ajax, Notification, Str) {
      *
      * @return {Object} the page record
      */
-    Designer.prototype.page = function () {
+    Designer.prototype.page = function() {
         return this.template.pages[this.pageIndex];
     };
 
@@ -173,7 +173,7 @@ function ($, Ajax, Notification, Str) {
      *
      * @return {number} pixels per millimetre
      */
-    Designer.prototype.scale = function () {
+    Designer.prototype.scale = function() {
         var page = this.page();
         if (!page || !this.canvas) {
             return 3;
@@ -188,7 +188,7 @@ function ($, Ajax, Notification, Str) {
      * @param {number} mm the value in millimetres
      * @return {number} the value in pixels
      */
-    Designer.prototype.px = function (mm) {
+    Designer.prototype.px = function(mm) {
         return mm * this.scale();
     };
 
@@ -198,7 +198,7 @@ function ($, Ajax, Notification, Str) {
      * @param {number} px the value in pixels
      * @return {number} the value in millimetres
      */
-    Designer.prototype.mm = function (px) {
+    Designer.prototype.mm = function(px) {
         return px / this.scale();
     };
 
@@ -208,7 +208,7 @@ function ($, Ajax, Notification, Str) {
      * @param {number} value the value to round
      * @return {number} the rounded value
      */
-    Designer.prototype.round = function (value) {
+    Designer.prototype.round = function(value) {
         return Math.round(value * 1000) / 1000;
     };
 
@@ -231,7 +231,7 @@ function ($, Ajax, Notification, Str) {
      * @return {string|null} a selector for the focused node, or null when focus
      *                       is not inside the designer
      */
-    Designer.prototype.focusKey = function () {
+    Designer.prototype.focusKey = function() {
         var node = document.activeElement;
 
         if (!node || node === this.root || !this.root.contains(node)) {
@@ -266,7 +266,7 @@ function ($, Ajax, Notification, Str) {
      * @param {string|null} key the description from {@see Designer#focusKey}
      * @return {void}
      */
-    Designer.prototype.restoreFocus = function (key) {
+    Designer.prototype.restoreFocus = function(key) {
         if (!key) {
             return;
         }
@@ -292,7 +292,7 @@ function ($, Ajax, Notification, Str) {
      * @param {Function} draw the redraw to run
      * @return {void}
      */
-    Designer.prototype.preservingFocus = function (draw) {
+    Designer.prototype.preservingFocus = function(draw) {
         var key = this.focusKey();
 
         draw.call(this);
@@ -311,7 +311,7 @@ function ($, Ajax, Notification, Str) {
      *
      * @return {void}
      */
-    Designer.prototype.focusFallback = function () {
+    Designer.prototype.focusFallback = function() {
         var target = this.selection.length ? this.nodeFor(this.selection[0]) : null;
 
         (target || this.canvas || this.root).focus({preventScroll: true});
@@ -326,7 +326,7 @@ function ($, Ajax, Notification, Str) {
      *
      * @return {void}
      */
-    Designer.prototype.ensureFocus = function () {
+    Designer.prototype.ensureFocus = function() {
         var node = document.activeElement;
 
         if (!node || node === document.body || !document.body.contains(node)) {
@@ -341,7 +341,7 @@ function ($, Ajax, Notification, Str) {
      *
      * @return {void}
      */
-    Designer.prototype.render = function () {
+    Designer.prototype.render = function() {
         this.renderPageTabs();
         this.renderStage();
         this.renderElements();
@@ -354,7 +354,7 @@ function ($, Ajax, Notification, Str) {
      *
      * @return {void}
      */
-    Designer.prototype.renderStage = function () {
+    Designer.prototype.renderStage = function() {
         var page = this.page();
         if (!page || !this.stage) {
             return;
@@ -379,7 +379,7 @@ function ($, Ajax, Notification, Str) {
      *
      * @return {void}
      */
-    Designer.prototype.renderElements = function () {
+    Designer.prototype.renderElements = function() {
         var self = this;
         var page = this.page();
         var host = this.stage.querySelector('[data-region="elements"]');
@@ -388,10 +388,10 @@ function ($, Ajax, Notification, Str) {
             return;
         }
 
-        this.preservingFocus(function () {
+        this.preservingFocus(function() {
             host.innerHTML = '';
 
-            page.elements.forEach(function (element) {
+            page.elements.forEach(function(element) {
                 host.appendChild(self.buildElementNode(element));
             });
 
@@ -405,7 +405,7 @@ function ($, Ajax, Notification, Str) {
      * @param {Object} element the element record
      * @return {HTMLElement} the node
      */
-    Designer.prototype.buildElementNode = function (element) {
+    Designer.prototype.buildElementNode = function(element) {
         var box = this.boxFor(element);
         var node = document.createElement('div');
 
@@ -471,7 +471,7 @@ function ($, Ajax, Notification, Str) {
         if (!this.isResizable(element)) {
             node.classList.add('cpro-noresize');
         } else {
-            ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'].forEach(function (position) {
+            ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'].forEach(function(position) {
                 var handle = document.createElement('span');
                 handle.className = 'cpro-handle cpro-handle-' + position;
                 handle.setAttribute('data-handle', position);
@@ -515,7 +515,7 @@ function ($, Ajax, Notification, Str) {
      * @param {HTMLElement} [node] the element's node, when it is not on the stage yet
      * @return {void}
      */
-    Designer.prototype.rescaleDrawing = function (element, node) {
+    Designer.prototype.rescaleDrawing = function(element, node) {
         var fit = element.canvasfit;
 
         if (!fit || !fit.mode || fit.mode === 'none') {
@@ -573,7 +573,7 @@ function ($, Ajax, Notification, Str) {
      * @param {string} text the length to read
      * @return {Object|null} value and unit, or null when it is not a plain length
      */
-    Designer.prototype.parseLength = function (text) {
+    Designer.prototype.parseLength = function(text) {
         var parts = /^\s*(-?\d*\.?\d+)([a-z%]*)\s*$/i.exec(String(text === null
             || text === undefined ? '' : text));
 
@@ -594,7 +594,7 @@ function ($, Ajax, Notification, Str) {
      * @param {string} [ceiling] a length the result may not go above
      * @return {void}
      */
-    Designer.prototype.scaleDeclared = function (node, property, factor, floor, ceiling) {
+    Designer.prototype.scaleDeclared = function(node, property, factor, floor, ceiling) {
         var attribute = 'data-cpro-declared-' + property.toLowerCase();
         var declared = node.getAttribute(attribute);
 
@@ -636,7 +636,7 @@ function ($, Ajax, Notification, Str) {
      * @param {Object} element the element record
      * @return {Object} left, top, width and height in millimetres
      */
-    Designer.prototype.boxFor = function (element) {
+    Designer.prototype.boxFor = function(element) {
         var width = element.width > 0 ? element.width : 40;
         var height = element.height > 0 ? element.height : 10;
         var refpoint = element.refpoint || 'tl';
@@ -667,7 +667,7 @@ function ($, Ajax, Notification, Str) {
      * @param {Object} box left, top, width and height in millimetres
      * @return {Object} posx and posy in millimetres
      */
-    Designer.prototype.anchorFor = function (element, box) {
+    Designer.prototype.anchorFor = function(element, box) {
         var refpoint = element.refpoint || 'tl';
         var vertical = refpoint.charAt(0);
         var horizontal = refpoint.charAt(1);
@@ -698,13 +698,13 @@ function ($, Ajax, Notification, Str) {
      * @param {Object} box its current box in millimetres
      * @return {Array} candidate zones, each with a distance
      */
-    Designer.prototype.candidateZones = function (element, box) {
+    Designer.prototype.candidateZones = function(element, box) {
         var page = this.page();
         var centreX = box.left + (box.width / 2);
         var centreY = box.top + (box.height / 2);
         var candidates = [];
 
-        page.zones.forEach(function (zone) {
+        page.zones.forEach(function(zone) {
             if (!zone.snappable) {
                 return;
             }
@@ -726,7 +726,7 @@ function ($, Ajax, Notification, Str) {
             }
         });
 
-        candidates.sort(function (a, b) {
+        candidates.sort(function(a, b) {
             return a.effective - b.effective;
         });
 
@@ -740,12 +740,12 @@ function ($, Ajax, Notification, Str) {
      * @param {Object|null} active the zone that would capture on release
      * @return {void}
      */
-    Designer.prototype.paintZones = function (candidates, active) {
+    Designer.prototype.paintZones = function(candidates, active) {
         var self = this;
 
         this.clearLayer('zones');
 
-        candidates.forEach(function (candidate) {
+        candidates.forEach(function(candidate) {
             var zone = candidate.zone;
             var node = document.createElement('div');
             var isActive = active && active.id === zone.id;
@@ -774,7 +774,7 @@ function ($, Ajax, Notification, Str) {
      * @param {Object} box its proposed box in millimetres
      * @return {Object} the adjusted box plus the guides that caused the adjustment
      */
-    Designer.prototype.applyGuides = function (element, box) {
+    Designer.prototype.applyGuides = function(element, box) {
         var page = this.page();
         var result = {box: {left: box.left, top: box.top, width: box.width, height: box.height},
             vertical: [], horizontal: []};
@@ -782,16 +782,16 @@ function ($, Ajax, Notification, Str) {
         var verticals = [];
         var horizontals = [];
 
-        page.guides.vertical.forEach(function (guide) {
+        page.guides.vertical.forEach(function(guide) {
             verticals.push({pos: guide.pos, type: guide.type, strength: guide.strength});
         });
-        page.guides.horizontal.forEach(function (guide) {
+        page.guides.horizontal.forEach(function(guide) {
             horizontals.push({pos: guide.pos, type: guide.type, strength: guide.strength});
         });
 
         // Every other element's edges and centres are guides too.
         var self = this;
-        page.elements.forEach(function (other) {
+        page.elements.forEach(function(other) {
             if (other.id === element.id || self.selection.indexOf(other.id) !== -1) {
                 return;
             }
@@ -816,8 +816,8 @@ function ($, Ajax, Notification, Str) {
         ];
 
         var bestX = null;
-        candidatesX.forEach(function (candidate) {
-            verticals.forEach(function (guide) {
+        candidatesX.forEach(function(candidate) {
+            verticals.forEach(function(guide) {
                 var delta = Math.abs(candidate.value - guide.pos);
                 if (delta > GUIDE_THRESHOLD) {
                     return;
@@ -830,8 +830,8 @@ function ($, Ajax, Notification, Str) {
         });
 
         var bestY = null;
-        candidatesY.forEach(function (candidate) {
-            horizontals.forEach(function (guide) {
+        candidatesY.forEach(function(candidate) {
+            horizontals.forEach(function(guide) {
                 var delta = Math.abs(candidate.value - guide.pos);
                 if (delta > GUIDE_THRESHOLD) {
                     return;
@@ -862,19 +862,19 @@ function ($, Ajax, Notification, Str) {
      * @param {Array} horizontal horizontal guides that are active
      * @return {void}
      */
-    Designer.prototype.paintGuides = function (vertical, horizontal) {
+    Designer.prototype.paintGuides = function(vertical, horizontal) {
         var self = this;
 
         this.clearLayer('guides');
 
-        vertical.forEach(function (guide) {
+        vertical.forEach(function(guide) {
             var node = document.createElement('div');
             node.className = 'cpro-guide cpro-guide-v cpro-guide-' + guide.type;
             node.style.left = self.px(guide.pos) + 'px';
             self.layer('guides').appendChild(node);
         });
 
-        horizontal.forEach(function (guide) {
+        horizontal.forEach(function(guide) {
             var node = document.createElement('div');
             node.className = 'cpro-guide cpro-guide-h cpro-guide-' + guide.type;
             node.style.top = self.px(guide.pos) + 'px';
@@ -888,7 +888,7 @@ function ($, Ajax, Notification, Str) {
      * @param {string} name the layer name
      * @return {HTMLElement} the layer node
      */
-    Designer.prototype.layer = function (name) {
+    Designer.prototype.layer = function(name) {
         var node = this.overlay.querySelector('[data-layer="' + name + '"]');
         if (!node) {
             node = document.createElement('div');
@@ -905,7 +905,7 @@ function ($, Ajax, Notification, Str) {
      * @param {string} name the layer name
      * @return {void}
      */
-    Designer.prototype.clearLayer = function (name) {
+    Designer.prototype.clearLayer = function(name) {
         this.layer(name).innerHTML = '';
     };
 
@@ -916,16 +916,16 @@ function ($, Ajax, Notification, Str) {
      *
      * @return {void}
      */
-    Designer.prototype.bindCanvas = function () {
+    Designer.prototype.bindCanvas = function() {
         var self = this;
 
         // The canvas, not the stage: clicking the paper's surround has to give
         // the designer the keyboard too, or the shortcuts stay dead there.
-        this.canvas.addEventListener('pointerdown', function (event) {
+        this.canvas.addEventListener('pointerdown', function(event) {
             self.takeFocus(event);
         });
 
-        this.stage.addEventListener('pointerdown', function (event) {
+        this.stage.addEventListener('pointerdown', function(event) {
             var handle = event.target.closest('[data-handle]');
             var node = event.target.closest('.cpro-element');
             var id = node ? parseInt(node.getAttribute('data-element-id'), 10) : 0;
@@ -950,17 +950,17 @@ function ($, Ajax, Notification, Str) {
             event.preventDefault();
         });
 
-        window.addEventListener('pointermove', function (event) {
+        window.addEventListener('pointermove', function(event) {
             self.continueDrag(event);
             self.continueMarquee(event);
         });
 
-        window.addEventListener('pointerup', function (event) {
+        window.addEventListener('pointerup', function(event) {
             self.endDrag(event);
             self.endMarquee(event);
         });
 
-        window.addEventListener('resize', function () {
+        window.addEventListener('resize', function() {
             self.render();
         });
     };
@@ -976,7 +976,7 @@ function ($, Ajax, Notification, Str) {
      * @param {Event} event the event asking for focus
      * @return {void}
      */
-    Designer.prototype.takeFocus = function (event) {
+    Designer.prototype.takeFocus = function(event) {
         var target = event ? event.target : null;
 
         // A field in the sidebar and a dialog over the designer each own the
@@ -1002,7 +1002,7 @@ function ($, Ajax, Notification, Str) {
      * @param {string} mode move, rotate or a resize handle name
      * @return {void}
      */
-    Designer.prototype.beginDrag = function (event, element, mode) {
+    Designer.prototype.beginDrag = function(event, element, mode) {
         var self = this;
         var rect = this.stage.getBoundingClientRect();
 
@@ -1027,7 +1027,7 @@ function ($, Ajax, Notification, Str) {
             origins: {}
         };
 
-        this.selection.forEach(function (id) {
+        this.selection.forEach(function(id) {
             var selected = self.elementById(id);
             if (selected) {
                 self.drag.origins[id] = self.boxFor(selected);
@@ -1047,7 +1047,7 @@ function ($, Ajax, Notification, Str) {
      * @param {PointerEvent} event the pointer event
      * @return {void}
      */
-    Designer.prototype.continueDrag = function (event) {
+    Designer.prototype.continueDrag = function(event) {
         if (!this.drag) {
             return;
         }
@@ -1123,7 +1123,7 @@ function ($, Ajax, Notification, Str) {
         var deltaX = guided.box.left - origin.left;
         var deltaY = guided.box.top - origin.top;
 
-        this.selection.forEach(function (id) {
+        this.selection.forEach(function(id) {
             var selected = self.elementById(id);
             var selectedOrigin = self.drag.origins[id];
             if (!selected || !selectedOrigin) {
@@ -1164,7 +1164,7 @@ function ($, Ajax, Notification, Str) {
      * @param {boolean} keepSquare whether the element must stay square
      * @return {Object} the proposed box
      */
-    Designer.prototype.resizeBox = function (origin, handle, dx, dy, keepRatio, keepSquare) {
+    Designer.prototype.resizeBox = function(origin, handle, dx, dy, keepRatio, keepSquare) {
         var box = {
             left: origin.left,
             top: origin.top,
@@ -1246,7 +1246,7 @@ function ($, Ajax, Notification, Str) {
      * @param {Object} origin the box when the drag started
      * @return {void}
      */
-    Designer.prototype.applyRotation = function (event, element, origin) {
+    Designer.prototype.applyRotation = function(event, element, origin) {
         var rect = this.drag.stageRect;
         var centreX = rect.left + this.px(origin.left + (origin.width / 2));
         var centreY = rect.top + this.px(origin.top + (origin.height / 2));
@@ -1282,7 +1282,7 @@ function ($, Ajax, Notification, Str) {
      * @param {Object} box the new box in millimetres
      * @return {void}
      */
-    Designer.prototype.applyBox = function (element, box) {
+    Designer.prototype.applyBox = function(element, box) {
         var anchor = this.anchorFor(element, box);
 
         element.posx = anchor.posx;
@@ -1312,7 +1312,7 @@ function ($, Ajax, Notification, Str) {
      *
      * @return {void}
      */
-    Designer.prototype.endDrag = function () {
+    Designer.prototype.endDrag = function() {
         if (!this.drag) {
             return;
         }
@@ -1355,7 +1355,7 @@ function ($, Ajax, Notification, Str) {
      * @param {Object} box the proposed box in millimetres
      * @return {Object} the same box, moved back onto the page if it had left it
      */
-    Designer.prototype.clampToPage = function (box) {
+    Designer.prototype.clampToPage = function(box) {
         var page = this.page();
 
         if (!page) {
@@ -1385,7 +1385,7 @@ function ($, Ajax, Notification, Str) {
      * @param {Object} element the element record
      * @return {boolean} true when the element must keep a square aspect ratio
      */
-    Designer.prototype.keepsSquare = function (element) {
+    Designer.prototype.keepsSquare = function(element) {
         return !!element.keepsquare;
     };
 
@@ -1400,7 +1400,7 @@ function ($, Ajax, Notification, Str) {
      * @param {Object} element the element record
      * @return {boolean} true when the element may be resized
      */
-    Designer.prototype.isResizable = function (element) {
+    Designer.prototype.isResizable = function(element) {
         return element.resizable !== false;
     };
 
@@ -1411,7 +1411,7 @@ function ($, Ajax, Notification, Str) {
      * @param {Object} zone the zone to dock into
      * @return {void}
      */
-    Designer.prototype.dockIntoZone = function (element, zone) {
+    Designer.prototype.dockIntoZone = function(element, zone) {
         var width = Math.min(element.width > 0 ? element.width : zone.w, zone.w);
         var height = Math.min(element.height > 0 ? element.height : zone.h, zone.h);
 
@@ -1459,7 +1459,7 @@ function ($, Ajax, Notification, Str) {
      * @param {PointerEvent} event the pointer event that started it
      * @return {void}
      */
-    Designer.prototype.beginMarquee = function (event) {
+    Designer.prototype.beginMarquee = function(event) {
         this.marquee = {
             startX: event.clientX,
             startY: event.clientY,
@@ -1484,7 +1484,7 @@ function ($, Ajax, Notification, Str) {
      * @param {PointerEvent} event the pointer event
      * @return {void}
      */
-    Designer.prototype.continueMarquee = function (event) {
+    Designer.prototype.continueMarquee = function(event) {
         if (!this.marquee) {
             return;
         }
@@ -1521,7 +1521,7 @@ function ($, Ajax, Notification, Str) {
      * @param {PointerEvent} event the pointer event
      * @return {void}
      */
-    Designer.prototype.endMarquee = function (event) {
+    Designer.prototype.endMarquee = function(event) {
         if (!this.marquee) {
             return;
         }
@@ -1541,7 +1541,7 @@ function ($, Ajax, Notification, Str) {
      * @param {PointerEvent} event the pointer event
      * @return {Object} left, top, width and height in millimetres
      */
-    Designer.prototype.marqueeBox = function (event) {
+    Designer.prototype.marqueeBox = function(event) {
         var rect = this.marquee.stageRect;
         var fromX = this.mm(this.marquee.startX - rect.left);
         var fromY = this.mm(this.marquee.startY - rect.top);
@@ -1562,11 +1562,11 @@ function ($, Ajax, Notification, Str) {
      * @param {Object} box the band rectangle in millimetres
      * @return {Array} the element ids to select
      */
-    Designer.prototype.caughtBy = function (box) {
+    Designer.prototype.caughtBy = function(box) {
         var self = this;
         var caught = this.marquee.base.slice();
 
-        this.page().elements.forEach(function (element) {
+        this.page().elements.forEach(function(element) {
             // A locked element does not answer the pointer anywhere else in the
             // designer, so the band must not pick it up either.
             if (element.locked || caught.indexOf(element.id) !== -1) {
@@ -1592,7 +1592,7 @@ function ($, Ajax, Notification, Str) {
      *
      * @return {HTMLElement} the band node
      */
-    Designer.prototype.buildMarqueeNode = function () {
+    Designer.prototype.buildMarqueeNode = function() {
         var node = document.createElement('div');
 
         // How the band looks belongs to styles.css, which carries the rule for
@@ -1611,7 +1611,7 @@ function ($, Ajax, Notification, Str) {
      * @param {number} id the element id
      * @return {Object|null} the element record
      */
-    Designer.prototype.elementById = function (id) {
+    Designer.prototype.elementById = function(id) {
         var page = this.page();
         for (var i = 0; i < page.elements.length; i++) {
             if (page.elements[i].id === id) {
@@ -1627,7 +1627,7 @@ function ($, Ajax, Notification, Str) {
      * @param {number} id the element id
      * @return {HTMLElement|null} the node
      */
-    Designer.prototype.nodeFor = function (id) {
+    Designer.prototype.nodeFor = function(id) {
         return this.stage.querySelector('[data-element-id="' + id + '"]');
     };
 
@@ -1638,9 +1638,9 @@ function ($, Ajax, Notification, Str) {
      * @param {boolean} [quiet] true to change the selection without saying so
      * @return {void}
      */
-    Designer.prototype.select = function (ids, quiet) {
+    Designer.prototype.select = function(ids, quiet) {
         var changed = ids.length !== this.selection.length
-            || ids.some(function (id, index) {
+            || ids.some(function(id, index) {
                 return id !== this.selection[index];
             }, this);
 
@@ -1660,7 +1660,7 @@ function ($, Ajax, Notification, Str) {
      * @param {number} id the element id
      * @return {void}
      */
-    Designer.prototype.toggleSelection = function (id) {
+    Designer.prototype.toggleSelection = function(id) {
         var index = this.selection.indexOf(id);
         if (index === -1) {
             this.selection.push(id);
@@ -1678,11 +1678,11 @@ function ($, Ajax, Notification, Str) {
      *
      * @return {void}
      */
-    Designer.prototype.refreshSelectionVisuals = function () {
+    Designer.prototype.refreshSelectionVisuals = function() {
         var self = this;
         var nodes = this.stage.querySelectorAll('.cpro-element');
 
-        Array.prototype.forEach.call(nodes, function (node) {
+        Array.prototype.forEach.call(nodes, function(node) {
             var id = parseInt(node.getAttribute('data-element-id'), 10);
             var selected = self.selection.indexOf(id) !== -1;
 
@@ -1716,10 +1716,10 @@ function ($, Ajax, Notification, Str) {
      *
      * @return {void}
      */
-    Designer.prototype.bindKeyboard = function () {
+    Designer.prototype.bindKeyboard = function() {
         var self = this;
 
-        this.root.addEventListener('keydown', function (event) {
+        this.root.addEventListener('keydown', function(event) {
             // Before the guard below, and only this key: F6 is how an author
             // leaves a panel, and a field that swallowed it would be a place the
             // keyboard could get into and not get out of again. No text field
@@ -1734,7 +1734,6 @@ function ($, Ajax, Notification, Str) {
                 return;
             }
 
-            var handled = true;
             var step = event.shiftKey ? NUDGE_LARGE : NUDGE;
             var meta = event.metaKey || event.ctrlKey;
             var element = event.target.classList
@@ -1742,92 +1741,122 @@ function ($, Ajax, Notification, Str) {
             var toolbar = !!(event.target.closest
                 && event.target.closest('[data-region="toolbar"]'));
 
-            switch (event.key) {
-                case 'Enter':
-                    // Only on the canvas. Everything else with focus is a real
-                    // button, and swallowing its Enter would stop it working.
-                    if (element) {
-                        self.activateElement(element, false);
-                    } else {
-                        handled = false;
-                    }
-                    break;
-                case ' ':
-                case 'Spacebar':
-                    if (element) {
-                        self.activateElement(element, meta || event.shiftKey);
-                    } else {
-                        handled = false;
-                    }
-                    break;
-                case 'ArrowLeft':
-                    handled = self.arrow(toolbar, -1, meta ? [-step, 0] : null,
-                        meta ? null : [-step, 0]);
-                    break;
-                case 'ArrowRight':
-                    handled = self.arrow(toolbar, 1, meta ? [step, 0] : null,
-                        meta ? null : [step, 0]);
-                    break;
-                case 'ArrowUp':
-                    handled = self.arrow(toolbar, -1, meta ? [0, -step] : null,
-                        meta ? null : [0, -step]);
-                    break;
-                case 'ArrowDown':
-                    handled = self.arrow(toolbar, 1, meta ? [0, step] : null,
-                        meta ? null : [0, step]);
-                    break;
-                case 'Home':
-                    handled = toolbar && self.moveToolbarFocus(-Infinity);
-                    break;
-                case 'End':
-                    handled = toolbar && self.moveToolbarFocus(Infinity);
-                    break;
-                case 'Delete':
-                case 'Backspace':
-                    handled = !!self.selection.length;
-                    self.deleteSelection();
-                    break;
-                case 'Escape':
-                    // With nothing selected there is nothing to drop, and the
-                    // key belongs to whatever is listening further out.
-                    handled = !!self.selection.length;
-                    self.select([]);
-                    break;
-                case 'd':
-                    if (meta) {
-                        self.duplicateSelection();
-                    } else {
-                        handled = false;
-                    }
-                    break;
-                case 'z':
-                    if (meta && event.shiftKey) {
-                        self.redo();
-                    } else if (meta) {
-                        self.undo();
-                    } else {
-                        handled = false;
-                    }
-                    break;
-                case 'a':
-                    if (meta) {
-                        self.select(self.page().elements.filter(function (candidate) {
-                            return !candidate.locked;
-                        }).map(function (candidate) {
-                            return candidate.id;
-                        }));
-                    } else {
-                        handled = false;
-                    }
-                    break;
-                default:
-                    handled = false;
-            }
+            var handled = self.handleKey(event, element, toolbar, meta, step);
 
             if (handled) {
                 event.preventDefault();
             }
         });
+    };
+
+    /**
+     * Act on one key press from {@link Designer#bindKeyboard}.
+     *
+     * @param {KeyboardEvent} event the key press
+     * @param {HTMLElement|null} element the canvas element that has focus, if any
+     * @param {boolean} toolbar whether focus is in the toolbar
+     * @param {boolean} meta whether Ctrl or Cmd is held
+     * @param {number} step how far an arrow key moves or resizes, in millimetres
+     * @return {boolean} whether the key was used
+     */
+    Designer.prototype.handleKey = function(event, element, toolbar, meta, step) {
+        var arrow = this.arrowKey(event.key, toolbar, meta, step);
+        if (arrow !== null) {
+            return arrow;
+        }
+        switch (event.key) {
+            case 'Enter':
+                // Only on the canvas. Everything else with focus is a real
+                // button, and swallowing its Enter would stop it working.
+                if (element) {
+                    this.activateElement(element, false);
+                    return true;
+                }
+                return false;
+            case ' ':
+            case 'Spacebar':
+                if (element) {
+                    this.activateElement(element, meta || event.shiftKey);
+                    return true;
+                }
+                return false;
+            case 'Home':
+                return toolbar && this.moveToolbarFocus(-Infinity);
+            case 'End':
+                return toolbar && this.moveToolbarFocus(Infinity);
+            case 'Delete':
+            case 'Backspace':
+                var hadselection = !!this.selection.length;
+                this.deleteSelection();
+                return hadselection;
+            case 'Escape':
+                // With nothing selected there is nothing to drop, and the
+                // key belongs to whatever is listening further out.
+                var hadany = !!this.selection.length;
+                this.select([]);
+                return hadany;
+            default:
+                return this.shortcutKey(event.key, meta, event.shiftKey);
+        }
+    };
+
+    /**
+     * The arrow keys: move the selection, resize it with Ctrl or Cmd, or walk the toolbar.
+     *
+     * @param {string} key the key pressed
+     * @param {boolean} toolbar whether focus is in the toolbar
+     * @param {boolean} meta whether Ctrl or Cmd is held
+     * @param {number} step how far to move or resize, in millimetres
+     * @return {boolean|null} whether the key was used, or null when it is not an arrow key
+     */
+    Designer.prototype.arrowKey = function(key, toolbar, meta, step) {
+        var arrows = {
+            ArrowLeft: [-1, [-step, 0]],
+            ArrowRight: [1, [step, 0]],
+            ArrowUp: [-1, [0, -step]],
+            ArrowDown: [1, [0, step]]
+        };
+        if (!Object.prototype.hasOwnProperty.call(arrows, key)) {
+            return null;
+        }
+        var direction = arrows[key][0];
+        var delta = arrows[key][1];
+        return this.arrow(toolbar, direction, meta ? delta : null, meta ? null : delta);
+    };
+
+    /**
+     * The Ctrl or Cmd shortcuts: duplicate, undo and redo, select all.
+     *
+     * @param {string} key the key pressed
+     * @param {boolean} meta whether Ctrl or Cmd is held
+     * @param {boolean} shift whether Shift is held
+     * @return {boolean} whether the key was used
+     */
+    Designer.prototype.shortcutKey = function(key, meta, shift) {
+        if (!meta) {
+            return false;
+        }
+        switch (key) {
+            case 'd':
+                this.duplicateSelection();
+                return true;
+            case 'z':
+                if (shift) {
+                    this.redo();
+                } else {
+                    this.undo();
+                }
+                return true;
+            case 'a':
+                this.select(this.page().elements.filter(function(candidate) {
+                    return !candidate.locked;
+                }).map(function(candidate) {
+                    return candidate.id;
+                }));
+                return true;
+            default:
+                return false;
+        }
     };
 
     /**
@@ -1839,7 +1868,7 @@ function ($, Ajax, Notification, Str) {
      * @param {Array|null} move the move to apply, as x and y in millimetres
      * @return {boolean} whether the key was acted on
      */
-    Designer.prototype.arrow = function (toolbar, direction, resize, move) {
+    Designer.prototype.arrow = function(toolbar, direction, resize, move) {
         if (toolbar) {
             return this.moveToolbarFocus(direction);
         }
@@ -1859,7 +1888,7 @@ function ($, Ajax, Notification, Str) {
      * @param {boolean} additive whether to add to the selection rather than replace it
      * @return {void}
      */
-    Designer.prototype.activateElement = function (node, additive) {
+    Designer.prototype.activateElement = function(node, additive) {
         var id = parseInt(node.getAttribute('data-element-id'), 10);
         var element = this.elementById(id);
 
@@ -1889,9 +1918,9 @@ function ($, Ajax, Notification, Str) {
      * @param {number} dy the vertical movement in millimetres
      * @return {void}
      */
-    Designer.prototype.nudge = function (dx, dy) {
+    Designer.prototype.nudge = function(dx, dy) {
         var self = this;
-        var movable = this.selection.filter(function (id) {
+        var movable = this.selection.filter(function(id) {
             var element = self.elementById(id);
 
             return !!element && !element.locked;
@@ -1905,7 +1934,7 @@ function ($, Ajax, Notification, Str) {
 
         this.pushHistory();
 
-        movable.forEach(function (id) {
+        movable.forEach(function(id) {
             var element = self.elementById(id);
             var box = self.boxFor(element);
 
@@ -1931,10 +1960,10 @@ function ($, Ajax, Notification, Str) {
      * @param {number} dh the change in height, in millimetres
      * @return {void}
      */
-    Designer.prototype.resizeSelection = function (dw, dh) {
+    Designer.prototype.resizeSelection = function(dw, dh) {
         var self = this;
         var blocked = null;
-        var targets = this.selection.filter(function (id) {
+        var targets = this.selection.filter(function(id) {
             var element = self.elementById(id);
 
             if (!element || element.locked) {
@@ -1957,7 +1986,7 @@ function ($, Ajax, Notification, Str) {
 
         this.pushHistory();
 
-        targets.forEach(function (id) {
+        targets.forEach(function(id) {
             var element = self.elementById(id);
             var box = self.boxFor(element);
 
@@ -1999,7 +2028,7 @@ function ($, Ajax, Notification, Str) {
      * @param {string} text what to say
      * @return {void}
      */
-    Designer.prototype.say = function (text) {
+    Designer.prototype.say = function(text) {
         var self = this;
 
         if (!this.liveregion) {
@@ -2011,7 +2040,7 @@ function ($, Ajax, Notification, Str) {
         }
 
         this.liveregion.textContent = '';
-        this.announceTimer = window.setTimeout(function () {
+        this.announceTimer = window.setTimeout(function() {
             self.announceTimer = null;
             self.liveregion.textContent = text;
         }, 60);
@@ -2024,14 +2053,14 @@ function ($, Ajax, Notification, Str) {
      * @param {Object|string|number} [param] the value for the string's placeholder
      * @return {void}
      */
-    Designer.prototype.announce = function (key, param) {
+    Designer.prototype.announce = function(key, param) {
         var self = this;
 
         if (!this.liveregion) {
             return;
         }
 
-        Str.get_string(key, 'mod_certificatepro', param).then(function (text) {
+        Str.get_string(key, 'mod_certificatepro', param).then(function(text) {
             self.say(text);
             return text;
         }).catch(Notification.exception);
@@ -2042,7 +2071,7 @@ function ($, Ajax, Notification, Str) {
      *
      * @return {void}
      */
-    Designer.prototype.announceSelection = function () {
+    Designer.prototype.announceSelection = function() {
         if (!this.selection.length) {
             this.announce('designer_announcenoselection');
             return;
@@ -2067,14 +2096,14 @@ function ($, Ajax, Notification, Str) {
      * @param {string} key the string to read the geometry into
      * @return {void}
      */
-    Designer.prototype.announceGeometry = function (key) {
+    Designer.prototype.announceGeometry = function(key) {
         var self = this;
 
         if (this.geometryTimer) {
             window.clearTimeout(this.geometryTimer);
         }
 
-        this.geometryTimer = window.setTimeout(function () {
+        this.geometryTimer = window.setTimeout(function() {
             self.geometryTimer = null;
 
             var element = self.selection.length ? self.elementById(self.selection[0]) : null;
@@ -2096,7 +2125,7 @@ function ($, Ajax, Notification, Str) {
      *
      * @return {void}
      */
-    Designer.prototype.announcePage = function () {
+    Designer.prototype.announcePage = function() {
         this.announce('designer_announcepage', {
             number: this.pageIndex + 1,
             total: (this.template.pages || []).length
@@ -2114,7 +2143,7 @@ function ($, Ajax, Notification, Str) {
      *
      * @return {Array} the panel nodes that are present
      */
-    Designer.prototype.regions = function () {
+    Designer.prototype.regions = function() {
         var self = this;
 
         return [
@@ -2125,9 +2154,9 @@ function ($, Ajax, Notification, Str) {
             '[data-region="canvas"]',
             '[data-region="inspector"]',
             '[data-region="layers"]'
-        ].map(function (selector) {
+        ].map(function(selector) {
             return self.root.querySelector(selector);
-        }).filter(function (node) {
+        }).filter(function(node) {
             return !!node;
         });
     };
@@ -2143,12 +2172,12 @@ function ($, Ajax, Notification, Str) {
      * @param {number} direction 1 for the next panel, -1 for the previous one
      * @return {void}
      */
-    Designer.prototype.cycleRegion = function (direction) {
+    Designer.prototype.cycleRegion = function(direction) {
         var node = document.activeElement;
         var regions = this.regions();
         var current = -1;
 
-        regions.forEach(function (region, index) {
+        regions.forEach(function(region, index) {
             if (current === -1 && node && region.contains(node)) {
                 current = index;
             }
@@ -2171,7 +2200,7 @@ function ($, Ajax, Notification, Str) {
      * @param {HTMLElement} region the panel to move to
      * @return {void}
      */
-    Designer.prototype.focusRegion = function (region) {
+    Designer.prototype.focusRegion = function(region) {
         var target = null;
 
         if (region === this.canvas) {
@@ -2203,7 +2232,7 @@ function ($, Ajax, Notification, Str) {
      *
      * @return {Array} the enabled toolbar buttons
      */
-    Designer.prototype.toolbarButtons = function () {
+    Designer.prototype.toolbarButtons = function() {
         var bar = this.root.querySelector('[data-region="toolbar"]');
 
         if (!bar) {
@@ -2212,7 +2241,7 @@ function ($, Ajax, Notification, Str) {
 
         return Array.prototype.filter.call(
             bar.querySelectorAll('button.certificatepro-toolbar-button'),
-            function (node) {
+            function(node) {
                 return !node.disabled;
             });
     };
@@ -2227,7 +2256,7 @@ function ($, Ajax, Notification, Str) {
      *
      * @return {void}
      */
-    Designer.prototype.bindToolbarRoving = function () {
+    Designer.prototype.bindToolbarRoving = function() {
         var self = this;
         var bar = this.root.querySelector('[data-region="toolbar"]');
 
@@ -2236,7 +2265,7 @@ function ($, Ajax, Notification, Str) {
         }
 
         this.each('[data-region="toolbar"] button.certificatepro-toolbar-button',
-            function (node) {
+            function(node) {
                 node.setAttribute('tabindex', '-1');
             });
 
@@ -2244,7 +2273,7 @@ function ($, Ajax, Notification, Str) {
 
         // Whatever the author reaches, by arrow key or by pointer, becomes the
         // stop the next Tab into the toolbar will land on.
-        bar.addEventListener('focusin', function (event) {
+        bar.addEventListener('focusin', function(event) {
             var node = event.target.closest('button.certificatepro-toolbar-button');
 
             if (node) {
@@ -2259,9 +2288,9 @@ function ($, Ajax, Notification, Str) {
      * @param {HTMLElement} node the button
      * @return {void}
      */
-    Designer.prototype.setToolbarStop = function (node) {
+    Designer.prototype.setToolbarStop = function(node) {
         this.each('[data-region="toolbar"] button.certificatepro-toolbar-button',
-            function (other) {
+            function(other) {
                 other.setAttribute('tabindex', other === node ? '0' : '-1');
             });
     };
@@ -2275,7 +2304,7 @@ function ($, Ajax, Notification, Str) {
      *
      * @return {void}
      */
-    Designer.prototype.ensureToolbarStop = function () {
+    Designer.prototype.ensureToolbarStop = function() {
         var buttons = this.toolbarButtons();
         var stop = this.root.querySelector(
             '[data-region="toolbar"] button.certificatepro-toolbar-button[tabindex="0"]');
@@ -2292,7 +2321,7 @@ function ($, Ajax, Notification, Str) {
      * @param {HTMLElement} [from] the button to count from, when it is not the focused one
      * @return {boolean} whether the keyboard moved
      */
-    Designer.prototype.moveToolbarFocus = function (delta, from) {
+    Designer.prototype.moveToolbarFocus = function(delta, from) {
         var buttons = this.toolbarButtons();
 
         if (!buttons.length) {
@@ -2328,7 +2357,7 @@ function ($, Ajax, Notification, Str) {
      * @param {boolean} disabled whether it should be disabled
      * @return {void}
      */
-    Designer.prototype.setDisabled = function (node, disabled) {
+    Designer.prototype.setDisabled = function(node, disabled) {
         if (!disabled || node.disabled || node !== document.activeElement) {
             node.disabled = disabled;
             return;
@@ -2359,10 +2388,10 @@ function ($, Ajax, Notification, Str) {
      *
      * @return {void}
      */
-    Designer.prototype.bindToolbar = function () {
+    Designer.prototype.bindToolbar = function() {
         var self = this;
 
-        this.root.addEventListener('click', function (event) {
+        this.root.addEventListener('click', function(event) {
             var trigger = event.target.closest('[data-action]');
             if (!trigger) {
                 return;
@@ -2371,79 +2400,80 @@ function ($, Ajax, Notification, Str) {
             var action = trigger.getAttribute('data-action');
             var value = trigger.getAttribute('data-value');
 
-            switch (action) {
-                case 'align':
+            var handlers = {
+                align: function() {
                     self.align(value);
-                    break;
-                case 'save':
+                },
+                save: function() {
                     self.saveNow();
-                    break;
-                case 'reset':
+                },
+                reset: function() {
                     self.confirmReset(trigger);
-                    break;
-                case 'orientation':
+                },
+                orientation: function() {
                     self.setPageGeometry(value, null);
-                    break;
-                case 'togglesnap':
+                },
+                togglesnap: function() {
                     self.snap = !self.snap;
                     self.press('[data-action="togglesnap"]', self.snap);
-                    break;
-                case 'distribute':
+                },
+                distribute: function() {
                     self.distribute(value);
-                    break;
-                case 'zoom':
+                },
+                zoom: function() {
                     self.setZoom(parseFloat(value));
-                    break;
-                case 'undo':
+                },
+                undo: function() {
                     self.undo();
-                    break;
-                case 'redo':
+                },
+                redo: function() {
                     self.redo();
-                    break;
-                case 'duplicate':
+                },
+                duplicate: function() {
                     self.duplicateSelection();
-                    break;
-                case 'delete':
+                },
+                'delete': function() {
                     self.deleteSelection();
-                    break;
-                case 'tofront':
+                },
+                tofront: function() {
                     self.reorder(1000);
-                    break;
-                case 'toback':
+                },
+                toback: function() {
                     self.reorder(-1000);
-                    break;
-                case 'forward':
+                },
+                forward: function() {
                     self.reorder(1);
-                    break;
-                case 'backward':
+                },
+                backward: function() {
                     self.reorder(-1);
-                    break;
-                case 'togglezones':
+                },
+                togglezones: function() {
                     self.root.classList.toggle('cpro-show-zones');
                     self.press('[data-action="togglezones"]',
                         self.root.classList.contains('cpro-show-zones'));
                     self.previewZones();
-                    break;
-                case 'selectelement':
+                },
+                selectelement: function() {
                     self.select([parseInt(value, 10)]);
-                    break;
-                case 'togglevisible':
+                },
+                togglevisible: function() {
                     self.toggleVisibility(parseInt(value, 10));
-                    break;
-                case 'togglelock':
+                },
+                togglelock: function() {
                     self.toggleLock(parseInt(value, 10));
-                    break;
-                case 'page':
+                },
+                page: function() {
                     self.showPage(parseInt(value, 10));
-                    break;
-                case 'addpage':
+                },
+                addpage: function() {
                     self.addPage();
-                    break;
-                case 'deletepage':
+                },
+                deletepage: function() {
                     self.confirmDeletePage(parseInt(value, 10), trigger);
-                    break;
-                default:
-                    break;
+                }
+            };
+            if (Object.prototype.hasOwnProperty.call(handlers, action)) {
+                handlers[action]();
             }
 
             // The page size control is a select: swallowing its click would stop
@@ -2454,7 +2484,7 @@ function ($, Ajax, Notification, Str) {
             }
         });
 
-        this.root.addEventListener('change', function (event) {
+        this.root.addEventListener('change', function(event) {
             if (!event.target.matches || !event.target.matches('[data-action="pagesize"]')) {
                 return;
             }
@@ -2469,7 +2499,7 @@ function ($, Ajax, Notification, Str) {
      * @param {Function} callback called with each node
      * @return {void}
      */
-    Designer.prototype.each = function (selector, callback) {
+    Designer.prototype.each = function(selector, callback) {
         Array.prototype.forEach.call(this.root.querySelectorAll(selector), callback);
     };
 
@@ -2480,8 +2510,8 @@ function ($, Ajax, Notification, Str) {
      * @param {boolean} pressed whether the control is on
      * @return {void}
      */
-    Designer.prototype.press = function (selector, pressed) {
-        this.each(selector, function (node) {
+    Designer.prototype.press = function(selector, pressed) {
+        this.each(selector, function(node) {
             node.setAttribute('aria-pressed', pressed ? 'true' : 'false');
         });
     };
@@ -2495,7 +2525,7 @@ function ($, Ajax, Notification, Str) {
      *
      * @return {void}
      */
-    Designer.prototype.syncToolbar = function () {
+    Designer.prototype.syncToolbar = function() {
         var self = this;
         var page = this.page();
 
@@ -2508,16 +2538,16 @@ function ($, Ajax, Notification, Str) {
         // Redo before undo, deliberately. Undoing the last step disables Undo
         // and enables Redo, and the keyboard has to be handed to a button that
         // is already enabled by the time the handover happens.
-        this.each('[data-action="redo"]', function (node) {
+        this.each('[data-action="redo"]', function(node) {
             self.setDisabled(node, !self.future.length);
         });
-        this.each('[data-action="undo"]', function (node) {
+        this.each('[data-action="undo"]', function(node) {
             self.setDisabled(node, !self.history.length);
         });
 
         this.ensureToolbarStop();
 
-        this.each('[data-action="zoom"]', function (node) {
+        this.each('[data-action="zoom"]', function(node) {
             node.setAttribute('aria-pressed',
                 parseFloat(node.getAttribute('data-value')) === self.zoom ? 'true' : 'false');
         });
@@ -2526,7 +2556,7 @@ function ($, Ajax, Notification, Str) {
             return;
         }
 
-        this.each('[data-action="orientation"]', function (node) {
+        this.each('[data-action="orientation"]', function(node) {
             node.setAttribute('aria-pressed',
                 node.getAttribute('data-value') === page.orientation ? 'true' : 'false');
         });
@@ -2544,7 +2574,7 @@ function ($, Ajax, Notification, Str) {
      * @param {string|null} pagesize a page size key, or null to keep the current one
      * @return {void}
      */
-    Designer.prototype.setPageGeometry = function (orientation, pagesize) {
+    Designer.prototype.setPageGeometry = function(orientation, pagesize) {
         var self = this;
         var page = this.page();
 
@@ -2552,7 +2582,11 @@ function ($, Ajax, Notification, Str) {
             return;
         }
 
-        orientation = orientation === null ? page.orientation : (orientation === 'P' ? 'P' : 'L');
+        if (orientation === null) {
+            orientation = page.orientation;
+        } else {
+            orientation = orientation === 'P' ? 'P' : 'L';
+        }
         pagesize = pagesize || page.pagesize;
 
         if (orientation === page.orientation && pagesize === page.pagesize) {
@@ -2564,7 +2598,7 @@ function ($, Ajax, Notification, Str) {
 
         // The server re-docks from what it has stored, so the last drag has to
         // land before the page changes shape underneath it.
-        this.saveNow().then(function () {
+        this.saveNow().then(function() {
             return Ajax.call([{
                 methodname: 'mod_certificatepro_set_page_geometry',
                 args: {
@@ -2574,7 +2608,7 @@ function ($, Ajax, Notification, Str) {
                     pagesize: pagesize
                 }
             }])[0];
-        }).then(function (response) {
+        }).then(function(response) {
             self.template.pages[self.pageIndex] = JSON.parse(response.page);
             self.busy = false;
             // Every position was recomputed on the server, so anything already
@@ -2587,7 +2621,7 @@ function ($, Ajax, Notification, Str) {
             self.setSaveState('saved');
             self.ensureFocus();
             return true;
-        }).catch(function (error) {
+        }).catch(function(error) {
             self.busy = false;
             // Put the controls back to what the page really is, so the select
             // does not sit showing a size the design never took.
@@ -2603,7 +2637,7 @@ function ($, Ajax, Notification, Str) {
      * @param {HTMLElement} trigger the button that asked for this
      * @return {void}
      */
-    Designer.prototype.confirmReset = function (trigger) {
+    Designer.prototype.confirmReset = function(trigger) {
         var self = this;
 
         if (this.busy) {
@@ -2613,12 +2647,12 @@ function ($, Ajax, Notification, Str) {
         Str.get_strings([
             {key: 'designer_reset', component: 'mod_certificatepro'},
             {key: 'designer_resetconfirm', component: 'mod_certificatepro'}
-        ]).then(function (strings) {
+        ]).then(function(strings) {
             return Notification.saveCancelPromise(strings[0], strings[1], strings[0],
                 {triggerElement: trigger});
-        }).then(function () {
+        }).then(function() {
             return self.resetDesign();
-        }).catch(function () {
+        }).catch(function() {
             // Cancelling, pressing Escape or clicking away rejects with nothing
             // to report, and a real failure has already been shown by the reset.
             return false;
@@ -2630,7 +2664,7 @@ function ($, Ajax, Notification, Str) {
      *
      * @return {Promise} resolves when the design has been rebuilt
      */
-    Designer.prototype.resetDesign = function () {
+    Designer.prototype.resetDesign = function() {
         var self = this;
 
         this.busy = true;
@@ -2648,7 +2682,7 @@ function ($, Ajax, Notification, Str) {
         return Ajax.call([{
             methodname: 'mod_certificatepro_reset_design',
             args: {templateid: this.template.id}
-        }])[0].then(function (response) {
+        }])[0].then(function(response) {
             self.template = JSON.parse(response.design);
             self.busy = false;
             self.pageIndex = 0;
@@ -2660,7 +2694,7 @@ function ($, Ajax, Notification, Str) {
             self.setSaveState('saved');
             self.ensureFocus();
             return true;
-        }).catch(function (error) {
+        }).catch(function(error) {
             self.busy = false;
             self.setSaveState('savefailed');
             Notification.exception(error);
@@ -2684,13 +2718,13 @@ function ($, Ajax, Notification, Str) {
      * @param {Array} attributes attributes to set, or nothing for the text itself
      * @return {void}
      */
-    Designer.prototype.label = function (node, key, param, attributes) {
-        Str.get_string(key, 'mod_certificatepro', param).then(function (text) {
+    Designer.prototype.label = function(node, key, param, attributes) {
+        Str.get_string(key, 'mod_certificatepro', param).then(function(text) {
             if (!attributes || !attributes.length) {
                 node.textContent = text;
                 return text;
             }
-            attributes.forEach(function (name) {
+            attributes.forEach(function(name) {
                 node.setAttribute(name, text);
             });
             return text;
@@ -2707,7 +2741,7 @@ function ($, Ajax, Notification, Str) {
      *
      * @return {void}
      */
-    Designer.prototype.renderPageTabs = function () {
+    Designer.prototype.renderPageTabs = function() {
         var self = this;
         var host = this.root.querySelector('[data-region="pagetabs"]');
 
@@ -2717,10 +2751,10 @@ function ($, Ajax, Notification, Str) {
 
         var pages = this.template.pages || [];
 
-        this.preservingFocus(function () {
+        this.preservingFocus(function() {
             host.innerHTML = '';
 
-            pages.forEach(function (page, index) {
+            pages.forEach(function(page, index) {
                 host.appendChild(self.buildPageTab(index, pages.length));
             });
 
@@ -2735,7 +2769,7 @@ function ($, Ajax, Notification, Str) {
      * @param {number} total how many pages the design has
      * @return {HTMLElement} the tab
      */
-    Designer.prototype.buildPageTab = function (index, total) {
+    Designer.prototype.buildPageTab = function(index, total) {
         var group = document.createElement('span');
         var tab = document.createElement('button');
         var remove = document.createElement('button');
@@ -2782,7 +2816,7 @@ function ($, Ajax, Notification, Str) {
      *
      * @return {HTMLElement} the button
      */
-    Designer.prototype.buildAddPageButton = function () {
+    Designer.prototype.buildAddPageButton = function() {
         var button = document.createElement('button');
         var icon = document.createElement('i');
         var caption = document.createElement('span');
@@ -2817,7 +2851,7 @@ function ($, Ajax, Notification, Str) {
      * @param {number} index the page's position in the design
      * @return {void}
      */
-    Designer.prototype.showPage = function (index) {
+    Designer.prototype.showPage = function(index) {
         if (index === this.pageIndex || !this.template.pages[index]) {
             return;
         }
@@ -2835,7 +2869,7 @@ function ($, Ajax, Notification, Str) {
      * @param {number} pageid the page to find
      * @return {number} the page's index, or -1 when the design no longer has it
      */
-    Designer.prototype.pageIndexOf = function (pageid) {
+    Designer.prototype.pageIndexOf = function(pageid) {
         var pages = this.template.pages || [];
 
         for (var i = 0; i < pages.length; i++) {
@@ -2856,7 +2890,7 @@ function ($, Ajax, Notification, Str) {
      *
      * @return {void}
      */
-    Designer.prototype.addPage = function () {
+    Designer.prototype.addPage = function() {
         var self = this;
         var page = this.page();
 
@@ -2870,7 +2904,7 @@ function ($, Ajax, Notification, Str) {
         // A queued autosave is written from the design on screen, and the server
         // is about to hand back a new one, so the save has to land first rather
         // than after.
-        this.saveNow().then(function () {
+        this.saveNow().then(function() {
             return Ajax.call([{
                 methodname: 'mod_certificatepro_add_page',
                 args: {
@@ -2879,12 +2913,12 @@ function ($, Ajax, Notification, Str) {
                     pagesize: page.pagesize
                 }
             }])[0];
-        }).then(function (response) {
+        }).then(function(response) {
             var design = JSON.parse(response.design);
 
             self.adoptDesign(design, self.indexOfPageIn(design, response.pageid));
             return true;
-        }).catch(function (error) {
+        }).catch(function(error) {
             self.busy = false;
             self.setSaveState('savefailed');
             Notification.exception(error);
@@ -2898,7 +2932,7 @@ function ($, Ajax, Notification, Str) {
      * @param {number} pageid the page to find
      * @return {number} the page's index
      */
-    Designer.prototype.indexOfPageIn = function (design, pageid) {
+    Designer.prototype.indexOfPageIn = function(design, pageid) {
         var pages = design.pages || [];
 
         for (var i = 0; i < pages.length; i++) {
@@ -2917,7 +2951,7 @@ function ($, Ajax, Notification, Str) {
      * @param {HTMLElement} trigger the button that asked for this
      * @return {void}
      */
-    Designer.prototype.confirmDeletePage = function (index, trigger) {
+    Designer.prototype.confirmDeletePage = function(index, trigger) {
         var self = this;
         var page = this.template.pages[index];
 
@@ -2930,12 +2964,12 @@ function ($, Ajax, Notification, Str) {
             {key: 'designer_deletepageconfirm', component: 'mod_certificatepro',
              param: index + 1},
             {key: 'designer_remove', component: 'mod_certificatepro'}
-        ]).then(function (strings) {
+        ]).then(function(strings) {
             return Notification.saveCancelPromise(strings[0], strings[1], strings[2],
                 {triggerElement: trigger});
-        }).then(function () {
+        }).then(function() {
             return self.deletePage(page.id, index);
-        }).catch(function () {
+        }).catch(function() {
             // Cancelling, pressing Escape and clicking away all reject with
             // nothing to report, and a real failure has already been shown.
             return false;
@@ -2949,7 +2983,7 @@ function ($, Ajax, Notification, Str) {
      * @param {number} index the page's position in the design
      * @return {Promise} resolves when the page has gone
      */
-    Designer.prototype.deletePage = function (pageid, index) {
+    Designer.prototype.deletePage = function(pageid, index) {
         var self = this;
 
         this.busy = true;
@@ -2970,7 +3004,7 @@ function ($, Ajax, Notification, Str) {
                 templateid: this.template.id,
                 pageid: pageid
             }
-        }])[0].then(function (response) {
+        }])[0].then(function(response) {
             var design = JSON.parse(response.design);
 
             // The page that took the deleted one's place is the natural one to
@@ -2978,7 +3012,7 @@ function ($, Ajax, Notification, Str) {
             // page because the end was removed.
             self.adoptDesign(design, Math.min(index, design.pages.length - 1));
             return true;
-        }).catch(function (error) {
+        }).catch(function(error) {
             self.busy = false;
             self.setSaveState('savefailed');
             Notification.exception(error);
@@ -2995,7 +3029,7 @@ function ($, Ajax, Notification, Str) {
      * @param {number} index the page to show
      * @return {void}
      */
-    Designer.prototype.adoptDesign = function (design, index) {
+    Designer.prototype.adoptDesign = function(design, index) {
         this.template = design;
         this.busy = false;
         this.history = [];
@@ -3017,7 +3051,7 @@ function ($, Ajax, Notification, Str) {
      *
      * @return {void}
      */
-    Designer.prototype.previewZones = function () {
+    Designer.prototype.previewZones = function() {
         if (!this.root.classList.contains('cpro-show-zones')) {
             this.clearLayer('zones');
             return;
@@ -3028,7 +3062,7 @@ function ($, Ajax, Notification, Str) {
 
         this.clearLayer('zones');
 
-        page.zones.forEach(function (zone) {
+        page.zones.forEach(function(zone) {
             if (!zone.snappable) {
                 return;
             }
@@ -3054,7 +3088,7 @@ function ($, Ajax, Notification, Str) {
      * @param {string} how left, centre, right, top, middle or bottom
      * @return {void}
      */
-    Designer.prototype.align = function (how) {
+    Designer.prototype.align = function(how) {
         var self = this;
         var page = this.page();
 
@@ -3064,7 +3098,7 @@ function ($, Ajax, Notification, Str) {
 
         this.pushHistory();
 
-        var boxes = this.selection.map(function (id) {
+        var boxes = this.selection.map(function(id) {
             return {id: id, box: self.boxFor(self.elementById(id))};
         });
 
@@ -3073,22 +3107,22 @@ function ($, Ajax, Notification, Str) {
             bounds = {left: 0, top: 0, right: page.width, bottom: page.height};
         } else {
             bounds = {
-                left: Math.min.apply(null, boxes.map(function (entry) {
+                left: Math.min.apply(null, boxes.map(function(entry) {
                     return entry.box.left;
                 })),
-                top: Math.min.apply(null, boxes.map(function (entry) {
+                top: Math.min.apply(null, boxes.map(function(entry) {
                     return entry.box.top;
                 })),
-                right: Math.max.apply(null, boxes.map(function (entry) {
+                right: Math.max.apply(null, boxes.map(function(entry) {
                     return entry.box.left + entry.box.width;
                 })),
-                bottom: Math.max.apply(null, boxes.map(function (entry) {
+                bottom: Math.max.apply(null, boxes.map(function(entry) {
                     return entry.box.top + entry.box.height;
                 }))
             };
         }
 
-        boxes.forEach(function (entry) {
+        boxes.forEach(function(entry) {
             var element = self.elementById(entry.id);
             var box = entry.box;
 
@@ -3128,7 +3162,7 @@ function ($, Ajax, Notification, Str) {
      * @param {string} axis horizontal or vertical
      * @return {void}
      */
-    Designer.prototype.distribute = function (axis) {
+    Designer.prototype.distribute = function(axis) {
         var self = this;
 
         if (this.selection.length < 3) {
@@ -3137,11 +3171,11 @@ function ($, Ajax, Notification, Str) {
 
         this.pushHistory();
 
-        var entries = this.selection.map(function (id) {
+        var entries = this.selection.map(function(id) {
             return {id: id, box: self.boxFor(self.elementById(id))};
         });
 
-        entries.sort(function (a, b) {
+        entries.sort(function(a, b) {
             return axis === 'horizontal' ? a.box.left - b.box.left : a.box.top - b.box.top;
         });
 
@@ -3152,14 +3186,14 @@ function ($, Ajax, Notification, Str) {
             ? (last.left + last.width) - first.left
             : (last.top + last.height) - first.top;
 
-        var used = entries.reduce(function (total, entry) {
+        var used = entries.reduce(function(total, entry) {
             return total + (axis === 'horizontal' ? entry.box.width : entry.box.height);
         }, 0);
 
         var gap = (span - used) / (entries.length - 1);
         var cursor = axis === 'horizontal' ? first.left : first.top;
 
-        entries.forEach(function (entry) {
+        entries.forEach(function(entry) {
             var element = self.elementById(entry.id);
             if (axis === 'horizontal') {
                 entry.box.left = cursor;
@@ -3181,7 +3215,7 @@ function ($, Ajax, Notification, Str) {
      * @param {number} delta how far to move, where large values mean front or back
      * @return {void}
      */
-    Designer.prototype.reorder = function (delta) {
+    Designer.prototype.reorder = function(delta) {
         var self = this;
 
         if (!this.selection.length) {
@@ -3190,18 +3224,18 @@ function ($, Ajax, Notification, Str) {
 
         this.pushHistory();
 
-        this.selection.forEach(function (id) {
+        this.selection.forEach(function(id) {
             var element = self.elementById(id);
             if (element) {
                 element.zindex = Math.max(0, (element.zindex || 0) + delta);
             }
         });
 
-        this.page().elements.sort(function (a, b) {
+        this.page().elements.sort(function(a, b) {
             return (a.zindex || 0) - (b.zindex || 0);
         });
 
-        this.page().elements.forEach(function (element, index) {
+        this.page().elements.forEach(function(element, index) {
             element.zindex = index;
         });
 
@@ -3216,7 +3250,7 @@ function ($, Ajax, Notification, Str) {
      * @param {number} id the element id
      * @return {void}
      */
-    Designer.prototype.toggleVisibility = function (id) {
+    Designer.prototype.toggleVisibility = function(id) {
         var element = this.elementById(id);
         if (!element) {
             return;
@@ -3234,7 +3268,7 @@ function ($, Ajax, Notification, Str) {
      * @param {number} id the element id
      * @return {void}
      */
-    Designer.prototype.toggleLock = function (id) {
+    Designer.prototype.toggleLock = function(id) {
         var element = this.elementById(id);
         if (!element) {
             return;
@@ -3251,7 +3285,7 @@ function ($, Ajax, Notification, Str) {
      * @param {number} zoom the new zoom factor
      * @return {void}
      */
-    Designer.prototype.setZoom = function (zoom) {
+    Designer.prototype.setZoom = function(zoom) {
         this.zoom = Math.max(0.25, Math.min(4, zoom));
         this.render();
         this.syncToolbar();
@@ -3279,7 +3313,7 @@ function ($, Ajax, Notification, Str) {
      * @return {Object} the entry: the page, the elements, what the step created,
      *                  what it removed
      */
-    Designer.prototype.snapshot = function (page) {
+    Designer.prototype.snapshot = function(page) {
         page = page || this.page();
 
         return {
@@ -3295,7 +3329,7 @@ function ($, Ajax, Notification, Str) {
      *
      * @return {void}
      */
-    Designer.prototype.pushHistory = function () {
+    Designer.prototype.pushHistory = function() {
         this.pushStep(this.snapshot());
     };
 
@@ -3308,7 +3342,7 @@ function ($, Ajax, Notification, Str) {
      * @param {Object} entry the step to record
      * @return {void}
      */
-    Designer.prototype.pushStep = function (entry) {
+    Designer.prototype.pushStep = function(entry) {
         this.history.push(entry);
         if (this.history.length > HISTORY_LIMIT) {
             this.history.shift();
@@ -3328,7 +3362,7 @@ function ($, Ajax, Notification, Str) {
      * @param {Array} ids the ids the step created
      * @return {void}
      */
-    Designer.prototype.markCreated = function (ids) {
+    Designer.prototype.markCreated = function(ids) {
         if (this.history.length) {
             this.history[this.history.length - 1].created = ids.slice();
         }
@@ -3344,16 +3378,16 @@ function ($, Ajax, Notification, Str) {
      * @param {Array} ids the ids that no longer exist
      * @return {void}
      */
-    Designer.prototype.forgetElements = function (ids) {
-        var rewrite = function (entry) {
-            var kept = JSON.parse(entry.elements).filter(function (element) {
+    Designer.prototype.forgetElements = function(ids) {
+        var rewrite = function(entry) {
+            var kept = JSON.parse(entry.elements).filter(function(element) {
                 return ids.indexOf(element.id) === -1;
             });
 
             return {
                 pageid: entry.pageid,
                 elements: JSON.stringify(kept),
-                created: entry.created.filter(function (id) {
+                created: entry.created.filter(function(id) {
                     return ids.indexOf(id) === -1;
                 }),
                 // What a step removed is carried through untouched. Those
@@ -3377,10 +3411,10 @@ function ($, Ajax, Notification, Str) {
      *
      * @return {void}
      */
-    Designer.prototype.pruneSelection = function () {
+    Designer.prototype.pruneSelection = function() {
         var self = this;
 
-        this.selection = this.selection.filter(function (id) {
+        this.selection = this.selection.filter(function(id) {
             return !!self.elementById(id);
         });
     };
@@ -3390,7 +3424,7 @@ function ($, Ajax, Notification, Str) {
      *
      * @return {void}
      */
-    Designer.prototype.undo = function () {
+    Designer.prototype.undo = function() {
         var entry = this.busy ? null : this.nextStep('history');
 
         if (!entry) {
@@ -3406,7 +3440,7 @@ function ($, Ajax, Notification, Str) {
      *
      * @return {void}
      */
-    Designer.prototype.redo = function () {
+    Designer.prototype.redo = function() {
         var entry = this.busy ? null : this.nextStep('future');
 
         if (!entry) {
@@ -3428,7 +3462,7 @@ function ($, Ajax, Notification, Str) {
      * @param {string} stack history or future
      * @return {Object|null} the step, or null when the stack has nothing usable
      */
-    Designer.prototype.nextStep = function (stack) {
+    Designer.prototype.nextStep = function(stack) {
         while (this[stack].length) {
             var entry = this[stack].pop();
 
@@ -3464,7 +3498,7 @@ function ($, Ajax, Notification, Str) {
      * @param {string} opposite the stack the way back belongs on, history or future
      * @return {void}
      */
-    Designer.prototype.applyStep = function (entry, opposite) {
+    Designer.prototype.applyStep = function(entry, opposite) {
         var self = this;
         var index = this.pageIndexOf(entry.pageid);
         var target = this.template.pages[index];
@@ -3473,7 +3507,7 @@ function ($, Ajax, Notification, Str) {
         var came = opposite === 'future' ? 'history' : 'future';
         var crossed = index !== this.pageIndex;
 
-        var finish = function () {
+        var finish = function() {
             self.busy = false;
             target.elements = elements;
             self[opposite].push(back);
@@ -3493,7 +3527,7 @@ function ($, Ajax, Notification, Str) {
             self.announceStep(opposite === 'future', crossed);
         };
 
-        var failed = function (error) {
+        var failed = function(error) {
             // The step did not happen, so it belongs back where it came from:
             // the author's next undo should try it again rather than skip it.
             self.busy = false;
@@ -3509,11 +3543,11 @@ function ($, Ajax, Notification, Str) {
             // have to be swapped for the ones the server has just issued.
             this.busy = true;
 
-            this.restoreOnServer(entry.removed.payload).then(function (restored) {
+            this.restoreOnServer(entry.removed.payload).then(function(restored) {
                 var pairs = self.matchRestored(elements, entry.removed.ids, restored);
 
                 elements = self.reconcile(elements, entry.removed.ids, pairs);
-                back.created = restored.map(function (element) {
+                back.created = restored.map(function(element) {
                     return element.id;
                 });
 
@@ -3530,7 +3564,7 @@ function ($, Ajax, Notification, Str) {
             // possible: it is the only copy of those elements there now is.
             this.busy = true;
 
-            this.deleteOnServer(entry.created).then(function (payload) {
+            this.deleteOnServer(entry.created).then(function(payload) {
                 back.removed = {payload: payload, ids: entry.created.slice()};
                 finish();
                 return true;
@@ -3552,7 +3586,7 @@ function ($, Ajax, Notification, Str) {
      * @param {boolean} crossed whether the step changed which page is on screen
      * @return {void}
      */
-    Designer.prototype.announceStep = function (undone, crossed) {
+    Designer.prototype.announceStep = function(undone, crossed) {
         var self = this;
         var key = undone ? 'designer_announceundone' : 'designer_announceredone';
 
@@ -3565,7 +3599,7 @@ function ($, Ajax, Notification, Str) {
             {key: key, component: 'mod_certificatepro'},
             {key: 'designer_announcepage', component: 'mod_certificatepro',
              param: {number: this.pageIndex + 1, total: (this.template.pages || []).length}}
-        ]).then(function (strings) {
+        ]).then(function(strings) {
             self.say(strings[0] + ' ' + strings[1]);
             return strings;
         }).catch(Notification.exception);
@@ -3585,16 +3619,16 @@ function ($, Ajax, Notification, Str) {
      * @param {Array} restored the elements the server has just written
      * @return {Array} objects of fromid and the restored element
      */
-    Designer.prototype.matchRestored = function (elements, ids, restored) {
+    Designer.prototype.matchRestored = function(elements, ids, restored) {
         var types = {};
         var pairs = [];
         var next = 0;
 
-        elements.forEach(function (element) {
+        elements.forEach(function(element) {
             types[element.id] = element.type;
         });
 
-        ids.forEach(function (id) {
+        ids.forEach(function(id) {
             var candidate = restored[next];
 
             // The type is checked as well as the order, so that a payload the
@@ -3621,16 +3655,16 @@ function ($, Ajax, Notification, Str) {
      * @param {Array} pairs the pairing from {@see Designer#matchRestored}
      * @return {Array} the elements as they now are
      */
-    Designer.prototype.reconcile = function (elements, ids, pairs) {
+    Designer.prototype.reconcile = function(elements, ids, pairs) {
         var replacement = {};
 
-        pairs.forEach(function (pair) {
+        pairs.forEach(function(pair) {
             replacement[pair.fromid] = pair.element;
         });
 
-        return elements.map(function (element) {
+        return elements.map(function(element) {
             return replacement[element.id] || element;
-        }).filter(function (element) {
+        }).filter(function(element) {
             return ids.indexOf(element.id) === -1;
         });
     };
@@ -3642,7 +3676,7 @@ function ($, Ajax, Notification, Str) {
      *
      * @return {void}
      */
-    Designer.prototype.queueSave = function () {
+    Designer.prototype.queueSave = function() {
         var self = this;
         var page = this.page();
 
@@ -3652,7 +3686,7 @@ function ($, Ajax, Notification, Str) {
         this.setStatus(this.strings.saving || '');
         this.setSaveState('saving');
 
-        this.saveTimer = window.setTimeout(function () {
+        this.saveTimer = window.setTimeout(function() {
             self.saveTimer = null;
             self.savePage = null;
             self.save(page);
@@ -3671,7 +3705,7 @@ function ($, Ajax, Notification, Str) {
      * @param {Object|null} page the page about to be queued, or null for any page
      * @return {void}
      */
-    Designer.prototype.flushPending = function (page) {
+    Designer.prototype.flushPending = function(page) {
         var pending = this.savePage;
 
         if (!this.saveTimer) {
@@ -3692,7 +3726,7 @@ function ($, Ajax, Notification, Str) {
      *
      * @return {Promise} resolves when the save has been acknowledged
      */
-    Designer.prototype.saveNow = function () {
+    Designer.prototype.saveNow = function() {
         if (!this.page()) {
             return Promise.resolve(false);
         }
@@ -3719,12 +3753,12 @@ function ($, Ajax, Notification, Str) {
      * @param {Object} [page] the page to write, defaulting to the one on screen
      * @return {Promise} resolves when the save has been acknowledged
      */
-    Designer.prototype.save = function (page) {
+    Designer.prototype.save = function(page) {
         var self = this;
 
         page = page || this.page();
 
-        var payload = page.elements.map(function (element) {
+        var payload = page.elements.map(function(element) {
             return {
                 id: element.id,
                 posx: element.posx,
@@ -3749,12 +3783,12 @@ function ($, Ajax, Notification, Str) {
                 pageid: page.id,
                 elements: payload
             }
-        }])[0].then(function (response) {
+        }])[0].then(function(response) {
             self.applyRedrawn(page, response);
             self.setStatus(self.strings.saved || '');
             self.setSaveState('saved');
             return true;
-        }).catch(function (error) {
+        }).catch(function(error) {
             self.setStatus(self.strings.savefailed || '');
             self.setSaveState('savefailed');
             Notification.exception(error);
@@ -3783,7 +3817,7 @@ function ($, Ajax, Notification, Str) {
      * @param {Object} response what the save returned
      * @return {void}
      */
-    Designer.prototype.applyRedrawn = function (page, response) {
+    Designer.prototype.applyRedrawn = function(page, response) {
         var self = this;
         var redrawn;
 
@@ -3804,10 +3838,10 @@ function ($, Ajax, Notification, Str) {
             return;
         }
 
-        redrawn.forEach(function (record) {
+        redrawn.forEach(function(record) {
             var element = null;
 
-            page.elements.forEach(function (candidate) {
+            page.elements.forEach(function(candidate) {
                 if (candidate.id === record.id) {
                     element = candidate;
                 }
@@ -3840,14 +3874,14 @@ function ($, Ajax, Notification, Str) {
      * @param {Object} fit the fit descriptor the markup was exported with
      * @return {boolean} true when the markup is still the current one
      */
-    Designer.prototype.fitIsCurrent = function (element, fit) {
+    Designer.prototype.fitIsCurrent = function(element, fit) {
         if (!fit) {
             return false;
         }
 
         // Millimetres are stored to three decimal places, so anything closer
         // than half of the last of them is the same box.
-        var same = function (a, b) {
+        var same = function(a, b) {
             return Math.abs((a || 0) - (b || 0)) < 0.0005;
         };
 
@@ -3864,7 +3898,7 @@ function ($, Ajax, Notification, Str) {
      * @param {string} message the message to show
      * @return {void}
      */
-    Designer.prototype.setStatus = function (message) {
+    Designer.prototype.setStatus = function(message) {
         if (this.statusbar) {
             this.statusbar.textContent = message;
         }
@@ -3880,7 +3914,7 @@ function ($, Ajax, Notification, Str) {
      * @param {string} state saving, saved or savefailed
      * @return {void}
      */
-    Designer.prototype.setSaveState = function (state) {
+    Designer.prototype.setSaveState = function(state) {
         if (!this.saveIndicator) {
             return;
         }
@@ -3895,7 +3929,7 @@ function ($, Ajax, Notification, Str) {
      * @param {Object|null} zone the zone that would capture on release
      * @return {void}
      */
-    Designer.prototype.updateStatus = function (zone) {
+    Designer.prototype.updateStatus = function(zone) {
         if (!this.statusbar) {
             return;
         }
@@ -3920,7 +3954,7 @@ function ($, Ajax, Notification, Str) {
      *
      * @return {void}
      */
-    Designer.prototype.renderLayers = function () {
+    Designer.prototype.renderLayers = function() {
         if (!this.layers) {
             return;
         }
@@ -3932,7 +3966,7 @@ function ($, Ajax, Notification, Str) {
         list.className = 'cpro-layer-list';
         list.setAttribute('role', 'list');
 
-        page.elements.slice().reverse().forEach(function (element) {
+        page.elements.slice().reverse().forEach(function(element) {
             var item = document.createElement('li');
             item.className = 'cpro-layer-item'
                 + (self.selection.indexOf(element.id) !== -1 ? ' cpro-layer-selected' : '');
@@ -3987,7 +4021,7 @@ function ($, Ajax, Notification, Str) {
             list.appendChild(item);
         });
 
-        this.preservingFocus(function () {
+        this.preservingFocus(function() {
             self.layers.innerHTML = '';
             self.layers.appendChild(list);
         });
@@ -3998,7 +4032,7 @@ function ($, Ajax, Notification, Str) {
      *
      * @return {void}
      */
-    Designer.prototype.renderInspector = function () {
+    Designer.prototype.renderInspector = function() {
         if (!this.inspector) {
             return;
         }
@@ -4033,7 +4067,7 @@ function ($, Ajax, Notification, Str) {
         this.inspector.setAttribute('data-count', '1');
         this.inspector.setAttribute('data-element-id', String(element.id));
 
-        ['posx', 'posy', 'width', 'height', 'rotation'].forEach(function (field) {
+        ['posx', 'posy', 'width', 'height', 'rotation'].forEach(function(field) {
             var input = self.inspector.querySelector('[data-field="' + field + '"]');
             if (input) {
                 input.value = (element[field] || 0).toFixed(2);
@@ -4043,7 +4077,7 @@ function ($, Ajax, Notification, Str) {
         var zoneLabel = this.inspector.querySelector('[data-field="zone"]');
         if (zoneLabel) {
             var zone = null;
-            this.page().zones.forEach(function (candidate) {
+            this.page().zones.forEach(function(candidate) {
                 if (candidate.id === element.zoneid) {
                     zone = candidate;
                 }
@@ -4062,7 +4096,7 @@ function ($, Ajax, Notification, Str) {
      *
      * @return {void}
      */
-    Designer.prototype.bindPicker = function () {
+    Designer.prototype.bindPicker = function() {
         var self = this;
         var picker = this.root.querySelector('[data-region="picker"]');
 
@@ -4070,7 +4104,7 @@ function ($, Ajax, Notification, Str) {
             return;
         }
 
-        picker.addEventListener('click', function (event) {
+        picker.addEventListener('click', function(event) {
             var trigger = event.target.closest('[data-element-type]');
             if (!trigger) {
                 return;
@@ -4089,7 +4123,7 @@ function ($, Ajax, Notification, Str) {
      * @param {string|null} zoneid the zone to dock into
      * @return {void}
      */
-    Designer.prototype.addElement = function (type, zoneid) {
+    Designer.prototype.addElement = function(type, zoneid) {
         var self = this;
 
         Ajax.call([{
@@ -4100,7 +4134,7 @@ function ($, Ajax, Notification, Str) {
                 elementtype: type,
                 zoneid: zoneid || ''
             }
-        }])[0].then(function (response) {
+        }])[0].then(function(response) {
             var element = JSON.parse(response.element);
 
             // Recorded here rather than before the call, so that a request that
@@ -4121,7 +4155,7 @@ function ($, Ajax, Notification, Str) {
      *
      * @return {void}
      */
-    Designer.prototype.duplicateSelection = function () {
+    Designer.prototype.duplicateSelection = function() {
         var self = this;
 
         if (!this.selection.length) {
@@ -4135,14 +4169,14 @@ function ($, Ajax, Notification, Str) {
                 pageid: this.page().id,
                 elementids: this.selection
             }
-        }])[0].then(function (response) {
+        }])[0].then(function(response) {
             var created = JSON.parse(response.elements);
-            var ids = created.map(function (element) {
+            var ids = created.map(function(element) {
                 return element.id;
             });
 
             self.pushHistory();
-            created.forEach(function (element) {
+            created.forEach(function(element) {
                 self.page().elements.push(element);
             });
             self.markCreated(ids);
@@ -4173,7 +4207,7 @@ function ($, Ajax, Notification, Str) {
      *
      * @return {void}
      */
-    Designer.prototype.deleteSelection = function () {
+    Designer.prototype.deleteSelection = function() {
         var self = this;
 
         if (!this.selection.length) {
@@ -4182,9 +4216,9 @@ function ($, Ajax, Notification, Str) {
 
         var ids = this.selection.slice();
 
-        this.confirmDelete(ids).then(function () {
+        this.confirmDelete(ids).then(function() {
             return self.deleteElements(ids);
-        }).catch(function () {
+        }).catch(function() {
             // Cancelling, pressing Escape and clicking away all reject with
             // nothing to report, and a real failure has already been shown.
             return false;
@@ -4197,7 +4231,7 @@ function ($, Ajax, Notification, Str) {
      * @param {Array} ids the element ids about to be deleted
      * @return {Promise} resolves when the author confirms, rejects otherwise
      */
-    Designer.prototype.confirmDelete = function (ids) {
+    Designer.prototype.confirmDelete = function(ids) {
         var trigger = this.root.querySelector('[data-action="delete"]');
         var carriesfile = this.selectionCarriesFile(ids);
 
@@ -4210,7 +4244,7 @@ function ($, Ajax, Notification, Str) {
             wanted.push({key: 'designer_deletefiles', component: 'mod_certificatepro'});
         }
 
-        return Str.get_strings(wanted).then(function (strings) {
+        return Str.get_strings(wanted).then(function(strings) {
             var question = carriesfile ? strings[1] + ' ' + strings[2] : strings[1];
 
             return Notification.saveCancelPromise(strings[0], question, strings[0],
@@ -4224,10 +4258,10 @@ function ($, Ajax, Notification, Str) {
      * @param {Array} ids the element ids about to be deleted
      * @return {boolean} true when a picture would be destroyed
      */
-    Designer.prototype.selectionCarriesFile = function (ids) {
+    Designer.prototype.selectionCarriesFile = function(ids) {
         var self = this;
 
-        return ids.some(function (id) {
+        return ids.some(function(id) {
             var element = self.elementById(id);
 
             return !!element && self.filetypes.indexOf(element.type) !== -1;
@@ -4240,11 +4274,11 @@ function ($, Ajax, Notification, Str) {
      * @param {Array} ids the element ids to delete
      * @return {Promise} resolves when the elements have gone
      */
-    Designer.prototype.deleteElements = function (ids) {
+    Designer.prototype.deleteElements = function(ids) {
         var self = this;
         var before = this.snapshot();
 
-        return this.deleteOnServer(ids).then(function (payload) {
+        return this.deleteOnServer(ids).then(function(payload) {
             var page = self.page();
 
             // Recorded after the delete rather than before it, because
@@ -4254,7 +4288,7 @@ function ($, Ajax, Notification, Str) {
             before.removed = {payload: payload, ids: ids.slice()};
             self.pushStep(before);
 
-            page.elements = page.elements.filter(function (element) {
+            page.elements = page.elements.filter(function(element) {
                 return ids.indexOf(element.id) === -1;
             });
             self.select([], true);
@@ -4276,7 +4310,7 @@ function ($, Ajax, Notification, Str) {
      * @param {Array} ids the element ids to delete
      * @return {Promise} resolves with the deleted elements, as JSON
      */
-    Designer.prototype.deleteOnServer = function (ids) {
+    Designer.prototype.deleteOnServer = function(ids) {
         var self = this;
 
         return Ajax.call([{
@@ -4285,10 +4319,10 @@ function ($, Ajax, Notification, Str) {
                 templateid: this.template.id,
                 elementids: ids
             }
-        }])[0].then(function (response) {
+        }])[0].then(function(response) {
             self.forgetElements(ids);
             return response.elements;
-        }).catch(function (error) {
+        }).catch(function(error) {
             // Shown here, and thrown on: a caller that was about to take these
             // elements off the page must not do it when the server still has
             // them, and the reason has already reached the author.
@@ -4303,14 +4337,14 @@ function ($, Ajax, Notification, Str) {
      * @param {string} payload the elements to restore, as delete_elements returned them
      * @return {Promise} resolves with the restored elements, carrying their new ids
      */
-    Designer.prototype.restoreOnServer = function (payload) {
+    Designer.prototype.restoreOnServer = function(payload) {
         return Ajax.call([{
             methodname: 'mod_certificatepro_restore_elements',
             args: {
                 templateid: this.template.id,
                 payload: payload
             }
-        }])[0].then(function (response) {
+        }])[0].then(function(response) {
             return JSON.parse(response.elements);
         });
     };
@@ -4319,11 +4353,10 @@ function ($, Ajax, Notification, Str) {
         /**
          * Start the designer.
          *
-         * @param {string} selector a selector for the designer root
-         * @param {Object} config the bootstrap configuration
+         * @param {string} selector a selector for the designer root (the bootstrap configuration is read from it)
          * @return {void}
          */
-        init: function (selector) {
+        init: function(selector) {
             var root = document.querySelector(selector);
             if (root) {
                 var config;

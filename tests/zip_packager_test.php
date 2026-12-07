@@ -22,6 +22,7 @@ use core_files\archive_writer;
 use mod_certificatepro\local\issue_service;
 use mod_certificatepro\local\render\zip_packager;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(zip_packager::class)]
 /**
  * Tests for packing a course's issued certificates into one zip.
  *
@@ -36,10 +37,9 @@ use mod_certificatepro\local\render\zip_packager;
  * @package    mod_certificatepro
  * @copyright  2026 LMS Labs <https://lms-labs.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \mod_certificatepro\local\render\zip_packager
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(zip_packager::class)]
 final class zip_packager_test extends \advanced_testcase {
-
     /**
      * A course, an activity and a certificate issued to each named learner.
      *
@@ -67,8 +67,13 @@ final class zip_packager_test extends \advanced_testcase {
         ]);
 
         $instance = $DB->get_record('certificatepro', ['id' => $module->id], '*', MUST_EXIST);
-        $cm = get_coursemodule_from_instance('certificatepro', $instance->id, $course->id,
-            false, MUST_EXIST);
+        $cm = get_coursemodule_from_instance(
+            'certificatepro',
+            $instance->id,
+            $course->id,
+            false,
+            MUST_EXIST
+        );
         $context = \context_module::instance($cm->id);
 
         $users = [];
@@ -92,10 +97,13 @@ final class zip_packager_test extends \advanced_testcase {
      * @param string $input the proposed name
      * @param string $expected what should survive
      * @return void
+     * @dataProvider unsafe_name_provider
      */
     #[\PHPUnit\Framework\Attributes\DataProvider('unsafe_name_provider')]
-    public function test_an_unsafe_name_is_reduced_to_a_safe_one(string $input,
-            string $expected): void {
+    public function test_an_unsafe_name_is_reduced_to_a_safe_one(
+        string $input,
+        string $expected
+    ): void {
         $this->assertSame($expected, zip_packager::safe_stem($input));
     }
 
@@ -110,7 +118,7 @@ final class zip_packager_test extends \advanced_testcase {
             'forward slash makes a directory' => ['a/b', 'ab'],
             'back slash makes a directory too' => ['a\\b', 'ab'],
             'colon' => ['a:b', 'ab'],
-            // clean_filename() leaves these, and Windows rejects them outright.
+            // The clean_filename() function leaves these, and Windows rejects them outright.
             'wildcards' => ['a*b?c', 'abc'],
             'angle brackets and pipe' => ['a<b>c|d', 'abcd'],
             'double quote' => ['say "hello"', 'say hello'],
@@ -193,6 +201,7 @@ final class zip_packager_test extends \advanced_testcase {
      *
      * @param string $input the proposed name
      * @return void
+     * @dataProvider unsafe_name_provider
      */
     #[\PHPUnit\Framework\Attributes\DataProvider('unsafe_name_provider')]
     public function test_a_safe_name_survives_the_archive_writers_sanitiser(string $input): void {
@@ -249,8 +258,10 @@ final class zip_packager_test extends \advanced_testcase {
         $this->assertCount(2, array_unique($names));
         foreach ($rows as $row) {
             $this->assertStringContainsString((string) $row->code, $names[$row->id]);
-            $this->assertLessThanOrEqual(zip_packager::MAX_STEM + 4,
-                \core_text::strlen($names[$row->id]));
+            $this->assertLessThanOrEqual(
+                zip_packager::MAX_STEM + 4,
+                \core_text::strlen($names[$row->id])
+            );
         }
     }
 
@@ -270,8 +281,10 @@ final class zip_packager_test extends \advanced_testcase {
         $row = reset($rows);
 
         $this->assertNotSame('.pdf', $names[$row->id]);
-        $this->assertStringContainsString(str_replace('-', '', (string) $row->code),
-            str_replace('-', '', $names[$row->id]));
+        $this->assertStringContainsString(
+            str_replace('-', '', (string) $row->code),
+            str_replace('-', '', $names[$row->id])
+        );
     }
 
     /**
@@ -324,8 +337,12 @@ final class zip_packager_test extends \advanced_testcase {
         ]);
 
         issue_service::revoke($fixture['issues'][0], $fixture['context'], 'Awarded in error');
-        $DB->set_field('certificatepro_issues', 'expires', time() - DAYSECS,
-            ['id' => $fixture['issues'][1]->id]);
+        $DB->set_field(
+            'certificatepro_issues',
+            'expires',
+            time() - DAYSECS,
+            ['id' => $fixture['issues'][1]->id]
+        );
 
         $id = (int) $fixture['instance']->id;
 
@@ -347,10 +364,14 @@ final class zip_packager_test extends \advanced_testcase {
         $rows = issue_service::download_set((int) $fixture['instance']->id, true, true);
         $names = zip_packager::plan_names($rows, $fixture['instance'], $fixture['course']);
 
-        $this->assertStringContainsString(get_string('revokedprefix', 'mod_certificatepro'),
-            $names[$fixture['issues'][0]->id]);
-        $this->assertStringNotContainsString(get_string('revokedprefix', 'mod_certificatepro'),
-            $names[$fixture['issues'][1]->id]);
+        $this->assertStringContainsString(
+            get_string('revokedprefix', 'mod_certificatepro'),
+            $names[$fixture['issues'][0]->id]
+        );
+        $this->assertStringNotContainsString(
+            get_string('revokedprefix', 'mod_certificatepro'),
+            $names[$fixture['issues'][1]->id]
+        );
     }
 
     /**
@@ -417,8 +438,11 @@ final class zip_packager_test extends \advanced_testcase {
             $contents = $zip->getFromName($name);
             $this->assertNotFalse($contents, "the archive has no entry called $name");
             $this->assertStringStartsWith('%PDF-', $contents);
-            $this->assertGreaterThan(20000, strlen($contents),
-                "the entry $name is too small to be a rendered certificate");
+            $this->assertGreaterThan(
+                20000,
+                strlen($contents),
+                "the entry $name is too small to be a rendered certificate"
+            );
         }
 
         $zip->close();
@@ -440,8 +464,12 @@ final class zip_packager_test extends \advanced_testcase {
 
         // Rename the course. A live render would print the new name; a replay
         // of the snapshot cannot.
-        $DB->set_field('course', 'fullname', 'Renamed After Issue',
-            ['id' => $fixture['course']->id]);
+        $DB->set_field(
+            'course',
+            'fullname',
+            'Renamed After Issue',
+            ['id' => $fixture['course']->id]
+        );
 
         $path = $this->write_archive($fixture, $rows);
         $zip = new \ZipArchive();
@@ -450,16 +478,23 @@ final class zip_packager_test extends \advanced_testcase {
         $zip->close();
 
         $issue = $DB->get_record('certificatepro_issues', ['id' => $row->id], '*', MUST_EXIST);
-        $this->assertSame($issue->pdfhash, hash('sha256', $contents),
-            'the archived certificate is not the one that was issued');
+        $this->assertSame(
+            $issue->pdfhash,
+            hash('sha256', $contents),
+            'the archived certificate is not the one that was issued'
+        );
     }
 
     /**
-     * A certificate whose stored PDF has gone is redrawn from its snapshot, not from today.
+     * A certificate whose stored PDF has gone is not redrawn: issued bytes are never regenerated.
+     *
+     * The issue keeps the hash of the document it was given, so a drawing made now could
+     * not be the same bytes. The archive says the certificate is missing instead, and the
+     * snapshot is left exactly as it was.
      *
      * @return void
      */
-    public function test_a_missing_pdf_is_redrawn_from_the_snapshot(): void {
+    public function test_a_missing_pdf_is_not_redrawn(): void {
         global $DB;
 
         $fixture = $this->issued_course([['Ada', 'Lovelace']]);
@@ -469,27 +504,40 @@ final class zip_packager_test extends \advanced_testcase {
         $names = zip_packager::plan_names($rows, $fixture['instance'], $fixture['course']);
 
         $snapshot = $DB->get_field('certificatepro_issues', 'snapshot', ['id' => $row->id]);
-        $this->assertNotEmpty($snapshot, 'the fixture did not store a snapshot to replay');
+        $this->assertNotEmpty($snapshot, 'the fixture did not store a snapshot');
+        $this->assertNotEmpty(
+            $DB->get_field('certificatepro_issues', 'pdfhash', ['id' => $row->id]),
+            'the fixture did not record the issued document'
+        );
 
         // Lose the stored file, then move the world on underneath it.
-        get_file_storage()->delete_area_files($fixture['context']->id, 'mod_certificatepro',
-            issue_service::FILEAREA, $row->id);
-        $DB->set_field('course', 'fullname', 'Renamed After Issue',
-            ['id' => $fixture['course']->id]);
+        get_file_storage()->delete_area_files(
+            $fixture['context']->id,
+            'mod_certificatepro',
+            issue_service::FILEAREA,
+            $row->id
+        );
+        $DB->set_field(
+            'course',
+            'fullname',
+            'Renamed After Issue',
+            ['id' => $fixture['course']->id]
+        );
 
         $path = $this->write_archive($fixture, $rows);
         $zip = new \ZipArchive();
         $zip->open($path);
-        $contents = $zip->getFromName($names[$row->id]);
+
+        $this->assertFalse($zip->getFromName($names[$row->id]), 'an issued certificate was drawn again');
+        $note = $zip->getFromName(pathinfo($names[$row->id], PATHINFO_FILENAME) . '.txt');
+        $this->assertNotFalse($note, 'nothing was put in place of the missing certificate');
+        $this->assertStringContainsString((string) $row->code, $note);
         $zip->close();
 
-        $this->assertStringStartsWith('%PDF-', $contents);
-        $this->assertGreaterThan(20000, strlen($contents));
-
-        // The replay is drawn from the snapshot, so the snapshot is unchanged
-        // and the certificate still stands for what it said on the day.
-        $this->assertSame($snapshot,
-            $DB->get_field('certificatepro_issues', 'snapshot', ['id' => $row->id]));
+        $this->assertSame(
+            $snapshot,
+            $DB->get_field('certificatepro_issues', 'snapshot', ['id' => $row->id])
+        );
     }
 
     /**
@@ -508,18 +556,18 @@ final class zip_packager_test extends \advanced_testcase {
 
         // Lose the stored file and the design it was drawn from, so there is
         // nothing left to serve and nothing left to redraw with.
-        get_file_storage()->delete_area_files($fixture['context']->id, 'mod_certificatepro',
-            issue_service::FILEAREA, $row->id);
-        $DB->delete_records('certificatepro_templates',
-            ['id' => (int) $fixture['instance']->templateid]);
+        get_file_storage()->delete_area_files(
+            $fixture['context']->id,
+            'mod_certificatepro',
+            issue_service::FILEAREA,
+            $row->id
+        );
+        $DB->delete_records(
+            'certificatepro_templates',
+            ['id' => (int) $fixture['instance']->templateid]
+        );
 
         $path = $this->write_archive($fixture, $rows);
-
-        // The failed redraw calls debugging(), which on a site with developer
-        // debugging on writes to output. Mid-stream that would land inside the
-        // zip and no reader could open the result, which is why packing buffers
-        // the redraw. Here it only has to be acknowledged.
-        $this->assertDebuggingCalled();
 
         $zip = new \ZipArchive();
         $zip->open($path);
@@ -547,14 +595,21 @@ final class zip_packager_test extends \advanced_testcase {
         ]);
 
         $rows = issue_service::download_set((int) $fixture['instance']->id, true, true);
-        $packager = new zip_packager($fixture['instance'], $fixture['course'],
-            $fixture['context']);
+        $packager = new zip_packager(
+            $fixture['instance'],
+            $fixture['course'],
+            $fixture['context']
+        );
 
         $this->assertSame(3, $packager->count_stored($rows));
 
         $row = reset($rows);
-        get_file_storage()->delete_area_files($fixture['context']->id, 'mod_certificatepro',
-            issue_service::FILEAREA, $row->id);
+        get_file_storage()->delete_area_files(
+            $fixture['context']->id,
+            'mod_certificatepro',
+            issue_service::FILEAREA,
+            $row->id
+        );
 
         $this->assertSame(2, $packager->count_stored($rows));
         $this->assertSame(0, $packager->count_stored([]));
@@ -568,8 +623,10 @@ final class zip_packager_test extends \advanced_testcase {
     public function test_the_time_budget_grows_with_the_work(): void {
         // Copying stored bytes is cheap; redrawing is not, and the budget has
         // to say so or a course that lost its files times out halfway through.
-        $this->assertGreaterThan(zip_packager::time_budget(2000, 0),
-            zip_packager::time_budget(0, 2000));
+        $this->assertGreaterThan(
+            zip_packager::time_budget(2000, 0),
+            zip_packager::time_budget(0, 2000)
+        );
         $this->assertGreaterThan(MINSECS, zip_packager::time_budget(2000, 0));
         $this->assertGreaterThanOrEqual(MINSECS, zip_packager::time_budget(0, 0));
     }
@@ -583,11 +640,15 @@ final class zip_packager_test extends \advanced_testcase {
         $instance = (object) ['name' => 'Certificate: of/Achievement'];
         $course = (object) ['shortname' => 'ZIP*101'];
 
-        $this->assertSame('ZIP101 - Certificate ofAchievement.zip',
-            zip_packager::zip_filename($instance, $course));
+        $this->assertSame(
+            'ZIP101 - Certificate ofAchievement.zip',
+            zip_packager::zip_filename($instance, $course)
+        );
 
-        $this->assertSame('certificates.zip',
-            zip_packager::zip_filename((object) ['name' => '///'], (object) ['shortname' => '']));
+        $this->assertSame(
+            'certificates.zip',
+            zip_packager::zip_filename((object) ['name' => '///'], (object) ['shortname' => ''])
+        );
     }
 
     /**
@@ -600,8 +661,11 @@ final class zip_packager_test extends \advanced_testcase {
     protected function write_archive(array $fixture, array $rows): string {
         $writer = archive_writer::get_file_writer('certificates.zip', archive_writer::ZIP_WRITER);
 
-        $packager = new zip_packager($fixture['instance'], $fixture['course'],
-            $fixture['context']);
+        $packager = new zip_packager(
+            $fixture['instance'],
+            $fixture['course'],
+            $fixture['context']
+        );
         $packager->pack($writer, $rows);
         $writer->finish();
 

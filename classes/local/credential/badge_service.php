@@ -67,8 +67,12 @@ class badge_service {
      * @param \stdClass $user the recipient
      * @return string SVG markup with the credential embedded
      */
-    public static function badge(\stdClass $issue, \stdClass $instance, \stdClass $course,
-            \stdClass $user): string {
+    public static function badge(
+        \stdClass $issue,
+        \stdClass $instance,
+        \stdClass $course,
+        \stdClass $user
+    ): string {
         $svg = self::artwork($issue, $course, $instance);
         $credential = open_badge::build($issue, $instance, $course, $user);
 
@@ -88,8 +92,11 @@ class badge_service {
      * @param \stdClass|null $instance the activity instance, which names the design
      * @return string SVG markup
      */
-    public static function artwork(\stdClass $issue, \stdClass $course,
-            ?\stdClass $instance = null): string {
+    public static function artwork(
+        \stdClass $issue,
+        \stdClass $course,
+        ?\stdClass $instance = null
+    ): string {
         $spec = self::spec_from_snapshot($issue)
             ?? self::spec_from_design($instance)
             ?? self::spec_from_site($course);

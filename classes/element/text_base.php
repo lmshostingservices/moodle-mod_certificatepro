@@ -267,8 +267,19 @@ abstract class text_base extends base {
         // with a character missing. So a failure is retried once with anything
         // outside Latin-1 removed, which every bundled face can draw.
         try {
-            $pdf->writeHTMLCell($width, 0, $left, $top, $html, 0, 1, false, true,
-                $this->get_alignment(), true);
+            $pdf->writeHTMLCell(
+                $width,
+                0,
+                $left,
+                $top,
+                $html,
+                0,
+                1,
+                false,
+                true,
+                $this->get_alignment(),
+                true
+            );
         } catch (\Throwable $e) {
             $safe = preg_replace('/[^\x{0000}-\x{00FF}]/u', '', $html);
             if ($safe === null || $safe === $html) {
@@ -276,8 +287,19 @@ abstract class text_base extends base {
             }
             debugging('Certificate Pro dropped characters the font "' . $family
                 . '" cannot draw: ' . $e->getMessage(), DEBUG_DEVELOPER);
-            $pdf->writeHTMLCell($width, 0, $left, $top, $safe, 0, 1, false, true,
-                $this->get_alignment(), true);
+            $pdf->writeHTMLCell(
+                $width,
+                0,
+                $left,
+                $top,
+                $safe,
+                0,
+                1,
+                false,
+                true,
+                $this->get_alignment(),
+                true
+            );
         }
 
         if (abs($rotation) > 0.001) {
@@ -314,8 +336,14 @@ abstract class text_base extends base {
      * @param float $width the box width in millimetres
      * @return float the point size that fits
      */
-    protected function fit_size(\pdf $pdf, string $family, string $style, float $size,
-            string $html, float $width): float {
+    protected function fit_size(
+        \pdf $pdf,
+        string $family,
+        string $style,
+        float $size,
+        string $html,
+        float $width
+    ): float {
         $maxheight = $this->get_height();
         $maxlines = (int) $this->style('maxlines', 0);
 
@@ -408,8 +436,14 @@ abstract class text_base extends base {
      * @param float $width the box width in millimetres
      * @return float the point size, shrunk to fit when the design asks for it
      */
-    protected function fitted_size(render_context $ctx, string $family, string $style,
-            float $size, string $html, float $width): float {
+    protected function fitted_size(
+        render_context $ctx,
+        string $family,
+        string $style,
+        float $size,
+        string $html,
+        float $width
+    ): float {
         if (!$this->style('fit', true)) {
             return $size;
         }
@@ -429,8 +463,10 @@ abstract class text_base extends base {
             $pdf->setCellHeightRatio(1.25);
             return $fitted;
         } catch (\Throwable $e) {
-            debugging('Certificate Pro could not fit text for the canvas: ' . $e->getMessage(),
-                DEBUG_DEVELOPER);
+            debugging(
+                'Certificate Pro could not fit text for the canvas: ' . $e->getMessage(),
+                DEBUG_DEVELOPER
+            );
             return $size;
         }
     }

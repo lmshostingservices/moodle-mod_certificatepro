@@ -26,6 +26,8 @@ defined('MOODLE_INTERNAL') || die();
 global $CFG;
 require_once($CFG->dirroot . '/mod/certificatepro/tests/fixtures/stub_google_fonts.php');
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_certificatepro\local\font\google_fonts::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\mod_certificatepro\local\font\install_report::class)]
 /**
  * The Google Fonts installer.
  *
@@ -36,9 +38,9 @@ require_once($CFG->dirroot . '/mod/certificatepro/tests/fixtures/stub_google_fon
  * @package    mod_certificatepro
  * @copyright  2026 LMS Labs <https://lms-labs.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \mod_certificatepro\local\font\install_report
+ * @covers     \mod_certificatepro\local\font\google_fonts
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_certificatepro\local\font\google_fonts::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\mod_certificatepro\local\font\install_report::class)]
 final class google_fonts_test extends \advanced_testcase {
     /**
      * Set of four real font files, one per face, from wherever this machine keeps them.
@@ -192,10 +194,16 @@ final class google_fonts_test extends \advanced_testcase {
         // Different outlines, different width tables. If the installer had
         // pointed the bold at the regular file, or never made a bold at all,
         // these would be identical.
-        $this->assertNotEquals($regular['cw'], $bold['cw'],
-            'Bold measures the same as regular, so the bold face is not a real bold.');
-        $this->assertNotEquals($regular['cw'], $italic['cw'],
-            'Italic measures the same as regular, so the italic face is not a real italic.');
+        $this->assertNotEquals(
+            $regular['cw'],
+            $bold['cw'],
+            'Bold measures the same as regular, so the bold face is not a real bold.'
+        );
+        $this->assertNotEquals(
+            $regular['cw'],
+            $italic['cw'],
+            'Italic measures the same as regular, so the italic face is not a real italic.'
+        );
         $this->assertNotEquals($bold['cw'], $bolditalic['cw']);
 
         // Each face embeds its own compressed outline file.
@@ -208,8 +216,10 @@ final class google_fonts_test extends \advanced_testcase {
 
         // And the bold really is heavier: TCPDF records the stem weight it
         // measured out of the font's own tables.
-        $this->assertGreaterThan((int) ($regular['desc']['StemV'] ?? 0),
-            (int) ($bold['desc']['StemV'] ?? 0));
+        $this->assertGreaterThan(
+            (int) ($regular['desc']['StemV'] ?? 0),
+            (int) ($bold['desc']['StemV'] ?? 0)
+        );
     }
 
     /**
@@ -236,8 +246,11 @@ final class google_fonts_test extends \advanced_testcase {
         // a font directory at all. Naming each definition file explicitly gets
         // the same fonts in front of the same TCPDF either way.
         foreach (['', 'B', 'I', 'BI'] as $style) {
-            $pdf->AddFont('testicusserif', $style,
-                $this->definition_path('testicusserif' . strtolower($style)));
+            $pdf->AddFont(
+                'testicusserif',
+                $style,
+                $this->definition_path('testicusserif' . strtolower($style))
+            );
         }
 
         $widths = [];
@@ -250,8 +263,11 @@ final class google_fonts_test extends \advanced_testcase {
         // This is the reported bug in one assertion: SetFont('lato', 'B') found
         // no bold face and silently drew the regular, so bold measured exactly
         // the same as regular.
-        $this->assertNotEquals($widths[''], $widths['B'],
-            'TCPDF measured bold as regular, so it did not find a bold face.');
+        $this->assertNotEquals(
+            $widths[''],
+            $widths['B'],
+            'TCPDF measured bold as regular, so it did not find a bold face.'
+        );
 
         // The italics are deliberately not compared by width. Many families,
         // this test's fixture among them, draw an italic on the same advance
@@ -428,8 +444,10 @@ final class google_fonts_test extends \advanced_testcase {
         $this->assertTrue(google_fonts::is_complete('Lora'));
 
         $status = google_fonts::preset_status();
-        $this->assertCount(count(\mod_certificatepro\local\type\style_library::required_families()),
-            $status);
+        $this->assertCount(
+            count(\mod_certificatepro\local\type\style_library::required_families()),
+            $status
+        );
 
         $lora = null;
         foreach ($status as $row) {

@@ -22,8 +22,6 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Declare which Moodle features this activity supports.
  *
@@ -133,11 +131,13 @@ function certificatepro_delete_instance($id) {
         // asked as well as this plugin's own rows.
         $hascycles = $DB->get_manager()->table_exists(new xmldb_table('local_recertify_cycles'))
             && $DB->record_exists('local_recertify_cycles', ['certificateid' => $id]);
-        if ($hascycles || $DB->record_exists_select(
-            'certificatepro_issues',
-            'certificateproid = :id AND cycleid IS NOT NULL',
-            ['id' => $id]
-        )) {
+        if (
+            $hascycles || $DB->record_exists_select(
+                'certificatepro_issues',
+                'certificateproid = :id AND cycleid IS NOT NULL',
+                ['id' => $id]
+            )
+        ) {
             throw new moodle_exception('cyclehistoryprotected', 'mod_certificatepro');
         }
 
@@ -178,8 +178,15 @@ function certificatepro_delete_instance($id) {
  * @param array $options extra options for send_stored_file
  * @return bool false when the file could not be served
  */
-function certificatepro_pluginfile($course, $cm, $context, string $filearea, array $args,
-        bool $forcedownload, array $options = []): bool {
+function certificatepro_pluginfile(
+    $course,
+    $cm,
+    $context,
+    string $filearea,
+    array $args,
+    bool $forcedownload,
+    array $options = []
+): bool {
     global $CFG, $DB, $USER;
 
     require_once($CFG->libdir . '/filelib.php');
@@ -250,8 +257,10 @@ function certificatepro_pluginfile($course, $cm, $context, string $filearea, arr
         if (!in_array(\mod_certificatepro\local\issue_service::status($issue), ['valid', 'expired'], true)) {
             return false;
         }
-        if ((int) $issue->userid !== (int) $USER->id
-                && !has_capability('mod/certificatepro:viewreport', $context)) {
+        if (
+            (int) $issue->userid !== (int) $USER->id
+                && !has_capability('mod/certificatepro:viewreport', $context)
+        ) {
             return false;
         }
     }
@@ -278,8 +287,10 @@ function certificatepro_pluginfile($course, $cm, $context, string $filearea, arr
  * @param navigation_node $node this activity's node
  * @return void
  */
-function certificatepro_extend_settings_navigation(settings_navigation $settings,
-        navigation_node $node): void {
+function certificatepro_extend_settings_navigation(
+    settings_navigation $settings,
+    navigation_node $node
+): void {
     $cm = $settings->get_page()->cm;
     if (!$cm) {
         return;
@@ -329,11 +340,13 @@ function certificatepro_reset_userdata($data): array {
             // certification document is evidence that outlives the course copy it
             // happens to sit in, so the reset reports that it was refused rather
             // than destroying the history quietly.
-            if ($DB->record_exists_select(
-                'certificatepro_issues',
-                'certificateproid = :id AND cycleid IS NOT NULL',
-                ['id' => $instance->id]
-            )) {
+            if (
+                $DB->record_exists_select(
+                    'certificatepro_issues',
+                    'certificateproid = :id AND cycleid IS NOT NULL',
+                    ['id' => $instance->id]
+                )
+            ) {
                 $status[] = [
                     'component' => get_string('modulenameplural', 'mod_certificatepro'),
                     'item' => get_string('resetissues', 'mod_certificatepro'),
@@ -342,8 +355,13 @@ function certificatepro_reset_userdata($data): array {
                 continue;
             }
 
-            $cm = get_coursemodule_from_instance('certificatepro', $instance->id,
-                $data->courseid, false, IGNORE_MISSING);
+            $cm = get_coursemodule_from_instance(
+                'certificatepro',
+                $instance->id,
+                $data->courseid,
+                false,
+                IGNORE_MISSING
+            );
             if ($cm) {
                 get_file_storage()->delete_area_files(
                     context_module::instance($cm->id)->id,
@@ -371,16 +389,21 @@ function certificatepro_reset_userdata($data): array {
  * @return void
  */
 function certificatepro_reset_course_form_definition(&$mform): void {
-    $mform->addElement('header', 'certificateproheader',
-        get_string('modulenameplural', 'mod_certificatepro'));
-    $mform->addElement('advcheckbox', 'reset_certificatepro_issues',
-        get_string('resetissues', 'mod_certificatepro'));
+    $mform->addElement(
+        'header',
+        'certificateproheader',
+        get_string('modulenameplural', 'mod_certificatepro')
+    );
+    $mform->addElement(
+        'advcheckbox',
+        'reset_certificatepro_issues',
+        get_string('resetissues', 'mod_certificatepro')
+    );
 }
 
 /**
  * Whether a scale is in use by this activity.
  *
- * @param int $moduleinstance the instance id
  * @param int $scaleid the scale id
  * @return bool always false, because this activity does not grade
  */
@@ -397,8 +420,11 @@ function certificatepro_scale_used_anywhere($scaleid): bool {
 function certificatepro_get_coursemodule_info($coursemodule) {
     global $DB;
 
-    $instance = $DB->get_record('certificatepro', ['id' => $coursemodule->instance],
-        'id, name, intro, introformat');
+    $instance = $DB->get_record(
+        'certificatepro',
+        ['id' => $coursemodule->instance],
+        'id, name, intro, introformat'
+    );
 
     if (!$instance) {
         return null;

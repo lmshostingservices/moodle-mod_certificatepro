@@ -53,8 +53,15 @@ class style_library {
      * @param string $colour the palette role supplying the colour
      * @return array
      */
-    protected static function role(string $family, string $fallback, int $weight, float $size,
-            float $tracking, string $case, string $colour): array {
+    protected static function role(
+        string $family,
+        string $fallback,
+        int $weight,
+        float $size,
+        float $tracking,
+        string $case,
+        string $colour
+    ): array {
         return [
             'family' => $family,
             'fallback' => $fallback,

@@ -201,8 +201,12 @@ abstract class base {
      * @param float $storedheight the height the element already has
      * @return array{0: float, 1: float} the width and height to store
      */
-    public static function constrain_size(float $width, float $height, float $storedwidth,
-            float $storedheight): array {
+    public static function constrain_size(
+        float $width,
+        float $height,
+        float $storedwidth,
+        float $storedheight
+    ): array {
         if (!static::resizable()) {
             return [$storedwidth, $storedheight];
         }
@@ -447,7 +451,7 @@ abstract class base {
      * The designer sizes the stage in pixels at whatever zoom is current, so any
      * absolute unit written into an element's markup - a point size, a border
      * weight - stops agreeing with the page as soon as the author zooms. The
-     * stage is a container ({@see styles.css}), so one container query width
+     * stage is a container (see styles.css), so one container query width
      * unit is one hundredth of the page whatever the zoom is, and a length
      * stated as a percentage of the page width scales with the paper.
      *
@@ -594,8 +598,10 @@ abstract class base {
         // text_base is where every element that sets type inherits that
         // behaviour from, so asking the object rather than listing the types
         // keeps a new text element working the day it is written.
-        if ($this instanceof text_base && $this->style('fit', true)
-                && ($this->get_height() > 0 || (int) $this->style('maxlines', 0) > 0)) {
+        if (
+            $this instanceof text_base && $this->style('fit', true)
+                && ($this->get_height() > 0 || (int) $this->style('maxlines', 0) > 0)
+        ) {
             $fit['mode'] = 'type';
 
             // The two ends of shrink to fit, in the same unit the markup states

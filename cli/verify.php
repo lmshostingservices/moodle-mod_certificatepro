@@ -81,7 +81,9 @@ function section(string $title): void {
     cli_writeln('=== ' . $title . ' ===');
 }
 
-// ---------------------------------------------------------------- fixtures.
+// ----------------------------------------------------------------------------
+
+// Fixtures.
 
 section('Fixtures');
 
@@ -143,8 +145,10 @@ $manual = enrol_get_plugin('manual');
 $instance = $DB->get_record('enrol', ['courseid' => $course->id, 'enrol' => 'manual'], '*', MUST_EXIST);
 $manual->enrol_user($instance, $learner->id, $studentrole->id, strtotime('2026-01-10'));
 $manual->enrol_user($instance, $teacher->id, $teacherrole->id);
-check($DB->record_exists('user_enrolments', ['enrolid' => $instance->id, 'userid' => $learner->id]),
-    'learner enrolled');
+check(
+    $DB->record_exists('user_enrolments', ['enrolid' => $instance->id, 'userid' => $learner->id]),
+    'learner enrolled'
+);
 
 $group = $DB->insert_record('groups', (object) [
     'courseid' => $course->id, 'name' => 'Cohort A', 'timecreated' => time(), 'timemodified' => time(),
@@ -159,7 +163,9 @@ $gradeitem = grade_item::fetch_course_item($course->id);
 $gradeitem->update_final_grade($learner->id, 87.5, 'import');
 check($gradeitem !== false, 'course grade item created and graded');
 
-// ------------------------------------------------------- activity creation.
+// ----------------------------------------------------------------------------
+
+// Activity creation.
 
 section('Activity creation via the real module API');
 
@@ -209,12 +215,18 @@ $pages = $templateobj->get_pages();
 check(count($pages) === 1, 'starter created exactly one page', 'got ' . count($pages));
 
 $page = reset($pages);
-check(abs((float) $page->width - 297.0) < 0.001 && abs((float) $page->height - 210.0) < 0.001,
-    'page is A4 landscape in millimetres', $page->width . ' x ' . $page->height);
+check(
+    abs((float) $page->width - 297.0) < 0.001 && abs((float) $page->height - 210.0) < 0.001,
+    'page is A4 landscape in millimetres',
+    $page->width . ' x ' . $page->height
+);
 
 $starterelements = $templateobj->get_elements((int) $page->id);
-check(count($starterelements) === 18, 'classic starter placed 18 elements',
-    'got ' . count($starterelements));
+check(
+    count($starterelements) === 18,
+    'classic starter placed 18 elements',
+    'got ' . count($starterelements)
+);
 
 $docked = 0;
 foreach ($starterelements as $element) {
@@ -224,7 +236,9 @@ foreach ($starterelements as $element) {
 }
 check($docked >= 17, 'starter elements are docked into named zones', $docked . ' docked');
 
-// -------------------------------------------------- every element type.
+// ----------------------------------------------------------------------------
+
+// Every element type.
 
 section('Every element type: create, store, read back, resolve, render');
 
@@ -264,23 +278,29 @@ foreach ($types as $type) {
 
     // The style column must be valid JSON that decodes to the declared defaults.
     $style = json_decode($record->style, true);
-    check(is_array($style) && $style === $class::default_style(),
-        "[$type] style column round trips as JSON");
+    check(
+        is_array($style) && $style === $class::default_style(),
+        "[$type] style column round trips as JSON"
+    );
 
     // Writing element specific config and reading it back.
     $config = ['probe' => 'värde-测试-قيمة', 'number' => 42, 'flag' => true, 'nested' => ['a' => 1]];
     $DB->set_field('certificatepro_elements', 'data', json_encode($config), ['id' => $elementid]);
     $reloaded = $DB->get_record('certificatepro_elements', ['id' => $elementid], '*', MUST_EXIST);
     $element = registry::instantiate($reloaded);
-    check($element->config('probe') === 'värde-测试-قيمة' && $element->config('number') === 42
+    check(
+        $element->config('probe') === 'värde-测试-قيمة' && $element->config('number') === 42
         && $element->config('flag') === true && $element->config('nested') === ['a' => 1],
-        "[$type] data column round trips multibyte and nested JSON");
+        "[$type] data column round trips multibyte and nested JSON"
+    );
 
     // Restore the real defaults for the render pass.
     $DB->set_field('certificatepro_elements', 'data', json_encode([]), ['id' => $elementid]);
 }
 
-// ------------------------------------------------------- rendering.
+// ----------------------------------------------------------------------------
+
+// Rendering.
 
 section('Rendering every element into a real PDF');
 
@@ -297,8 +317,11 @@ foreach ($types as $type) {
 
     try {
         $value = $element->resolve($previewctx);
-        check(true, "[$type] resolve() returns without error",
-            is_string($value) ? shorten_text(strip_tags($value), 40) : gettype($value));
+        check(
+            true,
+            "[$type] resolve() returns without error",
+            is_string($value) ? shorten_text(strip_tags($value), 40) : gettype($value)
+        );
     } catch (Throwable $e) {
         check(false, "[$type] resolve() returns without error", $e->getMessage());
     }
@@ -312,13 +335,25 @@ foreach ($types as $type) {
 
     try {
         $exported = $element->export_for_designer($previewctx);
-        $keysok = isset($exported['id'], $exported['type'], $exported['posx'], $exported['posy'],
-            $exported['width'], $exported['height'], $exported['refpoint'], $exported['style'],
-            $exported['data'], $exported['html']);
+        $keysok = isset(
+            $exported['id'],
+            $exported['type'],
+            $exported['posx'],
+            $exported['posy'],
+            $exported['width'],
+            $exported['height'],
+            $exported['refpoint'],
+            $exported['style'],
+            $exported['data'],
+            $exported['html']
+        );
         check($keysok, "[$type] export_for_designer() carries every key the designer needs");
     } catch (Throwable $e) {
-        check(false, "[$type] export_for_designer() carries every key the designer needs",
-            $e->getMessage());
+        check(
+            false,
+            "[$type] export_for_designer() carries every key the designer needs",
+            $e->getMessage()
+        );
     }
 }
 
@@ -326,8 +361,11 @@ foreach ($types as $type) {
 try {
     $renderer = new pdf_renderer($templateobj);
     $pdf = $renderer->render($previewctx, ['title' => 'Verification render']);
-    check(strlen($pdf) > 5000, 'full PDF renders with every element type present',
-        strlen($pdf) . ' bytes');
+    check(
+        strlen($pdf) > 5000,
+        'full PDF renders with every element type present',
+        strlen($pdf) . ' bytes'
+    );
     check(str_starts_with($pdf, '%PDF-'), 'output is a real PDF');
     file_put_contents('/home/claude/verify-allelements.pdf', $pdf);
 } catch (Throwable $e) {
@@ -338,7 +376,9 @@ try {
 $templateobj->delete_page($testpageid);
 check(count($templateobj->get_pages()) === 1, 'probe page removed cleanly');
 
-// ---------------------------------------------------------- issuing.
+// ----------------------------------------------------------------------------
+
+// Issuing.
 
 section('Issuing, snapshotting and immutability');
 
@@ -347,28 +387,43 @@ check(empty($unmet), 'learner meets the criteria', implode('; ', $unmet));
 
 $issue = issue_service::issue($cert, $course, $context, $learner);
 check($issue->id > 0, 'certificate issued');
-check(preg_match('/^CP-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$/',
-    $issue->code) === 1, 'verification code well formed', $issue->code);
+check(preg_match(
+    '/^CP-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$/',
+    $issue->code
+) === 1, 'verification code well formed', $issue->code);
 check(issue_service::code_looks_valid($issue->code), 'verification code passes its own checksum');
-check($issue->serial === 'ACME-2026-000001', 'first serial number is ACME-2026-000001',
-    (string) $issue->serial);
+check(
+    $issue->serial === 'ACME-2026-000001',
+    'first serial number is ACME-2026-000001',
+    (string) $issue->serial
+);
 check((int) $issue->expires > time(), 'expiry date recorded on the issue');
 check(!empty($issue->pdfhash) && strlen($issue->pdfhash) === 64, 'PDF hash recorded');
 
 $snapshot = json_decode($issue->snapshot, true);
-check(is_array($snapshot) && !empty($snapshot), 'snapshot written as JSON',
-    'keys: ' . count(is_array($snapshot) ? $snapshot : []));
+check(
+    is_array($snapshot) && !empty($snapshot),
+    'snapshot written as JSON',
+    'keys: ' . count(is_array($snapshot) ? $snapshot : [])
+);
 check(isset($snapshot['tokens']['user.fullname']), 'snapshot captured the resolved tokens');
-check(($snapshot['tokens']['course.fullname'] ?? '') === 'Introduction to Workplace Safety',
+check(
+    ($snapshot['tokens']['course.fullname'] ?? '') === 'Introduction to Workplace Safety',
     'snapshot captured the course name',
-    (string) ($snapshot['tokens']['course.fullname'] ?? ''));
+    (string) ($snapshot['tokens']['course.fullname'] ?? '')
+);
 
 $storedfile = issue_service::get_file($cert, $course, $context, $learner, $issue);
 check($storedfile !== null, 'rendered PDF stored in the file API');
-check($storedfile && $storedfile->get_filename() === 'Aleksandr Ривера - Introduction to Workplace Safety.pdf',
-    'custom filename pattern applied', $storedfile ? $storedfile->get_filename() : '');
-check($storedfile && hash('sha256', $storedfile->get_content()) === $issue->pdfhash,
-    'stored PDF matches its recorded hash');
+check(
+    $storedfile && $storedfile->get_filename() === 'Aleksandr Ривера - Introduction to Workplace Safety.pdf',
+    'custom filename pattern applied',
+    $storedfile ? $storedfile->get_filename() : ''
+);
+check(
+    $storedfile && hash('sha256', $storedfile->get_content()) === $issue->pdfhash,
+    'stored PDF matches its recorded hash'
+);
 
 // Immutability: change the world, re-render from the snapshot, expect no change.
 $before = $storedfile->get_content();
@@ -384,10 +439,16 @@ $snapctx = render_context::for_issue($context, $cert, $freshcourse, $freshuser, 
 check($snapctx->is_snapshot(), 'a stored issue renders in snapshot mode');
 
 $tokens = $snapctx->tokens();
-check($tokens['course.fullname'] === 'Introduction to Workplace Safety',
-    'course name still reads as it did at issue time', $tokens['course.fullname']);
-check($tokens['user.fullname'] !== '' && !str_contains($tokens['user.fullname'], 'CHANGEDSURNAME'),
-    'learner name still reads as it did at issue time', $tokens['user.fullname']);
+check(
+    $tokens['course.fullname'] === 'Introduction to Workplace Safety',
+    'course name still reads as it did at issue time',
+    $tokens['course.fullname']
+);
+check(
+    $tokens['user.fullname'] !== '' && !str_contains($tokens['user.fullname'], 'CHANGEDSURNAME'),
+    'learner name still reads as it did at issue time',
+    $tokens['user.fullname']
+);
 
 // Restore the world.
 $DB->set_field('course', 'fullname', 'Introduction to Workplace Safety', ['id' => $course->id]);
@@ -396,8 +457,10 @@ $DB->set_field('user', 'lastname', 'Ривера', ['id' => $learner->id]);
 // Issuing twice must not create a second certificate.
 $again = issue_service::issue($cert, $course, $context, $learner);
 check((int) $again->id === (int) $issue->id, 'issuing twice returns the same certificate');
-check($DB->count_records('certificatepro_issues', ['certificateproid' => $cert->id]) === 1,
-    'exactly one issue row exists');
+check(
+    $DB->count_records('certificatepro_issues', ['certificateproid' => $cert->id]) === 1,
+    'exactly one issue row exists'
+);
 
 // Serial numbers advance.
 $second = (object) (array) $learner;
@@ -408,11 +471,16 @@ $second->id = user_create_user($second, false, false);
 $second = $DB->get_record('user', ['id' => $second->id]);
 $manual->enrol_user($instance, $second->id, $studentrole->id);
 $issue2 = issue_service::issue($cert, $course, $context, $second);
-check($issue2->serial === 'ACME-2026-000002', 'second serial is ACME-2026-000002',
-    (string) $issue2->serial);
+check(
+    $issue2->serial === 'ACME-2026-000002',
+    'second serial is ACME-2026-000002',
+    (string) $issue2->serial
+);
 check($issue2->code !== $issue->code, 'the two certificates have different codes');
 
-// ---------------------------------------------------------- verification.
+// ----------------------------------------------------------------------------
+
+// Verification.
 
 section('Verification and revocation');
 
@@ -420,8 +488,11 @@ $found = issue_service::find_by_code($issue->code);
 check($found !== null && (int) $found->id === (int) $issue->id, 'code looks up its issue');
 
 $scrambled = strtolower(str_replace('-', ' ', $issue->code));
-check(issue_service::normalise_code($scrambled) === $issue->code,
-    'lowercase, space separated input still resolves', $scrambled);
+check(
+    issue_service::normalise_code($scrambled) === $issue->code,
+    'lowercase, space separated input still resolves',
+    $scrambled
+);
 
 check(issue_service::find_by_code('CP-ZZZZ-ZZZZ-ZZZZ') === null, 'an invented code finds nothing');
 check(issue_service::status($found) === 'valid', 'a fresh certificate reads as valid');
@@ -431,10 +502,14 @@ $revoked = $DB->get_record('certificatepro_issues', ['id' => $issue->id], '*', M
 check((int) $revoked->revoked === 1, 'revocation flag set');
 check((int) $revoked->revokedby > 0 || (int) $revoked->timerevoked > 0, 'revocation audited');
 check(issue_service::status($revoked) === 'revoked', 'a revoked certificate reads as revoked');
-check($DB->record_exists('certificatepro_issues', ['id' => $issue->id]),
-    'revoking does not delete the record');
+check(
+    $DB->record_exists('certificatepro_issues', ['id' => $issue->id]),
+    'revoking does not delete the record'
+);
 
-// ------------------------------------------------------------- geometry.
+// ----------------------------------------------------------------------------
+
+// Geometry.
 
 section('Geometry: zone and starter overlap audit');
 
@@ -476,9 +551,11 @@ foreach (['classic', 'ceremonial', 'modern', 'corporate', 'portrait'] as $starte
     $outside = [];
     for ($i = 0; $i < count($boxes); $i++) {
         $box = $boxes[$i];
-        if ($box['x'] < -0.5 || $box['y'] < -0.5
+        if (
+            $box['x'] < -0.5 || $box['y'] < -0.5
                 || $box['x'] + $box['w'] > (float) $builtpage->width + 0.5
-                || $box['y'] + $box['h'] > (float) $builtpage->height + 0.5) {
+                || $box['y'] + $box['h'] > (float) $builtpage->height + 0.5
+        ) {
             $outside[] = $box['name'];
         }
         for ($j = $i + 1; $j < count($boxes); $j++) {
@@ -488,15 +565,23 @@ foreach (['classic', 'ceremonial', 'modern', 'corporate', 'portrait'] as $starte
         }
     }
 
-    check(empty($clashes), "[$starter] no element overlaps another",
-        implode(' | ', array_slice($clashes, 0, 6)));
-    check(empty($outside), "[$starter] every element is inside the page",
-        implode(' | ', $outside));
+    check(
+        empty($clashes),
+        "[$starter] no element overlaps another",
+        implode(' | ', array_slice($clashes, 0, 6))
+    );
+    check(
+        empty($outside),
+        "[$starter] every element is inside the page",
+        implode(' | ', $outside)
+    );
 
     $built->delete();
 }
 
-// -------------------------------------------------- shared media library.
+// ----------------------------------------------------------------------------
+
+// Shared media library.
 
 section('Shared media library and logo slots');
 
@@ -512,38 +597,59 @@ $draft = $fs->create_file_from_string([
     'filename' => 'signature.png',
 ], $pixel);
 
-$mediaid = \mod_certificatepro\local\media_library::save($draft,
-    'Head of School signature', \mod_certificatepro\local\media_library::KIND_SIGNATURE);
+$mediaid = \mod_certificatepro\local\media_library::save(
+    $draft,
+    'Head of School signature',
+    \mod_certificatepro\local\media_library::KIND_SIGNATURE
+);
 check($mediaid > 0, 'picture saved into the shared library');
 
 $mediarecord = \mod_certificatepro\local\media_library::get($mediaid);
-check($mediarecord !== null && (int) $mediarecord->pixelwidth === 100
+check(
+    $mediarecord !== null && (int) $mediarecord->pixelwidth === 100
     && (int) $mediarecord->pixelheight === 50,
     'library recorded the intrinsic pixel size',
-    $mediarecord ? $mediarecord->pixelwidth . 'x' . $mediarecord->pixelheight : 'none');
+    $mediarecord ? $mediarecord->pixelwidth . 'x' . $mediarecord->pixelheight : 'none'
+);
 
-check(\mod_certificatepro\local\media_library::file($mediaid) !== null,
-    'library file retrievable');
-check(\mod_certificatepro\local\media_library::path($mediaid) !== null,
-    'library file copied to a readable path for the PDF');
-check(\mod_certificatepro\local\media_library::url($mediaid) !== null,
-    'library file has a browser URL');
+check(
+    \mod_certificatepro\local\media_library::file($mediaid) !== null,
+    'library file retrievable'
+);
+check(
+    \mod_certificatepro\local\media_library::path($mediaid) !== null,
+    'library file copied to a readable path for the PDF'
+);
+check(
+    \mod_certificatepro\local\media_library::url($mediaid) !== null,
+    'library file has a browser URL'
+);
 
 $menu = \mod_certificatepro\local\media_library::menu(
-    \mod_certificatepro\local\media_library::KIND_SIGNATURE);
+    \mod_certificatepro\local\media_library::KIND_SIGNATURE
+);
 check(isset($menu[$mediaid]), 'library picture appears in the signature picker');
-check(!isset(\mod_certificatepro\local\media_library::menu(
-    \mod_certificatepro\local\media_library::KIND_LOGO)[$mediaid]),
-    'a signature does not appear in the logo picker');
+check(
+    !isset(\mod_certificatepro\local\media_library::menu(
+        \mod_certificatepro\local\media_library::KIND_LOGO
+    )[$mediaid]),
+    'a signature does not appear in the logo picker'
+);
 
 // Sizing: the drawn size must keep the picture's own proportions.
 [$w, $h] = \mod_certificatepro\local\media_library::fit(100, 50, 60.0, 60.0, 'contain');
-check(abs($w - 60.0) < 0.01 && abs($h - 30.0) < 0.01,
-    'contain fits a 2:1 picture into a square box without distortion', "{$w} x {$h}");
+check(
+    abs($w - 60.0) < 0.01 && abs($h - 30.0) < 0.01,
+    'contain fits a 2:1 picture into a square box without distortion',
+    "{$w} x {$h}"
+);
 
 [$w, $h] = \mod_certificatepro\local\media_library::fit(100, 50, 60.0, 60.0, 'cover');
-check(abs($w - 120.0) < 0.01 && abs($h - 60.0) < 0.01,
-    'cover fills a square box from a 2:1 picture', "{$w} x {$h}");
+check(
+    abs($w - 120.0) < 0.01 && abs($h - 60.0) < 0.01,
+    'cover fills a square box from a 2:1 picture',
+    "{$w} x {$h}"
+);
 
 [$w, $h] = \mod_certificatepro\local\media_library::fit(100, 50, 60.0, 60.0, 'stretch');
 check(abs($w - 60.0) < 0.01 && abs($h - 60.0) < 0.01, 'stretch honours the box exactly');
@@ -552,8 +658,10 @@ check(abs($w - 60.0) < 0.01 && abs($h - 60.0) < 0.01, 'stretch honours the box e
 check(abs($h - 40.0) < 0.01, 'a width only box derives the right height', (string) $h);
 
 [$w, $h] = \mod_certificatepro\local\media_library::fit(0, 0, 40.0, 20.0, 'contain');
-check(abs($w - 40.0) < 0.01 && abs($h - 20.0) < 0.01,
-    'an unmeasurable picture falls back to the box');
+check(
+    abs($w - 40.0) < 0.01 && abs($h - 20.0) < 0.01,
+    'an unmeasurable picture falls back to the box'
+);
 
 // An element pointed at the library must draw the library picture.
 // reset() takes its array by reference, so the return value of get_pages()
@@ -561,23 +669,33 @@ check(abs($w - 40.0) < 0.01 && abs($h - 20.0) < 0.01,
 $sigpages = $templateobj->get_pages();
 $sigpage = reset($sigpages);
 $sigid = $templateobj->add_element((int) $sigpage->id, 'signature', 'signatureleft');
-$DB->set_field('certificatepro_elements', 'data',
-    json_encode(['mediaid' => $mediaid, 'namesource' => 'custom', 'signaturename' => 'M. Hale',
+$DB->set_field(
+    'certificatepro_elements',
+    'data',
+    json_encode(
+        ['mediaid' => $mediaid, 'namesource' => 'custom', 'signaturename' => 'M. Hale',
         'signaturerole' => 'Head of School', 'showrule' => 1, 'keepaspect' => 1],
-        JSON_PRESERVE_ZERO_FRACTION),
-    ['id' => $sigid]);
+        JSON_PRESERVE_ZERO_FRACTION
+    ),
+    ['id' => $sigid]
+);
 
 $sigelement = registry::instantiate(
-    $DB->get_record('certificatepro_elements', ['id' => $sigid], '*', MUST_EXIST));
+    $DB->get_record('certificatepro_elements', ['id' => $sigid], '*', MUST_EXIST)
+);
 $sigctx = render_context::preview($context, $course, $cert);
 $templateobj->configure($sigctx);
 $sigctx->set_page_size(297.0, 210.0);
-check(str_contains((string) $sigelement->render_html($sigctx), 'pluginfile.php'),
-    'an element pointed at the library renders the library picture');
+check(
+    str_contains((string) $sigelement->render_html($sigctx), 'pluginfile.php'),
+    'an element pointed at the library renders the library picture'
+);
 
-check(\mod_certificatepro\local\media_library::usage_count($mediaid) === 1,
+check(
+    \mod_certificatepro\local\media_library::usage_count($mediaid) === 1,
     'the library reports how many elements use a picture',
-    (string) \mod_certificatepro\local\media_library::usage_count($mediaid));
+    (string) \mod_certificatepro\local\media_library::usage_count($mediaid)
+);
 
 $templateobj->delete_element($sigid);
 
@@ -585,21 +703,31 @@ $templateobj->delete_element($sigid);
 $slots = \mod_certificatepro\local\brand::logo_slots();
 check(count($slots) === 4, 'four named logo slots exist', (string) count($slots));
 check($slots[1] !== '' && $slots[4] !== '', 'every slot has a display name');
-check(\mod_certificatepro\local\brand::slot_logo_file(1) === null,
-    'an empty slot reports no file rather than failing');
-check(\mod_certificatepro\local\brand::slot_logo_path(9) === null,
-    'an out of range slot is refused');
+check(
+    \mod_certificatepro\local\brand::slot_logo_file(1) === null,
+    'an empty slot reports no file rather than failing'
+);
+check(
+    \mod_certificatepro\local\brand::slot_logo_path(9) === null,
+    'an out of range slot is refused'
+);
 
 $logosources = \mod_certificatepro\element\type\themelogo::sources();
-check(count($logosources) === 7,
+check(
+    count($logosources) === 7,
     'the logo element offers theme full, theme compact, four slots and the library',
-    implode(',', array_keys($logosources)));
+    implode(',', array_keys($logosources))
+);
 
 \mod_certificatepro\local\media_library::delete($mediaid);
-check(\mod_certificatepro\local\media_library::get($mediaid) === null,
-    'library picture removed cleanly');
+check(
+    \mod_certificatepro\local\media_library::get($mediaid) === null,
+    'library picture removed cleanly'
+);
 
-// ------------------------------------------------------------- privacy.
+// ----------------------------------------------------------------------------
+
+// Privacy.
 
 section('Privacy API');
 
@@ -611,7 +739,10 @@ $userlist = new \core_privacy\local\request\userlist($context, 'mod_certificatep
 check(count($userlist->get_userids()) >= 1, 'privacy provider finds users in the context');
 
 $approved = new \core_privacy\local\request\approved_contextlist(
-    $second, 'mod_certificatepro', [$context->id]);
+    $second,
+    'mod_certificatepro',
+    [$context->id]
+);
 try {
     \mod_certificatepro\privacy\provider::export_user_data($approved);
     check(true, 'privacy export runs against the real content writer');
@@ -620,11 +751,17 @@ try {
 }
 
 \mod_certificatepro\privacy\provider::delete_data_for_user($approved);
-check(!$DB->record_exists('certificatepro_issues',
-    ['certificateproid' => $cert->id, 'userid' => $second->id]),
-    'privacy deletion removes the learner issue');
+check(
+    !$DB->record_exists(
+        'certificatepro_issues',
+        ['certificateproid' => $cert->id, 'userid' => $second->id]
+    ),
+    'privacy deletion removes the learner issue'
+);
 
-// --------------------------------------- what a certificate is allowed to print.
+// ----------------------------------------------------------------------------
+
+// What a certificate is allowed to print.
 
 section('What a certificate may print about a person');
 
@@ -633,8 +770,12 @@ section('What a certificate may print about a person');
 // JSON, and a restored design carries whatever it was saved with. Without a
 // check where the value is read, asking for "password" prints the hash.
 $fieldctx = \mod_certificatepro\element\render_context::for_issue(
-    $context, $cert, $course, $learner,
-    (object) ['id' => 1, 'code' => 'X', 'snapshot' => null, 'timecreated' => time()]);
+    $context,
+    $cert,
+    $course,
+    $learner,
+    (object) ['id' => 1, 'code' => 'X', 'snapshot' => null, 'timecreated' => time()]
+);
 
 $neverprint = ['password', 'secret', 'auth', 'lastip', 'sesskey', 'policyagreed',
     'confirmed', 'deleted', 'suspended', 'mnethostid'];
@@ -648,25 +789,37 @@ foreach ($neverprint as $field) {
         $leaked[] = $field;
     }
 }
-check(empty($leaked), 'internal user columns are never printed on a certificate',
-    implode(', ', $leaked));
+check(
+    empty($leaked),
+    'internal user columns are never printed on a certificate',
+    implode(', ', $leaked)
+);
 
 $hash = (string) $DB->get_field('user', 'password', ['id' => $learner->id]);
 check($hash === '' || \mod_certificatepro\local\field_helper::user_field_value(
-    'password', $fieldctx) === '', 'the password hash in particular is never printed');
+    'password',
+    $fieldctx
+) === '', 'the password hash in particular is never printed');
 
 // The fields a design is meant to print still work.
 $printable = [];
 foreach (['firstname', 'lastname', 'city'] as $field) {
-    if (\mod_certificatepro\local\field_helper::user_field_value($field, $fieldctx) === ''
-            && !empty($learner->{$field})) {
+    if (
+        \mod_certificatepro\local\field_helper::user_field_value($field, $fieldctx) === ''
+            && !empty($learner->{$field})
+    ) {
         $printable[] = $field;
     }
 }
-check(empty($printable), 'the fields a certificate is meant to print still print',
-    implode(', ', $printable));
+check(
+    empty($printable),
+    'the fields a certificate is meant to print still print',
+    implode(', ', $printable)
+);
 
-// ------------------------------------------- what the plugin says it stores.
+// ----------------------------------------------------------------------------
+
+// What the plugin says it stores.
 
 section('The privacy declaration matches what is stored');
 
@@ -675,7 +828,8 @@ section('The privacy declaration matches what is stored');
 // declaration with the tables themselves rather than with a fixed list, so a
 // column added later cannot slip through unnoticed.
 $metadata = \mod_certificatepro\privacy\provider::get_metadata(
-    new \core_privacy\local\metadata\collection('mod_certificatepro'));
+    new \core_privacy\local\metadata\collection('mod_certificatepro')
+);
 
 $declared = [];
 foreach ($metadata->get_collection() as $item) {
@@ -707,8 +861,11 @@ foreach ($owntables as $tablename) {
     }
 }
 
-check(empty($undeclared), 'every column naming a person is declared to the privacy API',
-    implode(', ', $undeclared));
+check(
+    empty($undeclared),
+    'every column naming a person is declared to the privacy API',
+    implode(', ', $undeclared)
+);
 
 // Every label the declaration points at must actually exist.
 $missinglabels = [];
@@ -724,8 +881,11 @@ foreach ($metadata->get_collection() as $item) {
         }
     }
 }
-check(empty($missinglabels), 'every privacy description has wording behind it',
-    implode(', ', $missinglabels));
+check(
+    empty($missinglabels),
+    'every privacy description has wording behind it',
+    implode(', ', $missinglabels)
+);
 
 // Notifications are sent, so that subsystem has to be named.
 $links = [];
@@ -734,11 +894,15 @@ foreach ($metadata->get_collection() as $item) {
         $links[] = $item->get_name();
     }
 }
-check(in_array('core_message', $links, true),
+check(
+    in_array('core_message', $links, true),
     'the message subsystem is declared, because the plugin sends notifications',
-    implode(',', $links));
+    implode(',', $links)
+);
 
-// --------------------------------------------- telling the learner about it.
+// ----------------------------------------------------------------------------
+
+// Telling the learner about it.
 
 section('Notifying the learner that a certificate was issued');
 
@@ -747,8 +911,10 @@ section('Notifying the learner that a certificate was issued');
 // preferences, and the issue record carries an "emailed" flag. For a while
 // nothing sent anything, so the setting saved and did nothing.
 foreach (['issuedemailsubject', 'issuedemailbody_learner', 'issuedemailbody_staff'] as $key) {
-    check(get_string_manager()->string_exists($key, 'mod_certificatepro'),
-        'the notification wording exists: ' . $key);
+    check(
+        get_string_manager()->string_exists($key, 'mod_certificatepro'),
+        'the notification wording exists: ' . $key
+    );
 }
 
 // This box has no mail transport, so the email processor fails and takes the
@@ -784,27 +950,43 @@ $notifyuser = $DB->get_record('user', ['id' => $notifyuser->id]);
 $manual->enrol_user($instance, $notifyuser->id, $studentrole->id);
 
 $countmine = function (int $userid) use ($DB): int {
-    return $DB->count_records('notifications',
-        ['useridto' => $userid, 'component' => 'mod_certificatepro']);
+    return $DB->count_records(
+        'notifications',
+        ['useridto' => $userid, 'component' => 'mod_certificatepro']
+    );
 };
 $before = $countmine($notifyuser->id);
 $notifyissue = \mod_certificatepro\local\issue_service::issue(
-    $notifyinstance, $course, $context, $notifyuser, 0);
+    $notifyinstance,
+    $course,
+    $context,
+    $notifyuser,
+    0
+);
 $after = $countmine($notifyuser->id);
 
-check($after > $before, 'the learner is notified when their certificate is issued',
-    'notifications before ' . $before . ', after ' . $after);
+check(
+    $after > $before,
+    'the learner is notified when their certificate is issued',
+    'notifications before ' . $before . ', after ' . $after
+);
 
 $stored = $DB->get_record('certificatepro_issues', ['id' => $notifyissue->id]);
-check((int) $stored->emailed === 1, 'the issue records that it was sent',
-    'emailed = ' . $stored->emailed);
+check(
+    (int) $stored->emailed === 1,
+    'the issue records that it was sent',
+    'emailed = ' . $stored->emailed
+);
 
 $notification = $DB->get_record_sql(
     'SELECT * FROM {notifications} WHERE useridto = ? AND component = ? ORDER BY id DESC',
-    [$notifyuser->id, 'mod_certificatepro']);
-check($notification && strpos((string) $notification->fullmessage, $notifyissue->code) !== false,
+    [$notifyuser->id, 'mod_certificatepro']
+);
+check(
+    $notification && strpos((string) $notification->fullmessage, $notifyissue->code) !== false,
     'the notification carries the verification code',
-    $notification ? substr((string) $notification->fullmessage, 0, 60) : 'no notification');
+    $notification ? substr((string) $notification->fullmessage, 0, 60) : 'no notification'
+);
 
 // With the setting off, nothing is sent.
 $quietinstance = clone $cert;
@@ -824,14 +1006,19 @@ $quietuser->id = user_create_user($quietuser, false, false);
 $quietuser = $DB->get_record('user', ['id' => $quietuser->id]);
 $manual->enrol_user($instance, $quietuser->id, $studentrole->id);
 \mod_certificatepro\local\issue_service::issue($quietinstance, $course, $context, $quietuser, 0);
-check($countmine($quietuser->id) === 0,
-    'nothing is sent when the setting is off', $countmine($quietuser->id) . ' sent');
+check(
+    $countmine($quietuser->id) === 0,
+    'nothing is sent when the setting is off',
+    $countmine($quietuser->id) . ' sent'
+);
 
 if ($emailprocessor && $emailwasenabled) {
     $DB->set_field('message_processors', 'enabled', 1, ['id' => $emailprocessor->id]);
 }
 
-// ------------------------------------------------- who gets one automatically.
+// ----------------------------------------------------------------------------
+
+// Who gets one automatically.
 
 section('Who a certificate is issued to automatically');
 
@@ -842,30 +1029,45 @@ check((bool) $receivecap, 'there is a capability for receiving a certificate');
 
 $studentrolerec = $DB->get_record('role', ['shortname' => 'student']);
 $teacherrolerec = $DB->get_record('role', ['shortname' => 'editingteacher']);
-check($DB->record_exists('role_capabilities', ['roleid' => $studentrolerec->id,
+check(
+    $DB->record_exists('role_capabilities', ['roleid' => $studentrolerec->id,
     'capability' => 'mod/certificatepro:receive', 'permission' => CAP_ALLOW]),
-    'a learner may receive a certificate');
-check(!$DB->record_exists('role_capabilities', ['roleid' => $teacherrolerec->id,
+    'a learner may receive a certificate'
+);
+check(
+    !$DB->record_exists('role_capabilities', ['roleid' => $teacherrolerec->id,
     'capability' => 'mod/certificatepro:receive', 'permission' => CAP_ALLOW]),
-    'an editing teacher may not receive a certificate');
+    'an editing teacher may not receive a certificate'
+);
 
 rebuild_course_cache($course->id, true);
 $candidates = \mod_certificatepro\task\issue_certificates::candidates($course, $cm, $context);
 
-check(array_key_exists($learner->id, $candidates),
-    'the learner is a candidate', implode(',', array_keys($candidates)));
-check(!array_key_exists($teacher->id, $candidates),
-    'the teacher is not a candidate, though she can open the activity');
+check(
+    array_key_exists($learner->id, $candidates),
+    'the learner is a candidate',
+    implode(',', array_keys($candidates))
+);
+check(
+    !array_key_exists($teacher->id, $candidates),
+    'the teacher is not a candidate, though she can open the activity'
+);
 
 // A withdrawn learner keeps the certificate they already hold, but must not be
 // handed a new one.
 $manualplugin = enrol_get_plugin('manual');
-$enrolinstance = $DB->get_record('enrol',
-    ['courseid' => $course->id, 'enrol' => 'manual'], '*', MUST_EXIST);
+$enrolinstance = $DB->get_record(
+    'enrol',
+    ['courseid' => $course->id, 'enrol' => 'manual'],
+    '*',
+    MUST_EXIST
+);
 $manualplugin->update_user_enrol($enrolinstance, $learner->id, ENROL_USER_SUSPENDED);
 $suspendedlist = \mod_certificatepro\task\issue_certificates::candidates($course, $cm, $context);
-check(!array_key_exists($learner->id, $suspendedlist),
-    'a learner whose enrolment is suspended is not a candidate');
+check(
+    !array_key_exists($learner->id, $suspendedlist),
+    'a learner whose enrolment is suspended is not a candidate'
+);
 $manualplugin->update_user_enrol($enrolinstance, $learner->id, ENROL_USER_ACTIVE);
 
 // A restriction aimed at particular people takes them out too. It has to be a
@@ -884,17 +1086,23 @@ $restriction = json_encode([
 $DB->set_field('course_modules', 'availability', $restriction, ['id' => $cm->id]);
 rebuild_course_cache($course->id, true);
 $restricted = \mod_certificatepro\task\issue_certificates::candidates($course, $cm, $context);
-check(!array_key_exists($learner->id, $restricted),
+check(
+    !array_key_exists($learner->id, $restricted),
     'a learner the access restrictions exclude is not a candidate',
-    count($restricted) . ' still listed');
+    count($restricted) . ' still listed'
+);
 $DB->set_field('course_modules', 'availability', null, ['id' => $cm->id]);
 rebuild_course_cache($course->id, true);
 
 $restored = \mod_certificatepro\task\issue_certificates::candidates($course, $cm, $context);
-check(array_key_exists($learner->id, $restored),
-    'and is a candidate again once the restriction is lifted');
+check(
+    array_key_exists($learner->id, $restored),
+    'and is a candidate again once the restriction is lifted'
+);
 
-// ------------------------------------------------------ pass and fail wording.
+// ----------------------------------------------------------------------------
+
+// Pass and fail wording.
 
 section('The wording on a pass or fail result');
 
@@ -904,21 +1112,33 @@ section('The wording on a pass or fail result');
 $wordmethod = new ReflectionMethod(\mod_certificatepro\local\grade_helper::class, 'word');
 $wordmethod->setAccessible(true);
 
-check($wordmethod->invoke(null, ['pass' => '', 'fail' => ''], 'pass')
+check(
+    $wordmethod->invoke(null, ['pass' => '', 'fail' => ''], 'pass')
     === get_string('gradepassdefault', 'mod_certificatepro'),
-    'an empty pass wording falls back to the default word');
-check($wordmethod->invoke(null, ['pass' => '  ', 'fail' => '  '], 'fail')
+    'an empty pass wording falls back to the default word'
+);
+check(
+    $wordmethod->invoke(null, ['pass' => '  ', 'fail' => '  '], 'fail')
     === get_string('gradefaildefault', 'mod_certificatepro'),
-    'wording that is only spaces falls back too');
-check($wordmethod->invoke(null, [], 'pass')
+    'wording that is only spaces falls back too'
+);
+check(
+    $wordmethod->invoke(null, [], 'pass')
     === get_string('gradepassdefault', 'mod_certificatepro'),
-    'missing wording falls back as well');
-check($wordmethod->invoke(null, ['pass' => 'Competent'], 'pass') === 'Competent',
-    'wording that was actually set is used');
-check($wordmethod->invoke(null, ['pass' => '  Competent  '], 'pass') === 'Competent',
-    'and is trimmed');
+    'missing wording falls back as well'
+);
+check(
+    $wordmethod->invoke(null, ['pass' => 'Competent'], 'pass') === 'Competent',
+    'wording that was actually set is used'
+);
+check(
+    $wordmethod->invoke(null, ['pass' => '  Competent  '], 'pass') === 'Competent',
+    'and is trimmed'
+);
 
-// ------------------------------------------------------- the time criterion.
+// ----------------------------------------------------------------------------
+
+// The time criterion.
 
 section('The minimum time criterion');
 
@@ -944,17 +1164,28 @@ $fresh = $DB->get_record('user', ['id' => $fresh->id]);
 $manual->enrol_user($instance, $fresh->id, $studentrole->id);
 
 $timereasons = \mod_certificatepro\local\issue_service::unmet_criteria(
-    $timed, $fresh, $course, $cm);
+    $timed,
+    $fresh,
+    $course,
+    $cm
+);
 $timetext = implode(' | ', $timereasons);
 
 check(count($timereasons) >= 1, 'a ten minute requirement is unmet by a new learner');
-check(strpos($timetext, format_time(10 * MINSECS)) !== false,
+check(
+    strpos($timetext, format_time(10 * MINSECS)) !== false,
     'the learner is told ten minutes, which is what was asked for',
-    $timetext . '  (expected ' . format_time(10 * MINSECS) . ')');
-check(strpos($timetext, format_time(10 * MINSECS * MINSECS)) === false,
-    'and is not told ten hours', $timetext);
+    $timetext . '  (expected ' . format_time(10 * MINSECS) . ')'
+);
+check(
+    strpos($timetext, format_time(10 * MINSECS * MINSECS)) === false,
+    'and is not told ten hours',
+    $timetext
+);
 
-// ------------------------------------------------ guards on the issue paths.
+// ----------------------------------------------------------------------------
+
+// Guards on the issue paths.
 
 section('Guards on issuing and revoking');
 
@@ -989,8 +1220,10 @@ $hiddentask = new \mod_certificatepro\task\issue_certificates();
 ob_start();
 $hiddentask->execute();
 ob_end_clean();
-check(\mod_certificatepro\local\issue_service::get_issue((int) $cert->id,
-    (int) $waiting->id) === null, 'a hidden activity issues nothing automatically');
+check(\mod_certificatepro\local\issue_service::get_issue(
+    (int) $cert->id,
+    (int) $waiting->id
+) === null, 'a hidden activity issues nothing automatically');
 
 $DB->set_field('course_modules', 'visible', 1, ['id' => $cm->id]);
 rebuild_course_cache($course->id, true);
@@ -1001,31 +1234,43 @@ $visibletask = new \mod_certificatepro\task\issue_certificates();
 ob_start();
 $visibletask->execute();
 ob_end_clean();
-check(\mod_certificatepro\local\issue_service::get_issue((int) $cert->id,
-    (int) $waiting->id) !== null, 'and does issue once it is visible again');
+check(\mod_certificatepro\local\issue_service::get_issue(
+    (int) $cert->id,
+    (int) $waiting->id
+) !== null, 'and does issue once it is visible again');
 
 // Opening the page is not the same as being a recipient: the view path has to
 // check the capability too, not only the scheduled task.
 $viewsource = file_get_contents($CFG->dirroot . '/mod/certificatepro/view.php');
-check(strpos($viewsource, "'mod/certificatepro:receive'") !== false,
-    'opening the activity only issues to someone who may receive one');
+check(
+    strpos($viewsource, "'mod/certificatepro:receive'") !== false,
+    'opening the activity only issues to someone who may receive one'
+);
 
 // The setting that says certificates here are never withdrawn has to be
 // enforced where the record is written, not only where the button is drawn.
 $reportsource = file_get_contents($CFG->dirroot . '/mod/certificatepro/report.php');
 $revokeaction = strstr($reportsource, "\$action === 'revoke'");
 $revokeaction = $revokeaction ? substr($revokeaction, 0, 1200) : '';
-check(strpos($revokeaction, 'revocationallowed') !== false,
-    'revoking checks the activity setting, not just the button');
+check(
+    strpos($revokeaction, 'revocationallowed') !== false,
+    'revoking checks the activity setting, not just the button'
+);
 
 $issueaction = strstr($reportsource, "\$action === 'issue'");
 $issueaction = $issueaction ? substr($issueaction, 0, 1200) : '';
-check(strpos($issueaction, 'is_enrolled') !== false,
-    'issuing by hand checks the person is a recipient of this activity');
-check(strpos($issueaction, "'deleted' => 0") !== false,
-    'issuing by hand will not pick a deleted user');
+check(
+    strpos($issueaction, 'is_enrolled') !== false,
+    'issuing by hand checks the person is a recipient of this activity'
+);
+check(
+    strpos($issueaction, "'deleted' => 0") !== false,
+    'issuing by hand will not pick a deleted user'
+);
 
-// ------------------------------------------------ the activity settings form.
+// ----------------------------------------------------------------------------
+
+// The activity settings form.
 
 section('The activity settings form');
 
@@ -1064,7 +1309,9 @@ $COURSE = $previouscourse;
 check($formerror === '', 'the activity settings form builds without throwing', $formerror);
 check($formfields > 20, 'the settings form renders its fields', $formfields . ' found');
 
-// ------------------------------------------- serials across a course restore.
+// ----------------------------------------------------------------------------
+
+// Serials across a course restore.
 
 section('Serial numbers across a course restore');
 
@@ -1100,37 +1347,64 @@ foreach ([1, 2, 3] as $n) {
     ]);
 }
 
-check(!$DB->record_exists('certificatepro_serials', ['scope' => 'instance_' . $cert->id]),
-    'a restored activity starts with no serial counter');
+check(
+    !$DB->record_exists('certificatepro_serials', ['scope' => 'instance_' . $cert->id]),
+    'a restored activity starts with no serial counter'
+);
 
 $aligned = \mod_certificatepro\local\issue_service::realign_serial_counter((int) $cert->id);
-check($aligned === 3, 'the counter is realigned to the highest restored serial',
-    'got ' . $aligned);
+check(
+    $aligned === 3,
+    'the counter is realigned to the highest restored serial',
+    'got ' . $aligned
+);
 
 [$nextserial, $nextnumber] = \mod_certificatepro\local\issue_service::next_serial(
-    'VRF-', 6, 'instance_' . $cert->id);
-check($nextnumber === 4, 'the next serial continues past the restored ones',
-    'got ' . $nextnumber);
-check(!$DB->record_exists('certificatepro_issues',
-    ['certificateproid' => $cert->id, 'serial' => $nextserial]),
-    'the next serial is not one already issued', $nextserial);
+    'VRF-',
+    6,
+    'instance_' . $cert->id
+);
+check(
+    $nextnumber === 4,
+    'the next serial continues past the restored ones',
+    'got ' . $nextnumber
+);
+check(
+    !$DB->record_exists(
+        'certificatepro_issues',
+        ['certificateproid' => $cert->id, 'serial' => $nextserial]
+    ),
+    'the next serial is not one already issued',
+    $nextserial
+);
 
 // Realigning twice must not move a counter that is already ahead.
 $DB->set_field('certificatepro_serials', 'counter', 99, ['scope' => 'instance_' . $cert->id]);
 \mod_certificatepro\local\issue_service::realign_serial_counter((int) $cert->id);
-check((int) $DB->get_field('certificatepro_serials', 'counter',
-    ['scope' => 'instance_' . $cert->id]) === 99,
-    'realigning never moves a counter backwards');
+check(
+    (int) $DB->get_field(
+        'certificatepro_serials',
+        'counter',
+        ['scope' => 'instance_' . $cert->id]
+    ) === 99,
+    'realigning never moves a counter backwards'
+);
 
 // An activity restored without user data has nothing to derive from.
 $DB->delete_records('certificatepro_issues', ['certificateproid' => $cert->id]);
 $DB->delete_records('certificatepro_serials', ['scope' => 'instance_' . $cert->id]);
-check(\mod_certificatepro\local\issue_service::realign_serial_counter((int) $cert->id) === 0,
-    'an activity restored without certificates keeps no counter');
-check(!$DB->record_exists('certificatepro_serials', ['scope' => 'instance_' . $cert->id]),
-    'no counter row is invented for an activity with no certificates');
+check(
+    \mod_certificatepro\local\issue_service::realign_serial_counter((int) $cert->id) === 0,
+    'an activity restored without certificates keeps no counter'
+);
+check(
+    !$DB->record_exists('certificatepro_serials', ['scope' => 'instance_' . $cert->id]),
+    'no counter row is invented for an activity with no certificates'
+);
 
-// ------------------------------------------- faces a publisher does not offer.
+// ----------------------------------------------------------------------------
+
+// Faces a publisher does not offer.
 
 section('Fonts: faces the publisher does not offer');
 
@@ -1140,19 +1414,31 @@ $previousunavailable = get_config('mod_certificatepro', 'gfontsunavailablefaces'
 set_config('gfontsunavailablefaces', '', 'mod_certificatepro');
 
 $cairo = \mod_certificatepro\local\font\google_fonts::unavailable_faces('Cairo');
-check(in_array('I', $cairo, true) && in_array('BI', $cairo, true),
-    'Cairo is known to publish no italic', implode(',', $cairo));
-check(!in_array('', $cairo, true) && !in_array('B', $cairo, true),
-    'Cairo is not thought to be missing its regular or bold');
-check(\mod_certificatepro\local\font\google_fonts::unavailable_faces('Lato') === [],
-    'a family that publishes all four faces reports none unavailable');
-check(\mod_certificatepro\local\font\google_fonts::unavailable_faces('') === [],
-    'an empty family name is handled');
+check(
+    in_array('I', $cairo, true) && in_array('BI', $cairo, true),
+    'Cairo is known to publish no italic',
+    implode(',', $cairo)
+);
+check(
+    !in_array('', $cairo, true) && !in_array('B', $cairo, true),
+    'Cairo is not thought to be missing its regular or bold'
+);
+check(
+    \mod_certificatepro\local\font\google_fonts::unavailable_faces('Lato') === [],
+    'a family that publishes all four faces reports none unavailable'
+);
+check(
+    \mod_certificatepro\local\font\google_fonts::unavailable_faces('') === [],
+    'an empty family name is handled'
+);
 
 foreach (\mod_certificatepro\local\font\google_fonts::preset_status() as $statusrow) {
     if (!array_key_exists('unavailable', $statusrow)) {
-        check(false, 'every status row says which faces are unavailable',
-            $statusrow['family']);
+        check(
+            false,
+            'every status row says which faces are unavailable',
+            $statusrow['family']
+        );
         break;
     }
 }
@@ -1160,17 +1446,26 @@ check(true, 'every status row says which faces are unavailable');
 
 // What an install found outranks the bundled table, in both directions.
 set_config('gfontsunavailablefaces', json_encode(['cairo' => []]), 'mod_certificatepro');
-check(\mod_certificatepro\local\font\google_fonts::unavailable_faces('Cairo') === [],
-    'a family that gains a face upstream repairs its own record');
+check(
+    \mod_certificatepro\local\font\google_fonts::unavailable_faces('Cairo') === [],
+    'a family that gains a face upstream repairs its own record'
+);
 
 set_config('gfontsunavailablefaces', json_encode(['lato' => ['BI']]), 'mod_certificatepro');
-check(\mod_certificatepro\local\font\google_fonts::unavailable_faces('Lato') === ['BI'],
-    'a family outside the bundled table learns from its own install');
+check(
+    \mod_certificatepro\local\font\google_fonts::unavailable_faces('Lato') === ['BI'],
+    'a family outside the bundled table learns from its own install'
+);
 
-set_config('gfontsunavailablefaces', $previousunavailable === false ? '' : $previousunavailable,
-    'mod_certificatepro');
+set_config(
+    'gfontsunavailablefaces',
+    $previousunavailable === false ? '' : $previousunavailable,
+    'mod_certificatepro'
+);
 
-// ------------------------------------------------------------- teardown.
+// ----------------------------------------------------------------------------
+
+// Teardown.
 
 section('Deleting the activity');
 
@@ -1179,22 +1474,33 @@ $remaining = $DB->count_records('certificatepro_issues', ['certificateproid' => 
 // Moodle 5.2 deprecated course_delete_module() in favour of the course format
 // actions. Both are called here because this script has to run unchanged on the
 // versions the plugin supports, and the older ones have no formatactions class.
-if (class_exists('\\core_courseformat\\formatactions')
-        && method_exists('\\core_courseformat\\local\\cmactions', 'delete')) {
+if (
+    class_exists('\\core_courseformat\\formatactions')
+        && method_exists('\\core_courseformat\\local\\cmactions', 'delete')
+) {
     \core_courseformat\formatactions::cm($cm->course)->delete($cm->id);
 } else {
     course_delete_module($cm->id);
 }
 
 check(!$DB->record_exists('certificatepro', ['id' => $cert->id]), 'activity row deleted');
-check(!$DB->record_exists('certificatepro_issues', ['certificateproid' => $cert->id]),
-    'issues deleted with the activity', $remaining . ' existed before');
-check(!$DB->record_exists('certificatepro_templates', ['id' => $cert->templateid]),
-    'design deleted with the activity');
-check(!$DB->record_exists('certificatepro_pages', ['templateid' => $cert->templateid]),
-    'pages deleted with the design');
+check(
+    !$DB->record_exists('certificatepro_issues', ['certificateproid' => $cert->id]),
+    'issues deleted with the activity',
+    $remaining . ' existed before'
+);
+check(
+    !$DB->record_exists('certificatepro_templates', ['id' => $cert->templateid]),
+    'design deleted with the activity'
+);
+check(
+    !$DB->record_exists('certificatepro_pages', ['templateid' => $cert->templateid]),
+    'pages deleted with the design'
+);
 
-// -------------------------------------------------------------- summary.
+// ----------------------------------------------------------------------------
+
+// Summary.
 
 cli_writeln('');
 cli_writeln(str_repeat('-', 70));

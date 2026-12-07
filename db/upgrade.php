@@ -22,8 +22,6 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Execute the Certificate Pro upgrade from the given old version.
  *
@@ -141,14 +139,30 @@ function xmldb_certificatepro_upgrade($oldversion) {
         // gives, and for the same reason — it cannot be redrawn.
         $table = new xmldb_table('certificatepro_backgrounds');
 
-        $field = new xmldb_field('palettejson', XMLDB_TYPE_TEXT, null, null, null, null, null,
-            'palette');
+        $field = new xmldb_field(
+            'palettejson',
+            XMLDB_TYPE_TEXT,
+            null,
+            null,
+            null,
+            null,
+            null,
+            'palette'
+        );
         if (!$dbman->field_exists($table, $field)) {
             $dbman->add_field($table, $field);
         }
 
-        $field = new xmldb_field('seed', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0',
-            'palettejson');
+        $field = new xmldb_field(
+            'seed',
+            XMLDB_TYPE_INTEGER,
+            '10',
+            null,
+            XMLDB_NOTNULL,
+            null,
+            '0',
+            'palettejson'
+        );
         if (!$dbman->field_exists($table, $field)) {
             $dbman->add_field($table, $field);
         }

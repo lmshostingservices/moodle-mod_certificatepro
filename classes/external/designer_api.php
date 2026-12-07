@@ -239,8 +239,11 @@ class designer_api extends external_api {
                 continue;
             }
 
-            [$width, $height] = self::allowed_size($onpage[$elementid],
-                (float) $element['width'], (float) $element['height']);
+            [$width, $height] = self::allowed_size(
+                $onpage[$elementid],
+                (float) $element['width'],
+                (float) $element['height']
+            );
 
             $template->move_element($elementid, [
                 'posx' => $element['posx'],
@@ -299,8 +302,11 @@ class designer_api extends external_api {
      * @param \stdClass[] $before the page's elements as they were stored before the save
      * @return array one entry per redrawn element, each with its id, markup and fit
      */
-    protected static function redraw_reshaped(template $template, \stdClass $page,
-            array $before): array {
+    protected static function redraw_reshaped(
+        template $template,
+        \stdClass $page,
+        array $before
+    ): array {
         global $DB;
 
         $after = $DB->get_records('certificatepro_elements', ['pageid' => (int) $page->id]);
@@ -350,8 +356,9 @@ class designer_api extends external_api {
             'saved' => new external_value(PARAM_INT, 'How many elements were saved'),
             'revision' => new external_value(PARAM_INT, 'The design revision after saving'),
             'elements' => new external_value(
-                PARAM_RAW, // pipeline-ignore: PARAM_RAW - JSON, decoded by caller
-                'The elements the save reshaped, redrawn, as JSON'),
+                PARAM_RAW, // Pipeline-ignore: PARAM_RAW - JSON, decoded by caller.
+                'The elements the save reshaped, redrawn, as JSON'
+            ),
         ]);
     }
 
@@ -378,8 +385,12 @@ class designer_api extends external_api {
      * @param string $zoneid the zone to dock into
      * @return array
      */
-    public static function add_element(int $templateid, int $pageid, string $elementtype,
-            string $zoneid = ''): array {
+    public static function add_element(
+        int $templateid,
+        int $pageid,
+        string $elementtype,
+        string $zoneid = ''
+    ): array {
         global $DB;
 
         $params = self::validate_parameters(self::add_element_parameters(), [
@@ -393,8 +404,12 @@ class designer_api extends external_api {
         $page = self::require_page($template, $params['pageid']);
 
         if (!\mod_certificatepro\element\registry::exists($params['elementtype'])) {
-            throw new \moodle_exception('errorunknownelement', 'mod_certificatepro', '',
-                $params['elementtype']);
+            throw new \moodle_exception(
+                'errorunknownelement',
+                'mod_certificatepro',
+                '',
+                $params['elementtype']
+            );
         }
 
         $elementid = $template->add_element(
@@ -421,8 +436,9 @@ class designer_api extends external_api {
     public static function add_element_returns(): external_single_structure {
         return new external_single_structure([
             'element' => new external_value(
-                PARAM_RAW, // pipeline-ignore: PARAM_RAW - JSON, decoded by caller
-                'The new element as JSON'),
+                PARAM_RAW, // Pipeline-ignore: PARAM_RAW - JSON, decoded by caller.
+                'The new element as JSON'
+            ),
         ]);
     }
 
@@ -449,8 +465,11 @@ class designer_api extends external_api {
      * @param array $elementids the elements to copy
      * @return array
      */
-    public static function duplicate_elements(int $templateid, int $pageid,
-            array $elementids): array {
+    public static function duplicate_elements(
+        int $templateid,
+        int $pageid,
+        array $elementids
+    ): array {
         global $DB;
 
         $params = self::validate_parameters(self::duplicate_elements_parameters(), [
@@ -471,8 +490,10 @@ class designer_api extends external_api {
         $created = [];
 
         foreach ($params['elementids'] as $elementid) {
-            $record = $DB->get_record('certificatepro_elements',
-                ['id' => $elementid, 'pageid' => $params['pageid']]);
+            $record = $DB->get_record(
+                'certificatepro_elements',
+                ['id' => $elementid, 'pageid' => $params['pageid']]
+            );
             if (!$record) {
                 continue;
             }
@@ -487,8 +508,14 @@ class designer_api extends external_api {
             $newid = (int) $DB->insert_record('certificatepro_elements', $copy);
 
             foreach ($areas as $area) {
-                $files = $fs->get_area_files($template->get_context()->id, 'mod_certificatepro',
-                    $area, (int) $record->id, 'id', false);
+                $files = $fs->get_area_files(
+                    $template->get_context()->id,
+                    'mod_certificatepro',
+                    $area,
+                    (int) $record->id,
+                    'id',
+                    false
+                );
                 foreach ($files as $file) {
                     $fs->create_file_from_storedfile(['itemid' => $newid], $file);
                 }
@@ -511,8 +538,9 @@ class designer_api extends external_api {
     public static function duplicate_elements_returns(): external_single_structure {
         return new external_single_structure([
             'elements' => new external_value(
-                PARAM_RAW, // pipeline-ignore: PARAM_RAW - JSON, decoded by caller
-                'The new elements as JSON'),
+                PARAM_RAW, // Pipeline-ignore: PARAM_RAW - JSON, decoded by caller.
+                'The new elements as JSON'
+            ),
         ]);
     }
 
@@ -552,8 +580,8 @@ class designer_api extends external_api {
             'pageid' => PARAM_INT,
             'element' => PARAM_ALPHANUMEXT,
             'name' => PARAM_TEXT,
-            'data' => PARAM_RAW, // pipeline-ignore: PARAM_RAW - JSON, decoded and re-encoded below.
-            'style' => PARAM_RAW, // pipeline-ignore: PARAM_RAW - JSON, decoded and re-encoded below.
+            'data' => PARAM_RAW, // Pipeline-ignore: PARAM_RAW - JSON, decoded and re-encoded below.
+            'style' => PARAM_RAW, // Pipeline-ignore: PARAM_RAW - JSON, decoded and re-encoded below.
             'posx' => PARAM_FLOAT,
             'posy' => PARAM_FLOAT,
             'width' => PARAM_FLOAT,
@@ -629,8 +657,9 @@ class designer_api extends external_api {
         return new external_single_structure([
             'deleted' => new external_value(PARAM_INT, 'How many elements were deleted'),
             'elements' => new external_value(
-                PARAM_RAW, // pipeline-ignore: PARAM_RAW - JSON, handed straight back to restore_elements
-                'The deleted elements as JSON, in the shape restore_elements takes'),
+                PARAM_RAW, // Pipeline-ignore: PARAM_RAW - JSON, handed straight back to restore_elements.
+                'The deleted elements as JSON, in the shape restore_elements takes'
+            ),
         ]);
     }
 
@@ -643,8 +672,9 @@ class designer_api extends external_api {
         return new external_function_parameters([
             'templateid' => new external_value(PARAM_INT, 'The design being edited'),
             'payload' => new external_value(
-                PARAM_RAW, // pipeline-ignore: PARAM_RAW - JSON, cleaned field by field below
-                'The elements to put back, as returned by delete_elements'),
+                PARAM_RAW, // Pipeline-ignore: PARAM_RAW - JSON, cleaned field by field below.
+                'The elements to put back, as returned by delete_elements'
+            ),
         ]);
     }
 
@@ -697,8 +727,10 @@ class designer_api extends external_api {
         // configuration instead of as a string the element cannot read.
         foreach (['data', 'style'] as $field) {
             $decoded = json_decode((string) $record->{$field}, true);
-            $record->{$field} = json_encode(is_array($decoded) ? $decoded : [],
-                JSON_PRESERVE_ZERO_FRACTION);
+            $record->{$field} = json_encode(
+                is_array($decoded) ? $decoded : [],
+                JSON_PRESERVE_ZERO_FRACTION
+            );
         }
 
         if ($record->name === '') {
@@ -807,8 +839,9 @@ class designer_api extends external_api {
         return new external_single_structure([
             'restored' => new external_value(PARAM_INT, 'How many elements came back'),
             'elements' => new external_value(
-                PARAM_RAW, // pipeline-ignore: PARAM_RAW - JSON, decoded by caller
-                'The restored elements as JSON, carrying their new ids'),
+                PARAM_RAW, // Pipeline-ignore: PARAM_RAW - JSON, decoded by caller.
+                'The restored elements as JSON, carrying their new ids'
+            ),
         ]);
     }
 
@@ -824,12 +857,24 @@ class designer_api extends external_api {
             'prompt' => new external_value(PARAM_TEXT, 'What the author asked for'),
             'style' => new external_value(PARAM_ALPHANUMEXT, 'The style to draw or take guidance from'),
             'orientation' => new external_value(PARAM_ALPHA, 'L or P'),
-            'seed' => new external_value(PARAM_INT, 'A number that varies the composition',
-                VALUE_DEFAULT, 1),
-            'intensity' => new external_value(PARAM_FLOAT, 'How bold the artwork should be',
-                VALUE_DEFAULT, 0.5),
-            'usemodel' => new external_value(PARAM_BOOL, 'Whether a model may be asked',
-                VALUE_DEFAULT, true),
+            'seed' => new external_value(
+                PARAM_INT,
+                'A number that varies the composition',
+                VALUE_DEFAULT,
+                1
+            ),
+            'intensity' => new external_value(
+                PARAM_FLOAT,
+                'How bold the artwork should be',
+                VALUE_DEFAULT,
+                0.5
+            ),
+            'usemodel' => new external_value(
+                PARAM_BOOL,
+                'Whether a model may be asked',
+                VALUE_DEFAULT,
+                true
+            ),
         ]);
     }
 
@@ -846,9 +891,16 @@ class designer_api extends external_api {
      * @param bool $usemodel whether a model may be asked
      * @return array
      */
-    public static function generate_artwork(int $templateid, string $name, string $prompt,
-            string $style, string $orientation, int $seed = 1, float $intensity = 0.5,
-            bool $usemodel = true): array {
+    public static function generate_artwork(
+        int $templateid,
+        string $name,
+        string $prompt,
+        string $style,
+        string $orientation,
+        int $seed = 1,
+        float $intensity = 0.5,
+        bool $usemodel = true
+    ): array {
         $params = self::validate_parameters(self::generate_artwork_parameters(), [
             'templateid' => $templateid,
             'name' => $name,
@@ -900,7 +952,7 @@ class designer_api extends external_api {
     public static function generate_artwork_returns(): external_single_structure {
         return new external_single_structure([
             'id' => new external_value(PARAM_INT, 'The stored artwork id'),
-            'svg' => new external_value(PARAM_RAW, 'The artwork as SVG'), // pipeline-ignore: PARAM_RAW - sanitised SVG
+            'svg' => new external_value(PARAM_RAW, 'The artwork as SVG'), // Pipeline-ignore: PARAM_RAW - sanitised SVG.
             'source' => new external_value(PARAM_ALPHANUMEXT, 'Which route produced it'),
             'notice' => new external_value(PARAM_TEXT, 'A message for the author, or empty'),
         ]);
@@ -953,8 +1005,12 @@ class designer_api extends external_api {
      * @param string $pagesize a key from the page size catalogue
      * @return array
      */
-    public static function set_page_geometry(int $templateid, int $pageid, string $orientation,
-            string $pagesize): array {
+    public static function set_page_geometry(
+        int $templateid,
+        int $pageid,
+        string $orientation,
+        string $pagesize
+    ): array {
         $params = self::validate_parameters(self::set_page_geometry_parameters(), [
             'templateid' => $templateid,
             'pageid' => $pageid,
@@ -983,8 +1039,9 @@ class designer_api extends external_api {
     public static function set_page_geometry_returns(): external_single_structure {
         return new external_single_structure([
             'page' => new external_value(
-                PARAM_RAW, // pipeline-ignore: PARAM_RAW - JSON, decoded by caller
-                'The reshaped page as JSON'),
+                PARAM_RAW, // Pipeline-ignore: PARAM_RAW - JSON, decoded by caller.
+                'The reshaped page as JSON'
+            ),
         ]);
     }
 
@@ -1020,7 +1077,8 @@ class designer_api extends external_api {
 
         return [
             'design' => json_encode($template->export_for_designer(
-                self::preview_context($template))),
+                self::preview_context($template)
+            )),
         ];
     }
 
@@ -1032,8 +1090,9 @@ class designer_api extends external_api {
     public static function reset_design_returns(): external_single_structure {
         return new external_single_structure([
             'design' => new external_value(
-                PARAM_RAW, // pipeline-ignore: PARAM_RAW - JSON, decoded by caller
-                'The rebuilt design as JSON'),
+                PARAM_RAW, // Pipeline-ignore: PARAM_RAW - JSON, decoded by caller.
+                'The rebuilt design as JSON'
+            ),
         ]);
     }
 }

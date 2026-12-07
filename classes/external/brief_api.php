@@ -108,8 +108,9 @@ class brief_api extends library_base {
                 'options' => new external_multiple_structure(
                     new external_single_structure([
                         'value' => new external_value(
-                            PARAM_RAW, // pipeline-ignore: PARAM_RAW - opaque catalogue id
-                            'The option value'),
+                            PARAM_RAW, // Pipeline-ignore: PARAM_RAW - opaque catalogue id.
+                            'The option value'
+                        ),
                         'label' => new external_value(PARAM_TEXT, 'The option text'),
                         'selected' => new external_value(PARAM_BOOL, 'Whether it is the default'),
                     ])
@@ -135,8 +136,12 @@ class brief_api extends library_base {
             foreach (($field['options'] ?? []) ?: [] as $value => $text) {
                 $options[] = [
                     'value' => (string) $value,
-                    'label' => self::option_label($field, $prefix . $name . '_' . $value,
-                        (string) $value, (string) $text),
+                    'label' => self::option_label(
+                        $field,
+                        $prefix . $name . '_' . $value,
+                        (string) $value,
+                        (string) $text
+                    ),
                     'selected' => is_array($default)
                         ? in_array($value, $default, true)
                         : ($value === $default),
@@ -179,11 +184,19 @@ class brief_api extends library_base {
      * @param string $english the catalogue's own English, possibly empty
      * @return string
      */
-    protected static function option_label(array $field, string $fallbackkey, string $value,
-            string $english): string {
+    protected static function option_label(
+        array $field,
+        string $fallbackkey,
+        string $value,
+        string $english
+    ): string {
         foreach ([$field['prefix'] ?? '', $field['altprefix'] ?? ''] as $prefix) {
-            if ($prefix !== '' && get_string_manager()->string_exists($prefix . $value,
-                    'mod_certificatepro')) {
+            if (
+                $prefix !== '' && get_string_manager()->string_exists(
+                    $prefix . $value,
+                    'mod_certificatepro'
+                )
+            ) {
                 return get_string($prefix . $value, 'mod_certificatepro');
             }
         }
@@ -193,7 +206,6 @@ class brief_api extends library_base {
 
     // ------------------------------------------------------------------
     // The artwork wizard.
-    // ------------------------------------------------------------------
 
     /**
      * Parameters for reading the artwork questions.
@@ -221,8 +233,10 @@ class brief_api extends library_base {
 
         return [
             'questions' => self::questions(artwork_brief::fields(), 'briefopt_'),
-            'canusemodel' => has_capability('mod/certificatepro:generateartwork',
-                $template->get_context()),
+            'canusemodel' => has_capability(
+                'mod/certificatepro:generateartwork',
+                $template->get_context()
+            ),
         ];
     }
 
@@ -234,8 +248,10 @@ class brief_api extends library_base {
     public static function get_artwork_brief_returns(): external_single_structure {
         return new external_single_structure([
             'questions' => self::questions_structure(),
-            'canusemodel' => new external_value(PARAM_BOOL,
-                'Whether this author may ask a model for artwork'),
+            'canusemodel' => new external_value(
+                PARAM_BOOL,
+                'Whether this author may ask a model for artwork'
+            ),
         ]);
     }
 
@@ -272,7 +288,8 @@ class brief_api extends library_base {
         $page = self::require_page($template, 0);
 
         $brief = artwork_brief::from_input(
-            self::collect($params['answers'], artwork_brief::fields()));
+            self::collect($params['answers'], artwork_brief::fields())
+        );
         $style = $brief->to_procedural_style();
         $entry = background_library::styles()[$style] ?? null;
 
@@ -282,8 +299,13 @@ class brief_api extends library_base {
                 ? $style
                 : self::label('bgstyle_' . $style, $entry['name']),
             'summary' => $brief->summary(),
-            'svg' => background_library::svg($style, $template->get_palette(),
-                (float) $page->width, (float) $page->height, 7),
+            'svg' => background_library::svg(
+                $style,
+                $template->get_palette(),
+                (float) $page->width,
+                (float) $page->height,
+                7
+            ),
         ];
     }
 
@@ -297,7 +319,7 @@ class brief_api extends library_base {
             'style' => new external_value(PARAM_ALPHANUMEXT, 'The matched procedural style'),
             'stylename' => new external_value(PARAM_TEXT, 'Its display name'),
             'summary' => new external_value(PARAM_TEXT, 'What the brief asked for'),
-            'svg' => new external_value(PARAM_RAW, 'The preview as SVG'), // pipeline-ignore: PARAM_RAW - sanitised SVG
+            'svg' => new external_value(PARAM_RAW, 'The preview as SVG'), // Pipeline-ignore: PARAM_RAW - sanitised SVG.
         ]);
     }
 
@@ -311,11 +333,18 @@ class brief_api extends library_base {
             'templateid' => new external_value(PARAM_INT, 'The design being edited'),
             'pageid' => new external_value(PARAM_INT, 'The page to place it on'),
             'answers' => self::answers_structure(),
-            'usemodel' => new external_value(PARAM_BOOL, 'Whether a model may be asked',
-                VALUE_DEFAULT, true),
-            'variant' => new external_value(PARAM_TEXT, // style~seed; decode_variant() keeps only tokens the catalogue knows
+            'usemodel' => new external_value(
+                PARAM_BOOL,
+                'Whether a model may be asked',
+                VALUE_DEFAULT,
+                true
+            ),
+            'variant' => new external_value(
+                PARAM_TEXT, // Style~seed: decode_variant() keeps only tokens the catalogue knows.
                 'The variant the author picked, or an empty string for the brief itself',
-                VALUE_DEFAULT, ''),
+                VALUE_DEFAULT,
+                ''
+            ),
         ]);
     }
 
@@ -334,8 +363,13 @@ class brief_api extends library_base {
      * @param string $variant the chosen variant key, or an empty string
      * @return array
      */
-    public static function apply_artwork_brief(int $templateid, int $pageid, array $answers,
-            bool $usemodel = true, string $variant = ''): array {
+    public static function apply_artwork_brief(
+        int $templateid,
+        int $pageid,
+        array $answers,
+        bool $usemodel = true,
+        string $variant = ''
+    ): array {
         $params = self::validate_parameters(self::apply_artwork_brief_parameters(), [
             'templateid' => $templateid,
             'pageid' => $pageid,
@@ -351,7 +385,8 @@ class brief_api extends library_base {
         require_capability('mod/certificatepro:generateartwork', $context);
 
         $brief = artwork_brief::from_input(
-            self::collect($params['answers'], artwork_brief::fields()));
+            self::collect($params['answers'], artwork_brief::fields())
+        );
         $chosen = artwork_brief::decode_variant((string) $params['variant']);
         $style = $chosen === [] ? $brief->to_procedural_style() : $chosen['style'];
         $seed = $chosen === [] ? artwork_brief::BASE_SEED : (int) $chosen['seed'];
@@ -416,16 +451,28 @@ class brief_api extends library_base {
      * @param int $seed the composition seed the author chose
      * @return array the result, with the drawn artwork
      */
-    protected static function ensure_procedural(\context $context, array $result, string $style,
-            string $name, array $palette, \stdClass $page, int $seed = 7): array {
+    protected static function ensure_procedural(
+        \context $context,
+        array $result,
+        string $style,
+        string $name,
+        array $palette,
+        \stdClass $page,
+        int $seed = 7
+    ): array {
         global $DB;
 
         if ($result['source'] !== generator::SOURCE_PROCEDURAL) {
             return $result;
         }
 
-        $svg = background_library::svg($style, $palette,
-            (float) $page->width, (float) $page->height, max(1, $seed));
+        $svg = background_library::svg(
+            $style,
+            $palette,
+            (float) $page->width,
+            (float) $page->height,
+            max(1, $seed)
+        );
 
         if ($svg === '') {
             // An unknown style. Whatever the generator produced is still better
@@ -471,19 +518,29 @@ class brief_api extends library_base {
      * @param int $backgroundid the stored background
      * @return int the artwork element id
      */
-    protected static function place_artwork(template $template, \stdClass $page,
-            int $backgroundid): int {
+    protected static function place_artwork(
+        template $template,
+        \stdClass $page,
+        int $backgroundid
+    ): int {
         global $DB;
 
-        $existing = $DB->get_records('certificatepro_elements',
-            ['pageid' => (int) $page->id, 'element' => 'artwork'], 'id ASC');
+        $existing = $DB->get_records(
+            'certificatepro_elements',
+            ['pageid' => (int) $page->id, 'element' => 'artwork'],
+            'id ASC'
+        );
 
         $record = reset($existing);
 
         if ($record === false) {
             $elementid = $template->add_element((int) $page->id, 'artwork');
-            $record = $DB->get_record('certificatepro_elements', ['id' => $elementid],
-                '*', MUST_EXIST);
+            $record = $DB->get_record(
+                'certificatepro_elements',
+                ['id' => $elementid],
+                '*',
+                MUST_EXIST
+            );
         }
 
         $data = json_decode((string) $record->data, true);
@@ -523,13 +580,12 @@ class brief_api extends library_base {
             'elementid' => new external_value(PARAM_INT, 'The artwork element it was placed on'),
             'source' => new external_value(PARAM_ALPHANUMEXT, 'Which route produced it'),
             'notice' => new external_value(PARAM_TEXT, 'A message for the author, or empty'),
-            'svg' => new external_value(PARAM_RAW, 'The artwork as SVG'), // pipeline-ignore: PARAM_RAW - sanitised SVG
+            'svg' => new external_value(PARAM_RAW, 'The artwork as SVG'), // Pipeline-ignore: PARAM_RAW - sanitised SVG.
         ]);
     }
 
     // ------------------------------------------------------------------
     // The seal wizard.
-    // ------------------------------------------------------------------
 
     /**
      * Parameters for reading the seal questions.
@@ -598,13 +654,17 @@ class brief_api extends library_base {
         $painter = self::seal_painter($template);
 
         $brief = seal_brief::from_input(
-            self::collect($params['answers'], seal_brief::fields()));
+            self::collect($params['answers'], seal_brief::fields())
+        );
         $data = $brief->to_spec();
 
         $warnings = [];
         foreach ($brief->warnings() as $warning) {
-            $warnings[] = ['message' => get_string($warning['key'], 'mod_certificatepro',
-                $warning['a'])];
+            $warnings[] = ['message' => get_string(
+                $warning['key'],
+                'mod_certificatepro',
+                $warning['a']
+            )];
         }
 
         return [
@@ -626,7 +686,7 @@ class brief_api extends library_base {
      */
     public static function preview_seal_brief_returns(): external_single_structure {
         return new external_single_structure([
-            'svg' => new external_value(PARAM_RAW, 'The seal as SVG'), // pipeline-ignore: PARAM_RAW - sanitised SVG
+            'svg' => new external_value(PARAM_RAW, 'The seal as SVG'), // Pipeline-ignore: PARAM_RAW - sanitised SVG.
             'edge' => new external_value(PARAM_ALPHA, 'The chosen edge treatment'),
             'ring' => new external_value(PARAM_ALPHA, 'The chosen ring layout'),
             'mark' => new external_value(PARAM_ALPHA, 'The chosen centre mark'),
@@ -651,11 +711,18 @@ class brief_api extends library_base {
             'templateid' => new external_value(PARAM_INT, 'The design being edited'),
             'pageid' => new external_value(PARAM_INT, 'The page to place it on'),
             'answers' => self::answers_structure(),
-            'elementid' => new external_value(PARAM_INT,
-                'An existing seal element to restyle, or 0 to add one', VALUE_DEFAULT, 0),
-            'variant' => new external_value(PARAM_TEXT, // style~seed; decode_variant() keeps only tokens the catalogue knows
+            'elementid' => new external_value(
+                PARAM_INT,
+                'An existing seal element to restyle, or 0 to add one',
+                VALUE_DEFAULT,
+                0
+            ),
+            'variant' => new external_value(
+                PARAM_TEXT, // Style~seed: decode_variant() keeps only tokens the catalogue knows.
                 'The variant the author picked, or an empty string for the brief itself',
-                VALUE_DEFAULT, ''),
+                VALUE_DEFAULT,
+                ''
+            ),
         ]);
     }
 
@@ -674,8 +741,13 @@ class brief_api extends library_base {
      * @param string $variant the chosen variant key, or an empty string
      * @return array
      */
-    public static function apply_seal_brief(int $templateid, int $pageid, array $answers,
-            int $elementid = 0, string $variant = ''): array {
+    public static function apply_seal_brief(
+        int $templateid,
+        int $pageid,
+        array $answers,
+        int $elementid = 0,
+        string $variant = ''
+    ): array {
         global $DB;
 
         $params = self::validate_parameters(self::apply_seal_brief_parameters(), [
@@ -690,7 +762,8 @@ class brief_api extends library_base {
         $page = self::require_page($template, $params['pageid']);
 
         $brief = seal_brief::from_input(
-            self::collect($params['answers'], seal_brief::fields()));
+            self::collect($params['answers'], seal_brief::fields())
+        );
         $data = $brief->to_spec(seal_brief::decode_variant((string) $params['variant']));
 
         $record = false;
@@ -706,8 +779,14 @@ class brief_api extends library_base {
             // Starter designs already carry a seal, and a wizard that adds a
             // second one on top of it produces a design that looks broken and
             // an author who cannot see why. Restyle the seal that is there.
-            $existing = $DB->get_records('certificatepro_elements',
-                ['pageid' => (int) $page->id, 'element' => 'seal'], 'id ASC', '*', 0, 1);
+            $existing = $DB->get_records(
+                'certificatepro_elements',
+                ['pageid' => (int) $page->id, 'element' => 'seal'],
+                'id ASC',
+                '*',
+                0,
+                1
+            );
             $record = reset($existing);
         }
 
@@ -715,8 +794,12 @@ class brief_api extends library_base {
 
         if ($added) {
             $newid = $template->add_element((int) $page->id, 'seal');
-            $record = $DB->get_record('certificatepro_elements', ['id' => $newid],
-                '*', MUST_EXIST);
+            $record = $DB->get_record(
+                'certificatepro_elements',
+                ['id' => $newid],
+                '*',
+                MUST_EXIST
+            );
             $record->posy = round((float) $page->height * 0.78, 3);
             $record->posx = round((float) $page->width * 0.5, 3);
             $record->width = self::SEAL_DIAMETER;
@@ -759,14 +842,15 @@ class brief_api extends library_base {
     public static function apply_seal_brief_returns(): external_single_structure {
         return new external_single_structure([
             'elementid' => new external_value(PARAM_INT, 'The seal element id'),
-            'added' => new external_value(PARAM_BOOL,
-                'Whether a seal was added, rather than an existing one restyled'),
+            'added' => new external_value(
+                PARAM_BOOL,
+                'Whether a seal was added, rather than an existing one restyled'
+            ),
         ]);
     }
 
     // ------------------------------------------------------------------
     // The shared wizard: one call per screen, thumbnails and preview together.
-    // ------------------------------------------------------------------
 
     /**
      * Parameters for reading one wizard screen.
@@ -805,8 +889,12 @@ class brief_api extends library_base {
      * @param array $answers everything answered so far
      * @return array
      */
-    public static function get_wizard_screen(int $templateid, string $kind, string $screen,
-            array $answers): array {
+    public static function get_wizard_screen(
+        int $templateid,
+        string $kind,
+        string $screen,
+        array $answers
+    ): array {
         $params = self::validate_parameters(self::get_wizard_screen_parameters(), [
             'templateid' => $templateid,
             'kind' => $kind,
@@ -893,17 +981,20 @@ class brief_api extends library_base {
                 new external_single_structure([
                     'name' => new external_value(PARAM_ALPHANUMEXT, 'The field name'),
                     'label' => new external_value(PARAM_TEXT, 'The gallery heading'),
-                    'wide' => new external_value(PARAM_BOOL,
-                        'Whether the tiles want the page aspect rather than a square'),
+                    'wide' => new external_value(
+                        PARAM_BOOL,
+                        'Whether the tiles want the page aspect rather than a square'
+                    ),
                     'options' => new external_multiple_structure(
                         new external_single_structure([
                             'value' => new external_value(PARAM_ALPHANUMEXT, 'The option value'),
                             'label' => new external_value(PARAM_TEXT, 'The option name'),
                             'selected' => new external_value(PARAM_BOOL, 'Whether it is chosen'),
-                            // pipeline-ignore: PARAM_RAW - sanitised SVG drawn by this plugin.
+                            // Pipeline-ignore: PARAM_RAW - sanitised SVG drawn by this plugin.
                             'svg' => new external_value(
-                                PARAM_RAW, // pipeline-ignore: PARAM_RAW - sanitised SVG
-                                'The option, drawn'),
+                                PARAM_RAW, // Pipeline-ignore: PARAM_RAW - sanitised SVG.
+                                'The option, drawn'
+                            ),
                         ])
                     ),
                 ])
@@ -931,8 +1022,12 @@ class brief_api extends library_base {
             'templateid' => new external_value(PARAM_INT, 'The design being edited'),
             'kind' => new external_value(PARAM_ALPHA, 'artwork or seal'),
             'answers' => self::answers_structure(),
-            'like' => new external_value(PARAM_TEXT, // style~seed; decode_variant() keeps only tokens the catalogue knows
-                'A variant key to stay close to', VALUE_DEFAULT, ''),
+            'like' => new external_value(
+                PARAM_TEXT, // Style~seed: decode_variant() keeps only tokens the catalogue knows.
+                'A variant key to stay close to',
+                VALUE_DEFAULT,
+                ''
+            ),
             'count' => new external_value(PARAM_INT, 'How many to draw', VALUE_DEFAULT, 9),
         ]);
     }
@@ -953,8 +1048,13 @@ class brief_api extends library_base {
      * @param int $count how many to draw
      * @return array
      */
-    public static function get_wizard_variants(int $templateid, string $kind, array $answers,
-            string $like = '', int $count = 9): array {
+    public static function get_wizard_variants(
+        int $templateid,
+        string $kind,
+        array $answers,
+        string $like = '',
+        int $count = 9
+    ): array {
         $params = self::validate_parameters(self::get_wizard_variants_parameters(), [
             'templateid' => $templateid,
             'kind' => $kind,
@@ -973,7 +1073,8 @@ class brief_api extends library_base {
         if ($kind === 'seal') {
             $painter = self::seal_painter($template);
             $brief = seal_brief::from_input(
-                self::collect($params['answers'], seal_brief::fields()));
+                self::collect($params['answers'], seal_brief::fields())
+            );
 
             $near = seal_brief::decode_variant($like);
             foreach ($brief->variants($count, $near, $near !== []) as $variant) {
@@ -988,7 +1089,8 @@ class brief_api extends library_base {
         } else {
             $painter = self::artwork_painter($template);
             $brief = artwork_brief::from_input(
-                self::collect($params['answers'], artwork_brief::fields()));
+                self::collect($params['answers'], artwork_brief::fields())
+            );
 
             // Ask for more candidates than are wanted and drop any that draw
             // exactly what an earlier one drew. Several styles ignore the seed
@@ -1032,12 +1134,12 @@ class brief_api extends library_base {
         return new external_single_structure([
             'variants' => new external_multiple_structure(
                 new external_single_structure([
-                    // pipeline-ignore: PARAM_RAW - opaque key, decoded against a fixed vocabulary.
-                    'key' => new external_value(PARAM_RAW, 'The variant key'), // pipeline-ignore: PARAM_RAW - markup return value
+                    // Pipeline-ignore: PARAM_RAW - opaque key, decoded against a fixed vocabulary.
+                    'key' => new external_value(PARAM_RAW, 'The variant key'), // Pipeline-ignore: PARAM_RAW - markup return value.
                     'label' => new external_value(PARAM_TEXT, 'A short name'),
                     'caption' => new external_value(PARAM_TEXT, 'What it is'),
-                    // pipeline-ignore: PARAM_RAW - sanitised SVG drawn by this plugin.
-                    'svg' => new external_value(PARAM_RAW, 'The variant, drawn'), // pipeline-ignore: PARAM_RAW - sanitised SVG
+                    // Pipeline-ignore: PARAM_RAW - sanitised SVG drawn by this plugin.
+                    'svg' => new external_value(PARAM_RAW, 'The variant, drawn'), // Pipeline-ignore: PARAM_RAW - sanitised SVG.
                 ])
             ),
         ]);
@@ -1045,7 +1147,6 @@ class brief_api extends library_base {
 
     // ------------------------------------------------------------------
     // Drawing.
-    // ------------------------------------------------------------------
 
     /**
      * The structure a live preview comes back in.
@@ -1054,8 +1155,8 @@ class brief_api extends library_base {
      */
     protected static function preview_structure(): external_single_structure {
         return new external_single_structure([
-            // pipeline-ignore: PARAM_RAW - sanitised SVG drawn by this plugin.
-            'svg' => new external_value(PARAM_RAW, 'The preview'), // pipeline-ignore: PARAM_RAW - sanitised SVG
+            // Pipeline-ignore: PARAM_RAW - sanitised SVG drawn by this plugin.
+            'svg' => new external_value(PARAM_RAW, 'The preview'), // Pipeline-ignore: PARAM_RAW - sanitised SVG.
             'caption' => new external_value(PARAM_TEXT, 'What it is'),
             'warnings' => new external_multiple_structure(
                 new external_single_structure([
@@ -1078,8 +1179,11 @@ class brief_api extends library_base {
             $spec = $brief->to_spec();
             $warnings = [];
             foreach ($brief->warnings() as $warning) {
-                $warnings[] = ['message' => get_string($warning['key'], 'mod_certificatepro',
-                    $warning['a'])];
+                $warnings[] = ['message' => get_string(
+                    $warning['key'],
+                    'mod_certificatepro',
+                    $warning['a']
+                )];
             }
             return [
                 'svg' => $painter($spec, true),
@@ -1113,8 +1217,10 @@ class brief_api extends library_base {
      */
     protected static function seal_painter(template $template): callable {
         $palette = $template->get_palette();
-        $pairing = typography::resolve($template->get_pairing(),
-            font_manager::installed_families());
+        $pairing = typography::resolve(
+            $template->get_pairing(),
+            font_manager::installed_families()
+        );
         $family = (string) ($pairing['heading']['resolved'] ?? '');
         $family = $family !== '' ? $family : 'helvetica';
 
@@ -1141,12 +1247,15 @@ class brief_api extends library_base {
         // sheet and the palette, so it is drawn once per site and read back
         // afterwards. Walking back a screen, or a second author making the same
         // choices, then costs nothing.
-        $cache = \cache::make_from_params(\cache_store::MODE_APPLICATION,
-            'mod_certificatepro', 'wizardartwork');
+        $cache = \cache::make_from_params(
+            \cache_store::MODE_APPLICATION,
+            'mod_certificatepro',
+            'wizardartwork'
+        );
         $stamp = substr(md5(json_encode([$palette, $width, $height])), 0, 8);
 
         return function (string $style, int $seed, bool $large)
-                use ($palette, $width, $height, $cache, $stamp) {
+ use ($palette, $width, $height, $cache, $stamp) {
             // Drawn at the real page size even for a thumbnail. Drafting them
             // on a smaller sheet was tempting and wrong twice over: several
             // styles compute how many times a motif repeats from the page in
@@ -1159,8 +1268,13 @@ class brief_api extends library_base {
             $svg = $cache->get($key);
 
             if ($svg === false) {
-                $svg = background_library::svg($style, $palette,
-                    $width, $height, max(1, $seed));
+                $svg = background_library::svg(
+                    $style,
+                    $palette,
+                    $width,
+                    $height,
+                    max(1, $seed)
+                );
 
                 // Both the thumbnail and the preview beside it are about a
                 // quarter of a metre of paper shown in a quarter of a thousand
@@ -1199,12 +1313,15 @@ class brief_api extends library_base {
      * @return string the markup
      */
     protected static function hairline_floor(string $svg, float $floor): string {
-        return (string) preg_replace_callback('/stroke-width="([\d.]+)"/',
+        return (string) preg_replace_callback(
+            '/stroke-width="([\d.]+)"/',
             function (array $m) use ($floor): string {
                 $width = max((float) $m[1], $floor);
                 return 'stroke-width="' . rtrim(rtrim(number_format($width, 3, '.', ''), '0'), '.')
                     . '"';
-            }, $svg);
+            },
+            $svg
+        );
     }
 
     /**
@@ -1216,8 +1333,12 @@ class brief_api extends library_base {
      * @param bool $large whether this is the large preview rather than a thumbnail
      * @return string the SVG markup
      */
-    protected static function seal_svg(array $data, array $palette, string $family = 'helvetica',
-            bool $large = true): string {
+    protected static function seal_svg(
+        array $data,
+        array $palette,
+        string $family = 'helvetica',
+        bool $large = true
+    ): string {
         $size = self::SEAL_DIAMETER;
         $canvas = new canvas($size, $size, $palette, 7);
 
@@ -1279,11 +1400,14 @@ class brief_api extends library_base {
     protected static function compact(string $svg, int $places): string {
         $places = max(0, min(4, $places));
 
-        return (string) preg_replace_callback('/(\d)\.(\d{2,})/',
+        return (string) preg_replace_callback(
+            '/(\d)\.(\d{2,})/',
             function (array $m) use ($places): string {
                 $kept = rtrim(substr($m[2], 0, $places), '0');
                 return $kept === '' ? $m[1] : $m[1] . '.' . $kept;
-            }, $svg);
+            },
+            $svg
+        );
     }
 
     /**
@@ -1346,8 +1470,13 @@ class brief_api extends library_base {
      * @param callable $painter the drawing function for this kind
      * @return array the gallery
      */
-    protected static function gallery(string $kind, object $brief, array $field, string $name,
-            callable $painter): array {
+    protected static function gallery(
+        string $kind,
+        object $brief,
+        array $field,
+        string $name,
+        callable $painter
+    ): array {
         $chosen = (string) ($brief->answers()[$name] ?? '');
         $options = [];
         $taken = [];
@@ -1381,8 +1510,12 @@ class brief_api extends library_base {
 
             $options[] = [
                 'value' => $value,
-                'label' => self::option_label($field, self::wizard_option_key($kind, $name, $value),
-                    $value, (string) ($field['options'][$value] ?? '')),
+                'label' => self::option_label(
+                    $field,
+                    self::wizard_option_key($kind, $name, $value),
+                    $value,
+                    (string) ($field['options'][$value] ?? '')
+                ),
                 'selected' => $value === $chosen,
                 'svg' => $svg,
             ];

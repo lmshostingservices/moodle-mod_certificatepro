@@ -79,8 +79,12 @@ if ($action === 'editelement' && $elementid > 0) {
 
     if ($data = $form->get_data()) {
         $form->save($element, $data, $template);
-        redirect($url, get_string('elementsaved', 'mod_certificatepro'), null,
-            \core\output\notification::NOTIFY_SUCCESS);
+        redirect(
+            $url,
+            get_string('elementsaved', 'mod_certificatepro'),
+            null,
+            \core\output\notification::NOTIFY_SUCCESS
+        );
     }
 
     echo $OUTPUT->header();

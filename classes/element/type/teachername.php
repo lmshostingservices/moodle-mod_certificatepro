@@ -96,17 +96,24 @@ class teachername extends text_base {
      * @return void
      */
     public function definition_form(\MoodleQuickForm $mform, \context $context): void {
-        $mform->addElement('select', 'teachermode',
-            get_string('teachermode', 'mod_certificatepro'), [
+        $mform->addElement(
+            'select',
+            'teachermode',
+            get_string('teachermode', 'mod_certificatepro'),
+            [
                 'first' => get_string('teachermode_first', 'mod_certificatepro'),
                 'all' => get_string('teachermode_all', 'mod_certificatepro'),
                 'specific' => get_string('teachermode_specific', 'mod_certificatepro'),
-            ]);
+            ]
+        );
         $mform->setDefault('teachermode', 'first');
 
-        $mform->addElement('select', 'teacherid',
+        $mform->addElement(
+            'select',
+            'teacherid',
             get_string('teacher', 'mod_certificatepro'),
-            \mod_certificatepro\local\course_helper::teacher_menu($context));
+            \mod_certificatepro\local\course_helper::teacher_menu($context)
+        );
         $mform->hideIf('teacherid', 'teachermode', 'neq', 'specific');
     }
 
@@ -143,4 +150,5 @@ class teachername extends text_base {
                 $first = reset($teachers);
                 return $first ? fullname($first) : get_string('sample_teachername', 'mod_certificatepro');
         }
-    }}
+    }
+}

@@ -100,8 +100,11 @@ class userpicture extends image_base {
      * @return void
      */
     public function definition_form(\MoodleQuickForm $mform, \context $context): void {
-        $mform->addElement('advcheckbox', 'circular',
-            get_string('picturecircular', 'mod_certificatepro'));
+        $mform->addElement(
+            'advcheckbox',
+            'circular',
+            get_string('picturecircular', 'mod_certificatepro')
+        );
         $mform->setDefault('circular', 1);
 
         $this->add_common_image_settings($mform);
@@ -148,4 +151,5 @@ class userpicture extends image_base {
         $file->copy_content_to($path);
 
         return $path;
-    }}
+    }
+}

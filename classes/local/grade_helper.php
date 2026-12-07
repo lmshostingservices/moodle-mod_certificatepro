@@ -122,8 +122,13 @@ class grade_helper {
      * @param array $wording the pass and fail words to use
      * @return string
      */
-    public static function format(string $reference, string $format, int $decimals,
-            render_context $ctx, array $wording = []): string {
+    public static function format(
+        string $reference,
+        string $format,
+        int $decimals,
+        render_context $ctx,
+        array $wording = []
+    ): string {
         global $CFG;
 
         require_once($CFG->libdir . '/gradelib.php');
@@ -226,4 +231,3 @@ class grade_helper {
             : get_string('gradefaildefault', 'mod_certificatepro');
     }
 }
-

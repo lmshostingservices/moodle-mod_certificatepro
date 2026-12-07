@@ -75,8 +75,10 @@ foreach ($instances as $instance) {
     $table->data[] = [
         $link,
         $issue
-            ? get_string('status_' . \mod_certificatepro\local\issue_service::status($issue),
-                'mod_certificatepro')
+            ? get_string(
+                'status_' . \mod_certificatepro\local\issue_service::status($issue),
+                'mod_certificatepro'
+            )
             : get_string('status_notissued', 'mod_certificatepro'),
         $issue ? userdate($issue->timecreated, get_string('strftimedate', 'langconfig')) : '-',
     ];

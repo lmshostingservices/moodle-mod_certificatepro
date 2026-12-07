@@ -43,8 +43,14 @@ class date_helper {
      * @param string $numerals default, western, arabic or devanagari
      * @return string
      */
-    public static function format(int $timestamp, string $format, string $custom = '',
-            string $language = '', string $timezone = '99', string $numerals = 'default'): string {
+    public static function format(
+        int $timestamp,
+        string $format,
+        string $custom = '',
+        string $language = '',
+        string $timezone = '99',
+        string $numerals = 'default'
+    ): string {
         if ($timestamp <= 0) {
             return '';
         }
@@ -74,8 +80,12 @@ class date_helper {
      * @param string $language a language pack code, or empty for the current language
      * @return string
      */
-    protected static function localised_date(int $timestamp, string $pattern, string $timezone,
-            string $language): string {
+    protected static function localised_date(
+        int $timestamp,
+        string $pattern,
+        string $timezone,
+        string $language
+    ): string {
         if ($language === '') {
             return userdate($timestamp, $pattern, $timezone, false, false);
         }
@@ -214,8 +224,10 @@ class date_helper {
                 if ($course === null || $user === null) {
                     return null;
                 }
-                $completion = $DB->get_record('course_completions',
-                    ['course' => $course->id, 'userid' => $user->id]);
+                $completion = $DB->get_record(
+                    'course_completions',
+                    ['course' => $course->id, 'userid' => $user->id]
+                );
                 if ($completion && !empty($completion->timecompleted)) {
                     return (int) $completion->timecompleted;
                 }

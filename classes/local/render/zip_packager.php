@@ -284,8 +284,10 @@ class zip_packager {
             $candidate = $stem;
             $attempt = 1;
             while ($candidate === '' || isset($used[\core_text::strtolower($candidate)])) {
-                $candidate = self::compose($stem,
-                    '[' . $id . ($attempt > 1 ? '-' . $attempt : '') . ']');
+                $candidate = self::compose(
+                    $stem,
+                    '[' . $id . ($attempt > 1 ? '-' . $attempt : '') . ']'
+                );
                 $attempt++;
                 if ($attempt > 10) {
                     $candidate = 'certificate-' . $id . '-' . $attempt;
@@ -364,9 +366,12 @@ class zip_packager {
         $params['component'] = 'mod_certificatepro';
         $params['filearea'] = issue_service::FILEAREA;
 
-        return (int) $DB->count_records_select('files',
+        return (int) $DB->count_records_select(
+            'files',
             "contextid = :contextid AND component = :component AND filearea = :filearea
-                 AND filename <> '.' AND itemid $insql", $params);
+                 AND filename <> '.' AND itemid $insql",
+            $params
+        );
     }
 
     /**
@@ -415,21 +420,33 @@ class zip_packager {
         foreach ($rows as $row) {
             $id = (int) $row->id;
 
-            $files = $fs->get_area_files($this->context->id, 'mod_certificatepro',
-                issue_service::FILEAREA, $id, 'id', false);
+            $files = $fs->get_area_files(
+                $this->context->id,
+                'mod_certificatepro',
+                issue_service::FILEAREA,
+                $id,
+                'id',
+                false
+            );
             $file = empty($files) ? null : reset($files);
 
             if ($file === null) {
-                // The stored PDF has gone. Redraw it from the snapshot, which
-                // is what makes the replacement identical to the original
-                // rather than a fresh certificate in today's design.
+                // The stored PDF has gone. issue_service::get_file() draws one
+                // only for an issue that never had a stored document; an issued
+                // document is never regenerated (its hash is on record), so it
+                // fails here and the note below takes its place.
                 ob_start();
                 try {
                     $issue = $DB->get_record('certificatepro_issues', ['id' => $id]);
                     $user = $DB->get_record('user', ['id' => (int) $row->userid]);
                     if ($issue && $user) {
-                        $file = issue_service::get_file($this->instance, $this->course,
-                            $this->context, $user, $issue);
+                        $file = issue_service::get_file(
+                            $this->instance,
+                            $this->course,
+                            $this->context,
+                            $user,
+                            $issue
+                        );
                     }
                 } catch (\Throwable $e) {
                     $file = null;
@@ -437,6 +454,8 @@ class zip_packager {
                     $stray = ob_get_clean();
                 }
                 if (!empty($stray)) {
+                    // Not debugging(): anything printed here would end up inside the download.
+                    // phpcs:ignore moodle.PHP.ForbiddenFunctions.FoundWithAlternative
                     error_log('mod_certificatepro: output during bulk packaging was discarded: '
                         . substr(strip_tags((string) $stray), 0, 500));
                 }

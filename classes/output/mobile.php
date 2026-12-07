@@ -59,11 +59,15 @@ class mobile {
                 ? userdate($issue->timecreated, get_string('strftimedaydate', 'langconfig'))
                 : '',
             'unmet' => array_values($unmet),
-            'downloadurl' => (new \moodle_url('/mod/certificatepro/view.php',
-                ['id' => $cm->id, 'download' => 1, 'sesskey' => sesskey()]))->out(false),
+            'downloadurl' => (new \moodle_url(
+                '/mod/certificatepro/view.php',
+                ['id' => $cm->id, 'download' => 1, 'sesskey' => sesskey()]
+            ))->out(false),
             'verifyurl' => $issue !== null
-                ? (new \moodle_url('/mod/certificatepro/verify.php',
-                    ['code' => $issue->code]))->out(false)
+                ? (new \moodle_url(
+                    '/mod/certificatepro/verify.php',
+                    ['code' => $issue->code]
+                ))->out(false)
                 : '',
         ];
 

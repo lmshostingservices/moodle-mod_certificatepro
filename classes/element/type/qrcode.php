@@ -98,21 +98,31 @@ class qrcode extends base {
      * @return void
      */
     public function definition_form(\MoodleQuickForm $mform, \context $context): void {
-        $mform->addElement('select', 'errorlevel',
-            get_string('qrerrorlevel', 'mod_certificatepro'), [
+        $mform->addElement(
+            'select',
+            'errorlevel',
+            get_string('qrerrorlevel', 'mod_certificatepro'),
+            [
                 'L' => get_string('qrerrorlevel_l', 'mod_certificatepro'),
                 'M' => get_string('qrerrorlevel_m', 'mod_certificatepro'),
                 'Q' => get_string('qrerrorlevel_q', 'mod_certificatepro'),
                 'H' => get_string('qrerrorlevel_h', 'mod_certificatepro'),
-            ]);
+            ]
+        );
         $mform->setDefault('errorlevel', 'H');
         $mform->addHelpButton('errorlevel', 'qrerrorlevel', 'mod_certificatepro');
 
-        $mform->addElement('advcheckbox', 'usebrandcolour',
-            get_string('qrusebrandcolour', 'mod_certificatepro'));
+        $mform->addElement(
+            'advcheckbox',
+            'usebrandcolour',
+            get_string('qrusebrandcolour', 'mod_certificatepro')
+        );
 
-        $mform->addElement('advcheckbox', 'quietzone',
-            get_string('qrquietzone', 'mod_certificatepro'));
+        $mform->addElement(
+            'advcheckbox',
+            'quietzone',
+            get_string('qrquietzone', 'mod_certificatepro')
+        );
         $mform->setDefault('quietzone', 1);
         $mform->addHelpButton('quietzone', 'qrquietzone', 'mod_certificatepro');
     }
@@ -220,7 +230,7 @@ class qrcode extends base {
     public function render_html(render_context $ctx): string {
         global $CFG;
 
-        // pdflib.php loads the document classes but not the barcode ones, so
+        // The pdflib.php file loads the document classes but not the barcode ones, so
         // without this the class below simply does not exist and the canvas
         // showed an empty box where the print showed a code.
         require_once($CFG->libdir . '/pdflib.php');
@@ -231,8 +241,11 @@ class qrcode extends base {
                 $ctx->verify_url(),
                 'QRCODE,' . $this->config('errorlevel', 'H')
             );
-            $svg = $this->barcode_svg($barcode->getBarcodeArray(), $this->foreground($ctx),
-                $this->plate($ctx));
+            $svg = $this->barcode_svg(
+                $barcode->getBarcodeArray(),
+                $this->foreground($ctx),
+                $this->plate($ctx)
+            );
         } catch (\Throwable $e) {
             // Silence here is what hid the missing class in the first place.
             debugging('Certificate Pro could not draw a QR code for the canvas: '
@@ -313,7 +326,7 @@ class qrcode extends base {
 
         $rows = (int) $code['num_rows'];
         $cols = (int) $code['num_cols'];
-        // write2DBarcode() reads a quiet zone of 'auto' as four modules a side,
+        // TCPDF's write2DBarcode() reads a quiet zone of 'auto' as four modules a side,
         // and scales the code so the padding is inside the box. Same here.
         $quiet = $this->config('quietzone', 1) ? 4 : 0;
 
@@ -335,7 +348,7 @@ class qrcode extends base {
             }
         }
 
-        // role="img" plus a <title> is what makes an inline SVG announce itself.
+        // A role="img" plus a <title> is what makes an inline SVG announce itself.
         // The title is referenced by id rather than left to be picked up
         // positionally, because a bare <title> is only used for the accessible
         // name when the reader bothers to look for it.
@@ -367,4 +380,5 @@ class qrcode extends base {
      */
     protected function module_rect(int $x, int $y, int $length): string {
         return '<rect x="' . $x . '" y="' . $y . '" width="' . $length . '" height="1"/>';
-    }}
+    }
+}
