@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.0.10] - 2026-12-24
+
+Fixes a blocker reported by a client: the designer's "Element Settings" button did
+nothing.
+
+- Fixed: **clicking "Element Settings" in the designer inspector just reloaded the
+  page, for every element, with no dialog.** The button's link never carried which
+  element was selected, so the settings page had nothing to open a form for. It now
+  carries the selected element, stays disabled with nothing selected, and opens the
+  settings form as intended.
+
 ## [2.0.9] - 2026-12-07
 
 Code-quality release: passes Moodle's plugin checks (coding style, documentation comments,

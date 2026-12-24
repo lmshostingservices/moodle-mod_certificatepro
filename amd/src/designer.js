@@ -155,6 +155,7 @@ function($, Ajax, Notification, Str) {
         this.bindCanvas();
         this.bindKeyboard();
         this.bindPicker();
+        this.bindInspector();
         this.render();
         this.syncToolbar();
     };
@@ -4028,6 +4029,88 @@ function($, Ajax, Notification, Str) {
     };
 
     /**
+     * The inspector's "Element settings" link, carrying its own undecorated
+     * href so repeated renders never pile up more than one ?elementid= on it.
+     *
+     * @return {HTMLElement|null} the link, or null if the inspector isn't drawn
+     */
+    Designer.prototype.editLink = function() {
+        if (!this.inspector) {
+            return null;
+        }
+
+        var link = this.inspector.querySelector('[data-region="editelementlink"]');
+        if (link && !link.hasAttribute('data-base-href')) {
+            link.setAttribute('data-base-href', link.getAttribute('href'));
+        }
+
+        return link;
+    };
+
+    /**
+     * Take the "Element settings" link back to disabled: no element, nowhere
+     * useful to send the author.
+     *
+     * @return {void}
+     */
+    Designer.prototype.disableEditLink = function() {
+        var link = this.editLink();
+        if (!link) {
+            return;
+        }
+
+        link.setAttribute('href', link.getAttribute('data-base-href'));
+        link.classList.add('disabled');
+        link.setAttribute('aria-disabled', 'true');
+        link.setAttribute('tabindex', '-1');
+    };
+
+    /**
+     * Point the "Element settings" link at the element now selected.
+     *
+     * Without this the link's href never carried an elementid at all, so
+     * edit.php's `$action === 'editelement' && $elementid > 0` check always
+     * failed and the click just reloaded the designer with no dialog and no
+     * explanation.
+     *
+     * @param {number} elementid the selected element's id
+     * @return {void}
+     */
+    Designer.prototype.enableEditLink = function(elementid) {
+        var link = this.editLink();
+        if (!link) {
+            return;
+        }
+
+        link.setAttribute('href', link.getAttribute('data-base-href') + '&elementid=' + elementid);
+        link.classList.remove('disabled');
+        link.removeAttribute('aria-disabled');
+        link.setAttribute('tabindex', '0');
+    };
+
+    /**
+     * Stop a click reaching a disabled "Element settings" link.
+     *
+     * Bootstrap's `.disabled` class only looks disabled; an `<a>` still
+     * navigates on click unless something stops it, unlike a real
+     * `<button disabled>`.
+     *
+     * @return {void}
+     */
+    Designer.prototype.bindInspector = function() {
+        var link = this.editLink();
+        if (!link) {
+            return;
+        }
+
+        link.addEventListener('click', function(event) {
+            if (link.classList.contains('disabled')) {
+                event.preventDefault();
+            }
+        });
+    };
+
+    /**
      * Draw the inspector for the current selection.
      *
      * @return {void}
@@ -4056,16 +4139,19 @@ function($, Ajax, Notification, Str) {
             if (staleZone) {
                 staleZone.textContent = '';
             }
+            this.disableEditLink();
             return;
         }
 
         var element = this.elementById(this.selection[0]);
         if (!element) {
+            this.disableEditLink();
             return;
         }
 
         this.inspector.setAttribute('data-count', '1');
         this.inspector.setAttribute('data-element-id', String(element.id));
+        this.enableEditLink(element.id);
 
         ['posx', 'posy', 'width', 'height', 'rotation'].forEach(function(field) {
             var input = self.inspector.querySelector('[data-field="' + field + '"]');
