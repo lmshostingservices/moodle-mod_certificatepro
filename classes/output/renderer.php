@@ -948,14 +948,21 @@ class renderer extends \plugin_renderer_base {
             $output .= \html_writer::end_div();
         }
 
+        // The href carries no elementid: exactly one element is ever selected
+        // when this is followed, and the JS fills elementid in before that can
+        // happen (see Designer.prototype.renderInspector). Until then the link
+        // is disabled, because a click with no elementid lands on this same
+        // designer page with nothing to tell the author why.
         $output .= \html_writer::link(
             new \moodle_url(
                 '/mod/certificatepro/edit.php',
                 ['id' => $cm->id, 'action' => 'editelement']
             ),
             get_string('designer_editsettings', 'mod_certificatepro'),
-            ['class' => 'btn btn-sm btn-outline-primary mt-2',
-             'data-region' => 'editelementlink']
+            ['class' => 'btn btn-sm btn-outline-primary mt-2 disabled',
+             'data-region' => 'editelementlink',
+             'aria-disabled' => 'true',
+             'tabindex' => '-1']
         );
 
         $output .= \html_writer::end_div();
