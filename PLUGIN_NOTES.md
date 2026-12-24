@@ -94,10 +94,50 @@ here with the version they're on, so a future release knows who to flag for an u
 - `amd/build/designer.min.js` must be rebuilt from `amd/src/designer.js` after any JS
   change, from the Moodle root (see `lms-labs-plugin-release` skill) — a stale build
   means the fix never actually reaches a browser even though the source is correct.
-  If no Moodle core checkout is available, a hand-built terser output (module id
-  injected manually, JSDoc banner preserved, comments stripped, source map with
-  `includeSources`) is a workable stopgap but should be replaced with a real grunt
-  build before anyone relies on it long-term.
+  **Moodle's own moodle-plugin-ci "grunt" step rebuilds the AMD and fails the whole CI
+  job (exit 1, "File is stale and needs to be rebuilt") if the committed
+  `amd/build/*.min.js`/`.map` don't byte-match what a real grunt/rollup run produces** —
+  a hand-built terser approximation (even one that is behaviorally correct and passes
+  `node -c` and a jsdom test) is *not* equivalent and will fail every single CI matrix
+  job with no other visible error, even though PHPUnit/Behat pass. Found 24 Dec 2026:
+  13+ jobs failed with the only PHPUnit/Behat output showing success; the real cause
+  was buried in the earlier "grunt" step's log, not the test output.
+  - **Real fix: get an actual Moodle grunt/rollup build, even with no full Moodle core
+    checkout available.** A treeless, sparse-checkout clone is enough and takes under a
+    minute:
+    ```
+    git clone --filter=blob:none --no-checkout --depth 1 --branch MOODLE_503_STABLE \
+      https://github.com/moodle/moodle.git moodle-core
+    cd moodle-core
+    git sparse-checkout init --cone
+    git sparse-checkout set Gruntfile.js package.json package-lock.json .grunt lib
+    git checkout MOODLE_503_STABLE
+    npm ci --ignore-scripts   # postinstall's update-packages.mjs isn't in this sparse set; skip it
+    mkdir -p public/mod/certificatepro && cp -r <plugin>/* public/mod/certificatepro/
+    # Stub the thirdparty-library paths lib/thirdpartylibs.xml references (grunt's
+    # "ignorefiles" task statSync()s every <location> in it; it doesn't need real
+    # content, just something to exist):
+    mkdir -p lib/bundles/react lib/bundles/react-dom lib/bundles/design-system \
+      lib/bundles/bootstrap lib/bundles/fontawesome lib/bundles/tabbable \
+      lib/bundles/@popperjs lib/bundles/@floating-ui
+    touch lib/bundles/@floating-ui/core.js lib/bundles/@floating-ui/dom.js \
+      lib/bundles/@floating-ui/utils.js lib/bundles/@floating-ui/react-dom.js \
+      lib/bundles/@floating-ui/react.js
+    node_modules/.bin/grunt --gruntfile "$PWD/Gruntfile.js" --base "$PWD" \
+      --root=public/mod/certificatepro amd
+    ```
+    Then copy `public/mod/certificatepro/amd/build/designer.min.js(.map)` back into the
+    plugin repo. Node must satisfy `package.json`'s `engines.node` range (this Moodle
+    line pins `>=22.11.0 <23`). `npm ci` needs the registry (allowed); the GitHub
+    Actions artifact that the CI run itself uploads (`grunt-build-<matrix>`) is
+    *usually* the fastest source of the correct file but its download goes through
+    Azure Blob Storage, which is blocked from this sandbox's egress proxy — don't
+    waste time on it here; go straight to the sparse clone above.
+    Plugin must sit at `<moodle>/public/mod/<name>` for Moodle 5.x (not top-level
+    `mod/`) — `.grunt/components.js` resolves component ownership via
+    `lib/components.json`'s plugin-type paths, which point at `public/mod` from 4.4+.
+    Never commit without doing this: a behaviorally-correct hand build still breaks
+    every CI job and blocks tagging.
 - `version.php`: `$plugin->version` is `YYYYMMDDXX`, must rise; `$plugin->release` is
   the human string; `$plugin->supported` currently declares `[405, 503]` (Moodle 4.5
   to 5.3) — keep this in sync with what has actually been tested, not just what's
